@@ -2043,7 +2043,8 @@
     ["restSpaceStatus", "restSpaceDetailWrap"],
     ["massageStatus", "massageDetailWrap"],
     ["rentalSpaceStatus", "rentalSpaceDetailWrap"],
-    ["poolFacilityStatus", "poolDetailWrap"]
+    ["poolFacilityStatus", "poolDetailWrap"],
+    ["massageChairStatus", "massageChairDetailWrap"]
   ];
 
   function updateConditionalGroups() {
@@ -5704,9 +5705,16 @@
                 </div>`
               : ""
           }
-          <div class="detail-gap"></div>
+          ${item.massage_note ? `<p class="detail-note">${escapeHtml(item.massage_note)}</p>` : ""}
+          ` : ""}
+          </div>
+
+          <div class="sect-box sect-massage-chair">
           <div class="detail-grid">
             ${detailField("💆‍♀️ マッサージチェア", item.massage_chair_status)}
+          </div>
+          ${item.massage_chair_status === "あり" ? `
+          <div class="detail-grid">
             ${detailField("設置台数", item.massage_chair_count != null ? `${item.massage_chair_count}台` : "")}
             ${detailField(
               "時間・料金",
@@ -5715,7 +5723,6 @@
                 : ""
             )}
           </div>
-          ${item.massage_note ? `<p class="detail-note">${escapeHtml(item.massage_note)}</p>` : ""}
           ` : ""}
           </div>
         </section>
@@ -5740,9 +5747,23 @@
 
           <div class="detail-gap"></div>
 
+          <div class="sect-box sect-pool">
+          <div class="detail-grid">
+            ${detailField("🏊 プール", item.pool_facility_status)}
+          </div>
+          ${item.pool_facility_status === "あり" ? `
+          <div class="detail-grid">
+            ${detailField("🌡 水温", item.pool_water_temp)}
+            ${detailField("📍 設置場所", item.pool_location)}
+            ${detailField("🏊 遊泳", item.pool_swim_type)}
+            ${detailField("🛟 浮き輪の着用", item.pool_float_use)}
+            ${detailField("🛟 浮き輪の貸し出し", item.pool_float_rental)}
+            ${detailField("🦯 プール内の手すり", item.pool_handrail)}
+          </div>` : ""}
+          </div>
+
           <div class="detail-grid">
             ${detailField("🛌 宿泊施設", item.accommodation_status)}
-            ${detailField("🏊 プール", item.pool_facility_status)}
             ${detailField("🎮 ゲームコーナー", item.game_corner_status)}
             ${detailField("👧🏻 キッズコーナー", item.kids_corner_status)}
             ${detailField("☀️ 屋外施設", item.outdoor_facility_status)}
@@ -5768,16 +5789,6 @@
             ${detailField("🚑 AED", item.aed_facility_status)}
             ${detailField("🏥 救護室", item.first_aid_room_status)}
           </div>
-          ${item.pool_facility_status === "あり" ? `
-          <p class="field-subtitle">🏊 プールの詳細</p>
-          <div class="detail-grid">
-            ${detailField("🌡 水温", item.pool_water_temp)}
-            ${detailField("📍 設置場所", item.pool_location)}
-            ${detailField("🏊 遊泳", item.pool_swim_type)}
-            ${detailField("🛟 浮き輪の着用", item.pool_float_use)}
-            ${detailField("🛟 浮き輪の貸し出し", item.pool_float_rental)}
-            ${detailField("🦯 手すり", item.pool_handrail)}
-          </div>` : ""}
           ${item.other_facility_note ? `<p class="detail-note">${escapeHtml(item.other_facility_note)}</p>` : ""}
         </section>
 
