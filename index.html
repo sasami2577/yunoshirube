@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://sasami2577.github.io/yunoshirube/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261003d">
+<link rel="stylesheet" href="styles.css?v=20261129b">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -662,18 +662,9 @@
 <label><input type="checkbox" name="maleBathShape" value="腰掛け湯">腰掛け湯</label>
 <label><input type="checkbox" name="maleBathShape" value="洞窟風呂">洞窟風呂</label>
 <label><input type="checkbox" name="maleBathShape" value="海水風呂">海水風呂</label>
-<label><input type="checkbox" name="maleBathShape" value="リハビリ・歩行用浴槽（遊泳禁止）" id="maleRehabBathCheck">リハビリ・歩行用浴槽（遊泳禁止）</label>
 <label><input type="checkbox" id="maleBathShapeOtherCheck">その他の形状</label>
 </div>
 <input type="text" id="maleBathShapeOther" class="hidden compact-top" placeholder="その他の形状を入力">
-<div class="hidden compact-top" id="maleRehabBathHandrailWrap">
-<p class="field-title">→ 手すりの有無（リハビリ・歩行用浴槽）</p>
-<div class="checks">
-<label><input type="radio" name="maleRehabBathHandrail" value="不明" checked>不明</label>
-<label><input type="radio" name="maleRehabBathHandrail" value="あり">あり</label>
-<label><input type="radio" name="maleRehabBathHandrail" value="なし">なし</label>
-</div>
-</div>
 </fieldset>
 
 <fieldset class="full compact-top"><legend>🛀 浴槽の機能・種類</legend><div class="checks">
@@ -789,18 +780,9 @@
 <label><input type="checkbox" name="femaleBathShape" value="腰掛け湯">腰掛け湯</label>
 <label><input type="checkbox" name="femaleBathShape" value="洞窟風呂">洞窟風呂</label>
 <label><input type="checkbox" name="femaleBathShape" value="海水風呂">海水風呂</label>
-<label><input type="checkbox" name="femaleBathShape" value="リハビリ・歩行用浴槽（遊泳禁止）" id="femaleRehabBathCheck">リハビリ・歩行用浴槽（遊泳禁止）</label>
 <label><input type="checkbox" id="femaleBathShapeOtherCheck">その他の形状</label>
 </div>
 <input type="text" id="femaleBathShapeOther" class="hidden compact-top" placeholder="その他の形状を入力">
-<div class="hidden compact-top" id="femaleRehabBathHandrailWrap">
-<p class="field-title">→ 手すりの有無（リハビリ・歩行用浴槽）</p>
-<div class="checks">
-<label><input type="radio" name="femaleRehabBathHandrail" value="不明" checked>不明</label>
-<label><input type="radio" name="femaleRehabBathHandrail" value="あり">あり</label>
-<label><input type="radio" name="femaleRehabBathHandrail" value="なし">なし</label>
-</div>
-</div>
 </fieldset>
 
 <fieldset class="full compact-top"><legend>🛀 浴槽の機能・種類</legend><div class="checks">
@@ -1128,6 +1110,7 @@
 </section>
 <section class="form-section" data-tab="sauna-male"><h3>🚹 男性 サウナ関連</h3>
 
+<div class="sect-box sect-sauna">
 <fieldset class="full"><legend>🧖‍♀️ サウナ設備</legend><div class="checks">
 <label><input type="radio" name="maleSaunaFacility" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSaunaFacility" value="あり">あり</label>
@@ -1405,9 +1388,11 @@
 <label class="full compact-top">🧖‍♀️ サウナ室の補足事項<textarea id="maleSaunaRoomNote" rows="3"></textarea></label>
 
 </div>
+</div>
 
 <div class="form-gap"></div>
 
+<div class="sect-box sect-cold">
 <fieldset class="full compact-top"><legend>💧 水風呂</legend>
 <div class="checks">
 <label><input type="radio" name="maleColdBathAvailability" value="不明" checked>不明</label>
@@ -1483,9 +1468,11 @@
 <label class="full compact-top">💧 水風呂の補足事項<textarea id="maleColdBathNote" rows="3"></textarea></label>
 
 </div>
+</div>
 
 <div class="form-gap"></div>
 
+<div class="sect-box sect-tonoi">
 <fieldset class="full compact-top"><legend>🌿 ととのいスペース</legend>
 <div class="checks">
 <label><input type="radio" name="maleTonoiSpace" value="不明" checked>不明</label>
@@ -1620,10 +1607,12 @@
 <label class="full compact-top">🌿 ととのいスペースの補足事項<textarea id="maleOutdoorIndoorNote" rows="3"></textarea></label>
 
 </div>
+</div>
 
 </section>
 <section class="form-section" data-tab="sauna-female"><h3>🚺 女性 サウナ関連</h3>
 
+<div class="sect-box sect-sauna">
 <fieldset class="full"><legend>🧖‍♀️ サウナ設備</legend><div class="checks">
 <label><input type="radio" name="femaleSaunaFacility" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSaunaFacility" value="あり">あり</label>
@@ -1901,9 +1890,11 @@
 <label class="full compact-top">🧖‍♀️ サウナ室の補足事項<textarea id="femaleSaunaRoomNote" rows="3"></textarea></label>
 
 </div>
+</div>
 
 <div class="form-gap"></div>
 
+<div class="sect-box sect-cold">
 <fieldset class="full compact-top"><legend>💧 水風呂</legend>
 <div class="checks">
 <label><input type="radio" name="femaleColdBathAvailability" value="不明" checked>不明</label>
@@ -1979,9 +1970,11 @@
 <label class="full compact-top">💧 水風呂の補足事項<textarea id="femaleColdBathNote" rows="3"></textarea></label>
 
 </div>
+</div>
 
 <div class="form-gap"></div>
 
+<div class="sect-box sect-tonoi">
 <fieldset class="full compact-top"><legend>🌿 ととのいスペース</legend>
 <div class="checks">
 <label><input type="radio" name="femaleTonoiSpace" value="不明" checked>不明</label>
@@ -2115,6 +2108,7 @@
 
 <label class="full compact-top">🌿 ととのいスペースの補足事項<textarea id="femaleOutdoorIndoorNote" rows="3"></textarea></label>
 
+</div>
 </div>
 
 </section>
@@ -3035,6 +3029,7 @@
 </section>
 <section class="form-section" data-tab="dining"><h3>🛋 お食事処・売店・自動販売機</h3>
 
+<div class="sect-box sect-restaurant">
 <fieldset class="full compact-top"><legend>🍴 お食事処</legend><div class="checks">
 <label><input type="radio" name="restaurantStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="restaurantStatus" value="あり">あり</label>
@@ -3100,7 +3095,9 @@
 <label class="full compact-top">🍴 備考（お食事処）<textarea id="restaurantNote" rows="2"></textarea></label>
 
 </div>
+</div>
 
+<div class="sect-box sect-vending">
 <fieldset class="full compact-top"><legend>🥤 自動販売機</legend><div class="checks">
 <label><input type="radio" name="vendingMachineStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="vendingMachineStatus" value="あり">あり</label>
@@ -3138,7 +3135,9 @@
 <label class="full compact-top">🥤 備考（自動販売機）<textarea id="vendingMachineNote" rows="2"></textarea></label>
 
 </div>
+</div>
 
+<div class="sect-box sect-shop">
 <fieldset class="full compact-top"><legend>🛍 売店コーナー</legend><div class="checks">
 <label><input type="radio" name="shopStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="shopStatus" value="あり">あり</label>
@@ -3212,10 +3211,12 @@
 <label class="full compact-top">🛍 備考（売店コーナー）<textarea id="shopNote" rows="2"></textarea></label>
 
 </div>
+</div>
 
 </section>
 <section class="form-section" data-tab="rest-massage"><h3>🛋 休憩スペース・マッサージ</h3>
 
+<div class="sect-box sect-rest">
 <fieldset class="full compact-top"><legend>🛋 休憩スペース</legend><div class="checks">
 <label><input type="radio" name="restSpaceStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="restSpaceStatus" value="あり">あり</label>
@@ -3279,7 +3280,9 @@
 <label class="full compact-top">🛋 備考（休憩スペース）<textarea id="restSpaceNote" rows="2"></textarea></label>
 
 </div>
+</div>
 
+<div class="sect-box sect-massage">
 <fieldset class="full compact-top"><legend>💆‍♀️ マッサージ・リラクゼーション施設</legend><div class="checks">
 <label><input type="radio" name="massageStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="massageStatus" value="あり">あり</label>
@@ -3337,10 +3340,12 @@
 <label class="full compact-top">💆‍♀️ 備考（マッサージ・リラクゼーション）<textarea id="massageNote" rows="2"></textarea></label>
 
 </div>
+</div>
 
 </section>
 <section class="form-section" data-tab="rental-misc"><h3>🛋 レンタルスペース・その他の施設</h3>
 
+<div class="sect-box sect-rental">
 <fieldset class="full compact-top"><legend>💬 レンタルスペース</legend><div class="checks">
 <label><input type="radio" name="rentalSpaceStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="rentalSpaceStatus" value="あり">あり</label>
@@ -3370,6 +3375,7 @@
 <label class="full compact-top">👩🏻‍💻 備考（レンタル・コワーキングスペース）<textarea id="coworkingNote" rows="2"></textarea></label>
 
 </div>
+</div>
 
 <fieldset class="full compact-top"><legend>🛌 宿泊施設</legend><div class="checks">
 <label><input type="radio" name="accommodationStatus" value="不明" checked>不明</label>
@@ -3382,6 +3388,52 @@
 <label><input type="radio" name="poolFacilityStatus" value="あり">あり</label>
 <label><input type="radio" name="poolFacilityStatus" value="なし">なし</label>
 </div></fieldset>
+
+<div class="hidden" id="poolDetailWrap">
+
+<fieldset class="full compact-top"><legend>🌡 プールの水温</legend>
+<div class="checks">
+<label><input type="radio" name="poolWaterTemp" value="不明" checked>不明</label>
+<label><input type="radio" name="poolWaterTemp" value="温水">温水</label>
+<label><input type="radio" name="poolWaterTemp" value="冷水">冷水</label>
+</div></fieldset>
+
+<fieldset class="full compact-top"><legend>📍 プールの設置場所</legend>
+<div class="checks">
+<label><input type="radio" name="poolLocation" value="不明" checked>不明</label>
+<label><input type="radio" name="poolLocation" value="屋内">屋内</label>
+<label><input type="radio" name="poolLocation" value="屋外">屋外</label>
+</div></fieldset>
+
+<fieldset class="full compact-top"><legend>🏊 遊泳の可否</legend>
+<div class="checks">
+<label><input type="radio" name="poolSwimType" value="不明" checked>不明</label>
+<label><input type="radio" name="poolSwimType" value="遊泳可能">遊泳可能</label>
+<label><input type="radio" name="poolSwimType" value="遊泳禁止（リハビリ・歩行用）">遊泳禁止（リハビリ・歩行用）</label>
+</div></fieldset>
+
+<fieldset class="full compact-top"><legend>🛟 浮き輪の着用</legend>
+<div class="checks">
+<label><input type="radio" name="poolFloatUse" value="不明" checked>不明</label>
+<label><input type="radio" name="poolFloatUse" value="可能">可能</label>
+<label><input type="radio" name="poolFloatUse" value="禁止">禁止</label>
+</div></fieldset>
+
+<fieldset class="full compact-top"><legend>🛟 浮き輪の貸し出し</legend>
+<div class="checks">
+<label><input type="radio" name="poolFloatRental" value="不明" checked>不明</label>
+<label><input type="radio" name="poolFloatRental" value="貸し出しあり">貸し出しあり</label>
+<label><input type="radio" name="poolFloatRental" value="持ち込みのみ">持ち込みのみ</label>
+</div></fieldset>
+
+<fieldset class="full compact-top"><legend>🦯 手すり設置</legend>
+<div class="checks">
+<label><input type="radio" name="poolHandrail" value="不明" checked>不明</label>
+<label><input type="radio" name="poolHandrail" value="あり">あり</label>
+<label><input type="radio" name="poolHandrail" value="なし">なし</label>
+</div></fieldset>
+
+</div>
 
 <fieldset class="full compact-top"><legend>🎮 ゲームコーナー</legend><div class="checks">
 <label><input type="radio" name="gameCornerStatus" value="不明" checked>不明</label>
@@ -3643,7 +3695,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261129a"></script>
+<script src="app.js?v=20261129b"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

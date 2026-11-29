@@ -327,3 +327,16 @@ body.ad-banner-visible .scroll-to-top{bottom:90px}
   #modal select{text-align:left}
 }
 
+
+/* 区分けの色付きボックス（編集・詳細共通） */
+.sect-box{border:1px solid transparent;border-radius:14px;padding:12px 12px 14px;margin:16px 0}
+.sect-box>fieldset{background:transparent}
+.sect-sauna{background:#fff1e0;border-color:#f6cf9f}
+.sect-cold{background:#e5f0ff;border-color:#a9c9f3}
+.sect-tonoi{background:#eef8da;border-color:#c5e08f}
+.sect-restaurant{background:#f2e8fb;border-color:#d3b8ee}
+.sect-vending{background:#fde9e9;border-color:#f1b8b8}
+.sect-shop{background:#fde8f2;border-color:#f2b9d3}
+.sect-rest{background:#e1f6fb;border-color:#a4dcea}
+.sect-massage{background:#fff9d1;border-color:#ebdc7a}
+.sect-rental{background:#e2f5e5;border-color:#a9d9b1}
