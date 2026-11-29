@@ -1115,6 +1115,7 @@
           : [])
       ],
       bath_handrail_male: radioValue("maleBathHandrail"),
+      rehab_bath_handrail_male: checkedBool("maleRehabBathCheck") ? radioValue("maleRehabBathHandrail") : null,
       toiletry_shelf_male: radioValue("maleToiletryShelf"),
       bath_anteroom_male: radioValue("maleBathAnteroom"),
       bath_event_male: radioValue("maleBathEvent"),
@@ -1146,6 +1147,7 @@
           : [])
       ],
       bath_handrail_female: radioValue("femaleBathHandrail"),
+      rehab_bath_handrail_female: checkedBool("femaleRehabBathCheck") ? radioValue("femaleRehabBathHandrail") : null,
       toiletry_shelf_female: radioValue("femaleToiletryShelf"),
       bath_anteroom_female: radioValue("femaleBathAnteroom"),
       bath_event_female: radioValue("femaleBathEvent"),
@@ -1331,6 +1333,7 @@
       cold_shower_male: radioValue("maleColdShower"),
       cold_bath_note_male: value("maleColdBathNote"),
 
+      tonoi_space_male: radioValue("maleTonoiSpace"),
       outdoor_male: radioValue("maleOutdoor"),
       outdoor_location_male: [
         ...checkedValues("maleOutdoorLocation"),
@@ -1483,6 +1486,7 @@
       cold_shower_female: radioValue("femaleColdShower"),
       cold_bath_note_female: value("femaleColdBathNote"),
 
+      tonoi_space_female: radioValue("femaleTonoiSpace"),
       outdoor_female: radioValue("femaleOutdoor"),
       outdoor_location_female: [
         ...checkedValues("femaleOutdoorLocation"),
@@ -2018,6 +2022,44 @@
     });
   }
 
+  // ---------------------------------------------------------
+  // 「あり」を選んだ時だけ続きの項目を表示する（サウナ・水風呂・ととのいスペース・
+  // お食事処・自動販売機・売店コーナー・休憩スペース・マッサージ・レンタルスペース）
+  // ---------------------------------------------------------
+  const CONDITIONAL_GROUPS = [
+    ["maleSaunaFacility", "maleSaunaDetailWrap"],
+    ["femaleSaunaFacility", "femaleSaunaDetailWrap"],
+    ["maleColdBathAvailability", "maleColdBathDetailWrap"],
+    ["femaleColdBathAvailability", "femaleColdBathDetailWrap"],
+    ["maleTonoiSpace", "maleTonoiSpaceDetailWrap"],
+    ["femaleTonoiSpace", "femaleTonoiSpaceDetailWrap"],
+    ["restaurantStatus", "restaurantDetailWrap"],
+    ["vendingMachineStatus", "vendingMachineDetailWrap"],
+    ["shopStatus", "shopDetailWrap"],
+    ["restSpaceStatus", "restSpaceDetailWrap"],
+    ["massageStatus", "massageDetailWrap"],
+    ["rentalSpaceStatus", "rentalSpaceDetailWrap"]
+  ];
+
+  function updateConditionalGroups() {
+    CONDITIONAL_GROUPS.forEach(([name, wrapId]) => {
+      $(wrapId)?.classList.toggle("hidden", radioValue(name) !== "あり");
+    });
+    // リハビリ・歩行用浴槽にチェックが入った時だけ「手すりの有無」を表示
+    ["male", "female"].forEach((gender) => {
+      $(`${gender}RehabBathHandrailWrap`)?.classList.toggle("hidden", !checkedBool(`${gender}RehabBathCheck`));
+    });
+  }
+
+  CONDITIONAL_GROUPS.forEach(([name]) => {
+    document.querySelectorAll(`input[name="${name}"]`).forEach((radio) => {
+      radio.addEventListener("change", updateConditionalGroups);
+    });
+  });
+  ["male", "female"].forEach((gender) => {
+    $(`${gender}RehabBathCheck`)?.addEventListener("change", updateConditionalGroups);
+  });
+
   function populateForm(item) {
     setValue("name", item.name);
     setValue("prefecture", item.prefecture);
@@ -2162,7 +2204,7 @@
 
     setCheckboxGroup(
       "maleBathShape",
-      ["大浴場", "個別風呂", "露天風呂・半露天風呂", "展望風呂", "貸切風呂", "家族風呂", "内湯（宿泊者限定）", "壺湯", "釜風呂", "檜風呂", "岩風呂・石風呂", "寝湯・寝ころび湯", "立ち湯", "腰掛け湯", "洞窟風呂", "海水風呂"],
+      ["大浴場", "個別風呂", "露天風呂・半露天風呂", "展望風呂", "貸切風呂", "家族風呂", "内湯（宿泊者限定）", "壺湯", "釜風呂", "檜風呂", "岩風呂・石風呂", "寝湯・寝ころび湯", "立ち湯", "腰掛け湯", "洞窟風呂", "海水風呂", "リハビリ・歩行用浴槽（遊泳禁止）"],
       item.bath_shape_male,
       "maleBathShapeOtherCheck",
       "maleBathShapeOther"
@@ -2189,6 +2231,7 @@
       "maleBathLocationOther"
     );
     setRadioValue("maleBathHandrail", item.bath_handrail_male);
+    setRadioValue("maleRehabBathHandrail", item.rehab_bath_handrail_male);
     setRadioValue("maleToiletryShelf", item.toiletry_shelf_male);
     setRadioValue("maleBathAnteroom", item.bath_anteroom_male);
     setRadioValue("maleBathEvent", item.bath_event_male);
@@ -2198,7 +2241,7 @@
     setValue("maleBathNote", item.bath_note_male);
     setCheckboxGroup(
       "femaleBathShape",
-      ["大浴場", "個別風呂", "露天風呂・半露天風呂", "展望風呂", "貸切風呂", "家族風呂", "内湯（宿泊者限定）", "壺湯", "釜風呂", "檜風呂", "岩風呂・石風呂", "寝湯・寝ころび湯", "立ち湯", "腰掛け湯", "洞窟風呂", "海水風呂"],
+      ["大浴場", "個別風呂", "露天風呂・半露天風呂", "展望風呂", "貸切風呂", "家族風呂", "内湯（宿泊者限定）", "壺湯", "釜風呂", "檜風呂", "岩風呂・石風呂", "寝湯・寝ころび湯", "立ち湯", "腰掛け湯", "洞窟風呂", "海水風呂", "リハビリ・歩行用浴槽（遊泳禁止）"],
       item.bath_shape_female,
       "femaleBathShapeOtherCheck",
       "femaleBathShapeOther"
@@ -2225,6 +2268,7 @@
       "femaleBathLocationOther"
     );
     setRadioValue("femaleBathHandrail", item.bath_handrail_female);
+    setRadioValue("femaleRehabBathHandrail", item.rehab_bath_handrail_female);
     setRadioValue("femaleToiletryShelf", item.toiletry_shelf_female);
     setRadioValue("femaleBathAnteroom", item.bath_anteroom_female);
     setRadioValue("femaleBathEvent", item.bath_event_female);
@@ -2429,6 +2473,7 @@
     setRadioValue("maleColdShower", item.cold_shower_male);
     setValue("maleColdBathNote", item.cold_bath_note_male);
 
+    setRadioValue("maleTonoiSpace", item.tonoi_space_male);
     setRadioValue("maleOutdoor", item.outdoor_male);
     setCheckboxGroup("maleOutdoorLocation", ["露天エリア", "専用外気浴スペース", "ベランダ・テラス"], item.outdoor_location_male, "maleOutdoorLocationOtherCheck", "maleOutdoorLocationOther");
     setRadioValue("maleIndoorBathing", item.indoor_bathing_male);
@@ -2574,6 +2619,7 @@
     setRadioValue("femaleColdShower", item.cold_shower_female);
     setValue("femaleColdBathNote", item.cold_bath_note_female);
 
+    setRadioValue("femaleTonoiSpace", item.tonoi_space_female);
     setRadioValue("femaleOutdoor", item.outdoor_female);
     setCheckboxGroup("femaleOutdoorLocation", ["露天エリア", "専用外気浴スペース", "ベランダ・テラス"], item.outdoor_location_female, "femaleOutdoorLocationOtherCheck", "femaleOutdoorLocationOther");
     setRadioValue("femaleIndoorBathing", item.indoor_bathing_female);
@@ -3066,6 +3112,7 @@
       $("genderCommonModeToggle").checked = detectGenderCommonModeFromData();
     }
     applyGenderCommonModeUI();
+    updateConditionalGroups();
   }
 
   // ---------------------------------------------------------
@@ -3265,7 +3312,8 @@
     "vending_machine_note", "vending_machine_status", "vending_machine_types", 
     "wash_area_divider_female", "wash_area_divider_male", "water_cooler_female", 
     "water_cooler_male", "website", "wifi_facility", "wifi_fee_minutes", "wifi_fee_price", 
-    "wristband_payment"
+    "wristband_payment",
+    "rehab_bath_handrail_male", "rehab_bath_handrail_female", "tonoi_space_male", "tonoi_space_female"
   ]);
 
   // 配列（複数選択）として保存すべき列。過去バージョンのローカルデータ等で
@@ -4702,6 +4750,7 @@
 
           ${detailSubhead("♨️ 浴場・浴槽の形状")}
           ${detailTags(item.bath_shape_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${Array.isArray(item.bath_shape_male) && item.bath_shape_male.includes("リハビリ・歩行用浴槽（遊泳禁止）") ? `<div class="detail-grid">${detailField("手すり（リハビリ・歩行用浴槽）", item.rehab_bath_handrail_male || "不明")}</div>` : ""}
 
           ${detailSubhead("🛀 浴槽の機能・種類")}
           ${detailTags(item.bath_function_male) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -4749,6 +4798,7 @@
 
           ${detailSubhead("♨️ 浴場・浴槽の形状")}
           ${detailTags(item.bath_shape_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${Array.isArray(item.bath_shape_female) && item.bath_shape_female.includes("リハビリ・歩行用浴槽（遊泳禁止）") ? `<div class="detail-grid">${detailField("手すり（リハビリ・歩行用浴槽）", item.rehab_bath_handrail_female || "不明")}</div>` : ""}
 
           ${detailSubhead("🛀 浴槽の機能・種類")}
           ${detailTags(item.bath_function_female) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -5003,6 +5053,7 @@
 
           ${detailSubhead("🌿 外気浴・内気浴")}
           <div class="detail-grid">
+            ${detailField("🌿 ととのいスペース", item.tonoi_space_male)}
             ${detailField("🌿 外気浴", item.outdoor_male)}
             ${detailField("🌿 内気浴", item.indoor_bathing_male)}
           </div>
@@ -5182,6 +5233,7 @@
 
           ${detailSubhead("🌿 外気浴・内気浴")}
           <div class="detail-grid">
+            ${detailField("🌿 ととのいスペース", item.tonoi_space_female)}
             ${detailField("🌿 外気浴", item.outdoor_female)}
             ${detailField("🌿 内気浴", item.indoor_bathing_female)}
           </div>
@@ -6834,6 +6886,7 @@
     if (massageFeeRows) massageFeeRows.innerHTML = "";
     $("maleSaunaHoursWrap")?.classList.add("hidden");
     $("femaleSaunaHoursWrap")?.classList.add("hidden");
+    updateConditionalGroups();
   }
 
   // ---------------------------------------------------------
@@ -7777,6 +7830,7 @@
         fEl.value = mEl.value;
       }
     });
+    updateConditionalGroups();
   }
 
   function mirrorAllGenderSections() {
