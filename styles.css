@@ -342,3 +342,18 @@ body.ad-banner-visible .scroll-to-top{bottom:90px}
 .sect-rental{background:#fff9d1;border-color:#ebdc7a}
 .sect-pool{background:#d9e7ff;border-color:#86aef0}
 .sect-massage-chair{background:#cdf3e3;border-color:#52cf9e}
+
+/* 入力エラー表示 */
+.form-actions{flex-wrap:wrap}
+.form-error-box{position:sticky;top:0;z-index:30;background:#fff4f2;border:2px solid #d93025;border-radius:12px;padding:10px 12px;margin:0 0 14px;max-height:38vh;overflow-y:auto;box-shadow:0 4px 12px #0002}
+.form-error-title{margin:0 0 8px;font-weight:700;color:#b3261e}
+.form-error-box ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.form-error-item{width:100%;text-align:left;background:#fff;border:1px solid #f1b8b3;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.6;color:#403730;cursor:pointer}
+.form-error-item strong{color:#b3261e}
+.form-error-tab{display:inline-block;background:#b3261e;color:#fff;border-radius:99px;font-size:11px;line-height:1.5;padding:1px 8px;margin-right:6px}
+.form-error-hint{margin:8px 0 0;font-size:12px;color:#7a5c58}
+.form-error-inline{flex:1 0 100%;order:-1;margin:0 0 6px;color:#b3261e;font-size:13px;font-weight:700;text-align:left}
+.field-error{border-color:#d93025!important;background:#fff5f4!important;box-shadow:0 0 0 3px #d9302533}
+label.field-error-wrap{color:#b3261e}
+#formTabBar .tab-btn.has-error{border-color:#d93025!important;color:#b3261e!important}
+#formTabBar .tab-btn.has-error::after{content:" ●";font-size:10px}

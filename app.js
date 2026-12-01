@@ -3116,6 +3116,7 @@
     }
     applyGenderCommonModeUI();
     updateConditionalGroups();
+    clearFormErrors();
   }
 
   // ---------------------------------------------------------
@@ -6704,10 +6705,159 @@
     if (error) throw error;
   }
 
+  // ---------------------------------------------------------
+  // 入力エラーの表示（エラーメッセージと、どこを直せばよいかを案内する）
+  // ---------------------------------------------------------
+  let currentFormErrors = [];
+
+  function formFieldLabel(el) {
+    const ownText = (node) =>
+      [...node.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").replace(/\s+/g, " ").trim();
+    const label = el.closest("label");
+    let text = label ? ownText(label) : "";
+    if (!text) text = (el.getAttribute("aria-label") || el.getAttribute("placeholder") || "").trim();
+    const legend = el.closest("fieldset")?.querySelector(":scope > legend");
+    const legendText = legend ? legend.textContent.replace(/\s+/g, " ").trim() : "";
+    if (legendText && text && !legendText.includes(text)) return `${legendText} › ${text}`;
+    return text || legendText || el.id || "入力欄";
+  }
+
+  function formFieldMessage(el) {
+    const v = el.validity;
+    if (v.valueMissing) return el.tagName === "SELECT" ? "選択してください" : "入力してください";
+    if (v.badInput) return "数値で入力してください";
+    if (v.stepMismatch) {
+      const step = el.getAttribute("step");
+      if (!step || step === "1") return "整数で入力してください";
+      const digits = (String(step).split(".")[1] || "").length;
+      return digits ? `小数点第${digits}位までの数値で入力してください` : "正しい値を入力してください";
+    }
+    if (v.rangeUnderflow) return `${el.min}以上の値を入力してください`;
+    if (v.rangeOverflow) return `${el.max}以下の値を入力してください`;
+    if (v.typeMismatch) return el.type === "url" ? "URLの形式で入力してください" : "正しい形式で入力してください";
+    if (v.patternMismatch) return el.title || "正しい形式で入力してください";
+    if (v.tooLong) return `${el.maxLength}文字以内で入力してください`;
+    return el.validationMessage || "入力内容を確認してください";
+  }
+
+  function collectFormErrors() {
+    const form = $("form");
+    const errors = [];
+    if (!form) return errors;
+
+    const common = !!$("genderCommonModeToggle")?.checked;
+    const skipTabs = common ? GENDER_COMMON_PAIRS.map((p) => p.femaleTab) : [];
+
+    form.querySelectorAll("input, select, textarea").forEach((el) => {
+      if (!el.willValidate || el.closest(".hidden")) return;
+      const tabKey = el.closest(".form-section")?.dataset.tab || "";
+      if (skipTabs.includes(tabKey)) return; // 男女共通モード中は男性側のエラーだけ案内する
+
+      let message = "";
+      if (!el.validity.valid) {
+        message = formFieldMessage(el);
+      } else if (el.id === "name" && !el.value.trim()) {
+        message = "入力してください";
+      } else if (el.id === "areaOther" && value("area") === "その他" && !el.value.trim()) {
+        message = "入力してください";
+      }
+      if (!message) return;
+
+      const tabBtn = document.querySelector(`#formTabBar .tab-btn[data-tab-target="${tabKey}"]`);
+      errors.push({
+        el,
+        tabKey,
+        tabName: tabBtn ? tabBtn.textContent.replace(/\s+/g, " ").trim() : "",
+        label: formFieldLabel(el),
+        message
+      });
+    });
+    return errors;
+  }
+
+  function renderFormErrors(errors) {
+    const box = $("formErrorBox");
+    const inline = $("formErrorInline");
+
+    document.querySelectorAll("#form .field-error").forEach((e) => e.classList.remove("field-error"));
+    document.querySelectorAll("#form .field-error-wrap").forEach((e) => e.classList.remove("field-error-wrap"));
+    document.querySelectorAll("#formTabBar .tab-btn.has-error").forEach((b) => b.classList.remove("has-error"));
+
+    if (!errors.length) {
+      if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+      if (inline) { inline.classList.add("hidden"); inline.textContent = ""; }
+      return;
+    }
+
+    errors.forEach((err) => {
+      err.el.classList.add("field-error");
+      err.el.closest("label")?.classList.add("field-error-wrap");
+      document.querySelector(`#formTabBar .tab-btn[data-tab-target="${err.tabKey}"]`)?.classList.add("has-error");
+    });
+
+    if (box) {
+      box.innerHTML =
+        `<p class="form-error-title">⚠️ 入力内容を確認してください（${errors.length}件）</p>` +
+        `<ul>` +
+        errors
+          .map(
+            (err, i) =>
+              `<li><button type="button" class="form-error-item" data-error-index="${i}">` +
+              (err.tabName ? `<span class="form-error-tab">${escapeHtml(err.tabName)}</span>` : "") +
+              `${escapeHtml(err.label)}：<strong>${escapeHtml(err.message)}</strong></button></li>`
+          )
+          .join("") +
+        `</ul><p class="form-error-hint">項目をタップすると、該当の入力欄へ移動します。</p>`;
+      box.classList.remove("hidden");
+    }
+    if (inline) {
+      inline.textContent = `⚠️ ${errors.length}件の入力エラーがあります。上のエラー一覧から修正してください。`;
+      inline.classList.remove("hidden");
+    }
+  }
+
+  function goToFormError(err) {
+    if (!err || !err.el) return;
+    if (err.tabKey) switchFormTab(err.tabKey);
+    requestAnimationFrame(() => {
+      err.el.scrollIntoView({ block: "center", behavior: "smooth" });
+      try { err.el.focus({ preventScroll: true }); } catch (_) {}
+    });
+  }
+
+  function validateFormUI({ jump = false } = {}) {
+    const errors = collectFormErrors();
+    currentFormErrors = errors;
+    renderFormErrors(errors);
+    if (errors.length && jump) goToFormError(errors[0]);
+    return errors;
+  }
+
+  function clearFormErrors() {
+    currentFormErrors = [];
+    renderFormErrors([]);
+  }
+
+  $("formErrorBox")?.addEventListener("click", (event) => {
+    const btn = event.target.closest(".form-error-item");
+    if (!btn) return;
+    goToFormError(currentFormErrors[Number(btn.dataset.errorIndex)]);
+  });
+
+  // エラー表示中は、入力を直すたびに一覧を自動で更新する（直った項目は消える）
+  ["input", "change"].forEach((type) => {
+    $("form")?.addEventListener(type, () => {
+      if (currentFormErrors.length) validateFormUI({ jump: false });
+    });
+  });
+
   async function saveOnsen(event) {
     event.preventDefault();
 
     if ($("genderCommonModeToggle")?.checked) mirrorAllGenderSections();
+
+    // 入力エラーがあれば、メッセージと修正箇所を表示して止める
+    if (validateFormUI({ jump: true }).length) return;
 
     let item;
     try {
@@ -6979,6 +7129,7 @@
     $("maleSaunaHoursWrap")?.classList.add("hidden");
     $("femaleSaunaHoursWrap")?.classList.add("hidden");
     updateConditionalGroups();
+    clearFormErrors();
   }
 
   // ---------------------------------------------------------
