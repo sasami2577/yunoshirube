@@ -6251,24 +6251,36 @@
     const indications = areaTagList(area.indications, area.indications_other);
     if (indications.length) rows.push(row("✨ 適応症・効能", tagsHtml(indications)));
 
+    // 同じ仲間の項目は、1つの行に横並びでまとめて表示する
+    const inline = (cells) =>
+      `<div class="area-info-inline" style="--cols:${cells.length}">${cells.join("")}</div>`;
+    const cell = (label, inner) =>
+      `<div class="area-info-cell"><div class="area-info-cell-label">${label}</div><div class="area-info-cell-value">${inner}</div></div>`;
+
+    // ♨️ 状態・特徴：色・味・匂いを横一列に
     const colors = areaTagList(area.spring_colors, area.spring_color_other);
     const tastes = areaTagList(area.spring_tastes, area.spring_taste_other);
     const smells = areaTagList(area.spring_smells, area.spring_smell_other);
-    if (colors.length || tastes.length || smells.length) {
-      const sub = (label, list) => (list.length ? `<div class="area-info-sub"><span class="area-info-sub-label">${label}</span>${tagsHtml(list)}</div>` : "");
-      rows.push(row("♨️ 状態・特徴", sub("💧 温泉の色", colors) + sub("😝 温泉の味", tastes) + sub("👃 温泉の匂い", smells)));
-    }
+    const stateCells = [];
+    if (colors.length) stateCells.push(cell("💧 温泉の色", tagsHtml(colors)));
+    if (tastes.length) stateCells.push(cell("😝 温泉の味", tagsHtml(tastes)));
+    if (smells.length) stateCells.push(cell("👃 温泉の匂い", tagsHtml(smells)));
+    if (stateCells.length) rows.push(row("♨️ 状態・特徴", inline(stateCells)));
 
+    // 🌡 泉温 と 🚰 pH値 を横一列に
     const temp = areaRangeText(area.spring_temp_min, area.spring_temp_max, "℃", 0);
-    if (temp) rows.push(row("🌡 泉温", escapeHtml(temp)));
-
     const ph = areaRangeText(area.spring_ph_min, area.spring_ph_max, "", 1);
-    if (ph) rows.push(row("🚰 pH値", escapeHtml(ph)));
+    const tempPhCells = [];
+    if (temp) tempPhCells.push(cell("🌡 泉温", escapeHtml(temp)));
+    if (ph) tempPhCells.push(cell("🚰 pH値", escapeHtml(ph)));
+    if (tempPhCells.length) rows.push(`<div class="area-info-row">${inline(tempPhCells)}</div>`);
 
+    // ♨️ 源泉数 と 🚰 飲用 を横一列に
     const count = areaNumberOrNull(area.source_count);
-    if (count !== null) rows.push(row("♨️ 源泉数", `${escapeHtml(String(count))}本`));
-
-    if (area.drinkable === "飲用可" || area.drinkable === "飲用不可") rows.push(row("🚰 飲用", escapeHtml(area.drinkable)));
+    const sourceCells = [];
+    if (count !== null) sourceCells.push(cell("♨️ 源泉数", `${escapeHtml(String(count))}本`));
+    if (area.drinkable === "飲用可" || area.drinkable === "飲用不可") sourceCells.push(cell("🚰 飲用", escapeHtml(area.drinkable)));
+    if (sourceCells.length) rows.push(`<div class="area-info-row">${inline(sourceCells)}</div>`);
 
     if (area.contact_info && String(area.contact_info).trim()) rows.push(row("📞 お問い合わせ先", linkifyAreaText(area.contact_info)));
 

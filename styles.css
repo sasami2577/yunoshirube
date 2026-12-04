@@ -392,3 +392,10 @@ label.field-error-wrap{color:#b3261e}
 .af-city-group-0{background:#ffe8ee}
 .af-city-group-1{background:#fff6cf}
 .af-city-group-2{background:#e2efff}
+/* 温泉地情報：同じ仲間の項目を横一列に並べる */
+.area-info-inline{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));grid-template-rows:auto auto;column-gap:10px;row-gap:3px}
+.area-info-cell{min-width:0;grid-row:span 2;display:grid;grid-template-rows:subgrid}
+.area-info-cell-label{font-size:12px;font-weight:800;color:#807972;margin:0}
+.area-info-cell-value{font-size:14px;font-weight:700;line-height:1.7;word-break:break-word}
+.area-info-inline .area-info-tags{gap:4px}
+.area-info-inline .area-info-tag{font-size:12px;padding:2px 8px;line-height:1.6}
