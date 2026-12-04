@@ -145,7 +145,8 @@
         <select id="areaCity" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px">
           <option value="">先に都道府県を選択してください</option>
         </select>
-        <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">含める施設（検索して追加）</label>
+        <div id="areaInfoFields"></div>
+        <label style="display:block;font-size:13px;font-weight:700;margin:18px 0 4px">含める施設（検索して追加）</label>
         <input id="areaFacilitySearch" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px" placeholder="施設名で検索">
         <div id="areaFacilitySearchResults"></div>
         <div id="areaSelectedFacilities" style="margin-top:10px"></div>
@@ -202,6 +203,9 @@
 
   const $ = (id) => document.getElementById(id);
 
+  // このメールアドレスのアカウントだけが管理者ページに入れます
+  const ADMIN_EMAIL = "mr.pain20000525@gmail.com";
+
   function escapeHtml(text) {
     return String(text ?? "")
       .replaceAll("&", "&amp;")
@@ -224,6 +228,11 @@
   async function checkSession() {
     const { data } = await supabaseClient.auth.getSession();
     if (data?.session) {
+      if ((data.session.user?.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+        // 管理者本人のアカウントではないので、ログアウトしてログイン画面のままにする
+        await supabaseClient.auth.signOut();
+        return;
+      }
       showDashboard();
     }
   }
@@ -245,6 +254,14 @@
       $("loginError").classList.remove("hidden");
       return;
     }
+
+    if (email.trim().toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+      await supabaseClient.auth.signOut();
+      $("loginError").textContent = "このアカウントには管理者権限がありません。";
+      $("loginError").classList.remove("hidden");
+      return;
+    }
+
     showDashboard();
   });
 
@@ -693,6 +710,180 @@
     });
   });
 
+  // ---------------------------------------------------------
+  // 温泉地情報（公開サイトの「各地の温泉地まとめ」に表示される項目）
+  // ---------------------------------------------------------
+  const AREA_SPRING_TYPES = ["単純温泉", "塩化物泉", "炭酸水素塩泉", "硫酸塩泉", "二酸化炭素泉", "含鉄泉", "酸性泉", "含よう素泉", "硫黄泉", "放射能泉"];
+  const AREA_INDICATION_GROUPS = [
+    ["筋肉・関節等の痛み", ["筋肉痛", "関節痛", "神経痛", "腰痛", "四十肩・五十肩", "打撲・捻挫", "運動麻痺", "関節リウマチ", "関節拘縮"]],
+    ["冷え・血行", ["冷え症", "血行促進", "慢性的な循環器系不全", "動脈硬化症"]],
+    ["疲労・ストレス", ["疲労回復", "健康増進", "自律神経の調整"]],
+    ["消化器系", ["胃腸機能の低下", "食欲不振", "慢性的な消化器症状", "痔疾"]],
+    ["皮膚", ["乾燥肌", "やけど", "切り傷、擦り傷", "慢性的な皮膚疾患"]],
+    ["婦人系", ["月経に関連する症状", "慢性的な婦人系症状など"]],
+    ["呼吸器系", ["慢性的な呼吸器症状など"]]
+  ];
+  const AREA_COLORS = ["無色透明", "白濁", "茶褐色"];
+  const AREA_TASTES = ["無味", "塩味", "苦味", "酸味", "甘味", "金気味（鉄の味）", "炭酸味"];
+  const AREA_SMELLS = ["無臭", "硫黄臭", "鉄臭"];
+
+  const AREA_INPUT_STYLE = "width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px";
+  const AREA_LABEL_STYLE = "display:block;font-size:13px;font-weight:700;margin:10px 0 4px";
+  const AREA_SUBTITLE_STYLE = "font-size:12px;font-weight:700;color:#807a74;margin:10px 0 4px";
+
+  function areaChecks(name, values) {
+    return `<div style="display:flex;flex-wrap:wrap;gap:6px 14px">${values
+      .map((v) => `<label style="font-size:13px"><input type="checkbox" name="${name}" value="${escapeHtml(v)}"> ${escapeHtml(v)}</label>`)
+      .join("")}</div>`;
+  }
+
+  function buildAreaInfoFields() {
+    const box = $("areaInfoFields");
+    if (!box) return;
+    box.innerHTML = `
+      <div style="margin-top:20px;padding:14px;border:2px solid #efdfcf;border-radius:14px;background:#fffaf4">
+        <h3 style="margin:0 0 4px;font-size:16px">♨️ 温泉地情報</h3>
+        <p style="margin:0 0 6px;font-size:12px;color:#807a74">公開サイトの温泉地ボックスに表示されます。未入力の項目は表示されません。</p>
+
+        <label style="${AREA_LABEL_STYLE}">♨️ 泉質</label>
+        ${areaChecks("areaSpringType", AREA_SPRING_TYPES)}
+        <input id="areaSpringTypeOther" style="${AREA_INPUT_STYLE};margin-top:6px" placeholder="その他の泉質（自由記載）">
+
+        <label style="${AREA_LABEL_STYLE}">✨ 適応症・効能</label>
+        ${AREA_INDICATION_GROUPS.map(([title, values]) => `<p style="${AREA_SUBTITLE_STYLE}">${escapeHtml(title)}</p>${areaChecks("areaIndication", values)}`).join("")}
+        <input id="areaIndicationOther" style="${AREA_INPUT_STYLE};margin-top:8px" placeholder="その他の適応症（自由記載）">
+
+        <label style="${AREA_LABEL_STYLE}">♨️ 状態・特徴</label>
+        <p style="${AREA_SUBTITLE_STYLE}">💧 温泉の色</p>
+        ${areaChecks("areaColor", AREA_COLORS)}
+        <input id="areaColorOther" style="${AREA_INPUT_STYLE};margin-top:6px" placeholder="その他の色（自由記載）">
+        <p style="${AREA_SUBTITLE_STYLE}">😝 温泉の味</p>
+        ${areaChecks("areaTaste", AREA_TASTES)}
+        <input id="areaTasteOther" style="${AREA_INPUT_STYLE};margin-top:6px" placeholder="その他の味（自由記載）">
+        <p style="${AREA_SUBTITLE_STYLE}">👃 温泉の匂い</p>
+        ${areaChecks("areaSmell", AREA_SMELLS)}
+        <input id="areaSmellOther" style="${AREA_INPUT_STYLE};margin-top:6px" placeholder="その他の匂い（自由記載）">
+
+        <label style="${AREA_LABEL_STYLE}">🌡 泉温（℃）※温泉地内で幅がある場合は下限と上限、1つだけなら下限のみ入力</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="areaTempMin" type="number" step="0.01" style="${AREA_INPUT_STYLE}" placeholder="下限　例：42">
+          <span>〜</span>
+          <input id="areaTempMax" type="number" step="0.01" style="${AREA_INPUT_STYLE}" placeholder="上限　例：65">
+        </div>
+
+        <label style="${AREA_LABEL_STYLE}">🚰 pH値</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="areaPhMin" type="number" step="0.01" style="${AREA_INPUT_STYLE}" placeholder="下限　例：7.5">
+          <span>〜</span>
+          <input id="areaPhMax" type="number" step="0.01" style="${AREA_INPUT_STYLE}" placeholder="上限　例：9.2">
+        </div>
+
+        <label style="${AREA_LABEL_STYLE}">♨️ 源泉数（本）</label>
+        <input id="areaSourceCount" type="number" step="1" min="0" style="${AREA_INPUT_STYLE}" placeholder="例：12">
+
+        <label style="${AREA_LABEL_STYLE}">🚰 飲用</label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 14px">
+          <label style="font-size:13px"><input type="radio" name="areaDrinkable" value="不明" checked> 不明</label>
+          <label style="font-size:13px"><input type="radio" name="areaDrinkable" value="飲用可"> 飲用可</label>
+          <label style="font-size:13px"><input type="radio" name="areaDrinkable" value="飲用不可"> 飲用不可</label>
+        </div>
+
+        <label style="${AREA_LABEL_STYLE}">📞 お問い合わせ先（電話番号やURLは自動でリンクになります）</label>
+        <textarea id="areaContactInfo" rows="3" style="${AREA_INPUT_STYLE}" placeholder="例：○○温泉観光協会　0852-00-0000&#10;https://example.com"></textarea>
+      </div>
+    `;
+  }
+
+  const areaCheckedValues = (name) =>
+    Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map((el) => el.value);
+  const areaTextOrNull = (id) => ($(id).value.trim() ? $(id).value.trim() : null);
+  const areaNumberOrNull = (id) => {
+    const v = $(id).value.trim();
+    if (v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+
+  function setAreaChecks(name, values) {
+    const set = new Set(Array.isArray(values) ? values : []);
+    document.querySelectorAll(`input[name="${name}"]`).forEach((el) => {
+      el.checked = set.has(el.value);
+    });
+  }
+
+  function resetAreaInfoFields() {
+    ["areaSpringType", "areaIndication", "areaColor", "areaTaste", "areaSmell"].forEach((n) => setAreaChecks(n, []));
+    ["areaSpringTypeOther", "areaIndicationOther", "areaColorOther", "areaTasteOther", "areaSmellOther",
+     "areaTempMin", "areaTempMax", "areaPhMin", "areaPhMax", "areaSourceCount", "areaContactInfo"].forEach((id) => {
+      if ($(id)) $(id).value = "";
+    });
+    const unknown = document.querySelector('input[name="areaDrinkable"][value="不明"]');
+    if (unknown) unknown.checked = true;
+  }
+
+  function fillAreaInfoFields(area) {
+    setAreaChecks("areaSpringType", area.spring_types);
+    setAreaChecks("areaIndication", area.indications);
+    setAreaChecks("areaColor", area.spring_colors);
+    setAreaChecks("areaTaste", area.spring_tastes);
+    setAreaChecks("areaSmell", area.spring_smells);
+    $("areaSpringTypeOther").value = area.spring_type_other || "";
+    $("areaIndicationOther").value = area.indications_other || "";
+    $("areaColorOther").value = area.spring_color_other || "";
+    $("areaTasteOther").value = area.spring_taste_other || "";
+    $("areaSmellOther").value = area.spring_smell_other || "";
+    $("areaTempMin").value = area.spring_temp_min ?? "";
+    $("areaTempMax").value = area.spring_temp_max ?? "";
+    $("areaPhMin").value = area.spring_ph_min ?? "";
+    $("areaPhMax").value = area.spring_ph_max ?? "";
+    $("areaSourceCount").value = area.source_count ?? "";
+    $("areaContactInfo").value = area.contact_info || "";
+    const drink = document.querySelector(`input[name="areaDrinkable"][value="${area.drinkable === "飲用可" || area.drinkable === "飲用不可" ? area.drinkable : "不明"}"]`);
+    if (drink) drink.checked = true;
+  }
+
+  function collectAreaInfoPayload() {
+    const drinkable = document.querySelector('input[name="areaDrinkable"]:checked')?.value;
+    return {
+      spring_types: areaCheckedValues("areaSpringType"),
+      spring_type_other: areaTextOrNull("areaSpringTypeOther"),
+      indications: areaCheckedValues("areaIndication"),
+      indications_other: areaTextOrNull("areaIndicationOther"),
+      spring_colors: areaCheckedValues("areaColor"),
+      spring_color_other: areaTextOrNull("areaColorOther"),
+      spring_tastes: areaCheckedValues("areaTaste"),
+      spring_taste_other: areaTextOrNull("areaTasteOther"),
+      spring_smells: areaCheckedValues("areaSmell"),
+      spring_smell_other: areaTextOrNull("areaSmellOther"),
+      spring_temp_min: areaNumberOrNull("areaTempMin"),
+      spring_temp_max: areaNumberOrNull("areaTempMax"),
+      spring_ph_min: areaNumberOrNull("areaPhMin"),
+      spring_ph_max: areaNumberOrNull("areaPhMax"),
+      source_count: areaNumberOrNull("areaSourceCount"),
+      drinkable: drinkable === "飲用可" || drinkable === "飲用不可" ? drinkable : null,
+      contact_info: areaTextOrNull("areaContactInfo")
+    };
+  }
+
+  // 入力内容のチェック（問題があれば、直す場所を伝えるメッセージを返す）
+  function validateAreaInfo(info) {
+    if (info.spring_temp_min !== null && info.spring_temp_max !== null && info.spring_temp_min > info.spring_temp_max) {
+      return "泉温の下限が上限より大きくなっています。「泉温」の欄を確認してください。";
+    }
+    if (info.spring_ph_min !== null && info.spring_ph_max !== null && info.spring_ph_min > info.spring_ph_max) {
+      return "pH値の下限が上限より大きくなっています。「pH値」の欄を確認してください。";
+    }
+    for (const v of [info.spring_ph_min, info.spring_ph_max]) {
+      if (v !== null && (v < 0 || v > 14)) return "pH値は 0〜14 の範囲で入力してください。";
+    }
+    if (info.source_count !== null && (!Number.isInteger(info.source_count) || info.source_count < 0)) {
+      return "源泉数は 0 以上の整数で入力してください。";
+    }
+    return "";
+  }
+
+  buildAreaInfoFields();
+
   function resetAreaForm() {
     editingAreaId = null;
     selectedAreaFacilityIds = [];
@@ -703,6 +894,7 @@
     $("areaRegionOrder").value = "1";
     populateAreaCitySelect("", "");
     $("areaCancelEditButton").style.display = "none";
+    resetAreaInfoFields();
     renderSelectedAreaFacilities();
   }
 
@@ -714,7 +906,14 @@
       alert("温泉地名を入力してください。");
       return;
     }
+    const areaInfo = collectAreaInfoPayload();
+    const areaInfoError = validateAreaInfo(areaInfo);
+    if (areaInfoError) {
+      alert(areaInfoError);
+      return;
+    }
     const payload = {
+      ...areaInfo,
       name,
       prefecture: $("areaPrefecture").value.trim() || null,
       region: $("areaRegion").value.trim() || null,
@@ -822,6 +1021,7 @@
         $("areaRegion").value = area.region || "";
         $("areaRegionOrder").value = Math.min(10, Math.max(1, Number(area.region_order) || 1));
         populateAreaCitySelect(area.prefecture || "", area.area || "");
+        fillAreaInfoFields(area);
         $("areaCancelEditButton").style.display = "inline-block";
         renderSelectedAreaFacilities();
         window.scrollTo({ top: 0, behavior: "smooth" });

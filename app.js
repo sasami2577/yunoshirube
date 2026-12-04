@@ -6128,8 +6128,156 @@
     `;
   }
 
+  // ---------------------------------------------------------
+  // 温泉地まとめ：温泉地情報の選択肢・絞り込み条件
+  // ---------------------------------------------------------
+  const AREA_SPRING_TYPES = ["単純温泉", "塩化物泉", "炭酸水素塩泉", "硫酸塩泉", "二酸化炭素泉", "含鉄泉", "酸性泉", "含よう素泉", "硫黄泉", "放射能泉"];
+  const AREA_INDICATION_GROUPS = [
+    ["筋肉・関節等の痛み", ["筋肉痛", "関節痛", "神経痛", "腰痛", "四十肩・五十肩", "打撲・捻挫", "運動麻痺", "関節リウマチ", "関節拘縮"]],
+    ["冷え・血行", ["冷え症", "血行促進", "慢性的な循環器系不全", "動脈硬化症"]],
+    ["疲労・ストレス", ["疲労回復", "健康増進", "自律神経の調整"]],
+    ["消化器系", ["胃腸機能の低下", "食欲不振", "慢性的な消化器症状", "痔疾"]],
+    ["皮膚", ["乾燥肌", "やけど", "切り傷、擦り傷", "慢性的な皮膚疾患"]],
+    ["婦人系", ["月経に関連する症状", "慢性的な婦人系症状など"]],
+    ["呼吸器系", ["慢性的な呼吸器症状など"]]
+  ];
+  const AREA_COLORS = ["無色透明", "白濁", "茶褐色"];
+  const AREA_TASTES = ["無味", "塩味", "苦味", "酸味", "甘味", "金気味（鉄の味）", "炭酸味"];
+  const AREA_SMELLS = ["無臭", "硫黄臭", "鉄臭"];
+  const AREAS_TEMP_RANGE = { min: 30, max: 100, step: 1 };
+  const AREAS_PH_RANGE = { min: 4, max: 10, step: 0.1 };
+
+  function emptyAreasFilterState() {
+    return {
+      prefectures: [], cities: [],
+      springTypes: [], indications: [], colors: [], tastes: [], smells: [],
+      tempLo: AREAS_TEMP_RANGE.min, tempHi: AREAS_TEMP_RANGE.max,
+      phLo: AREAS_PH_RANGE.min, phHi: AREAS_PH_RANGE.max,
+      drinkable: []
+    };
+  }
+
+  function areasFilterIsActive(st) {
+    return (
+      st.prefectures.length > 0 || st.cities.length > 0 ||
+      st.springTypes.length > 0 || st.indications.length > 0 ||
+      st.colors.length > 0 || st.tastes.length > 0 || st.smells.length > 0 ||
+      st.drinkable.length > 0 ||
+      st.tempLo > AREAS_TEMP_RANGE.min || st.tempHi < AREAS_TEMP_RANGE.max ||
+      st.phLo > AREAS_PH_RANGE.min + 1e-9 || st.phHi < AREAS_PH_RANGE.max - 1e-9
+    );
+  }
+
+  function areaNumberOrNull(v) {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  // 温泉地の「下限〜上限」。片方だけ入っている場合は、その値だけの範囲として扱う
+  function areaRangeOf(area, minKey, maxKey) {
+    const lo = areaNumberOrNull(area[minKey]);
+    const hi = areaNumberOrNull(area[maxKey]);
+    if (lo === null && hi === null) return null;
+    return [lo ?? hi, hi ?? lo];
+  }
+
+  function areaMatchesFilter(area, st) {
+    if (st.prefectures.length && !st.prefectures.includes(area.prefecture || "")) return false;
+    if (st.cities.length && !st.cities.includes(area.area || "")) return false;
+
+    const anyOf = (selected, values) =>
+      !selected.length || (Array.isArray(values) && selected.some((v) => values.includes(v)));
+    if (!anyOf(st.springTypes, area.spring_types)) return false;
+    if (!anyOf(st.indications, area.indications)) return false;
+    if (!anyOf(st.colors, area.spring_colors)) return false;
+    if (!anyOf(st.tastes, area.spring_tastes)) return false;
+    if (!anyOf(st.smells, area.spring_smells)) return false;
+    if (st.drinkable.length && !st.drinkable.includes(area.drinkable)) return false;
+
+    // 泉温：スライダーの端（30℃以下／100℃以上）は「その方向に上限・下限なし」
+    if (st.tempLo > AREAS_TEMP_RANGE.min || st.tempHi < AREAS_TEMP_RANGE.max) {
+      const r = areaRangeOf(area, "spring_temp_min", "spring_temp_max");
+      if (!r) return false;
+      const lo = st.tempLo > AREAS_TEMP_RANGE.min ? st.tempLo : -Infinity;
+      const hi = st.tempHi < AREAS_TEMP_RANGE.max ? st.tempHi : Infinity;
+      if (r[1] < lo - 1e-9 || r[0] > hi + 1e-9) return false;
+    }
+    // pH
+    if (st.phLo > AREAS_PH_RANGE.min + 1e-9 || st.phHi < AREAS_PH_RANGE.max - 1e-9) {
+      const r = areaRangeOf(area, "spring_ph_min", "spring_ph_max");
+      if (!r) return false;
+      const lo = st.phLo > AREAS_PH_RANGE.min + 1e-9 ? st.phLo : -Infinity;
+      const hi = st.phHi < AREAS_PH_RANGE.max - 1e-9 ? st.phHi : Infinity;
+      if (r[1] < lo - 1e-9 || r[0] > hi + 1e-9) return false;
+    }
+    return true;
+  }
+
+  // ---------------------------------------------------------
+  // 温泉地情報（各温泉地のボックスに表示）
+  // ---------------------------------------------------------
+  function areaTagList(values, other) {
+    const list = Array.isArray(values) ? [...values] : [];
+    if (other && String(other).trim()) list.push(String(other).trim());
+    return list;
+  }
+
+  function areaRangeText(minV, maxV, unit, digits) {
+    const lo = areaNumberOrNull(minV);
+    const hi = areaNumberOrNull(maxV);
+    const fmt = (n) => (digits ? Number(n).toFixed(digits) : String(n));
+    if (lo === null && hi === null) return "";
+    if (lo !== null && hi !== null && lo !== hi) return `${fmt(lo)}〜${fmt(hi)}${unit}`;
+    return `${fmt(lo ?? hi)}${unit}`;
+  }
+
+  function linkifyAreaText(text) {
+    let html = escapeHtml(String(text || "").trim());
+    html = html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    html = html.replace(/(^|[^\d-])(0\d{1,4}-\d{1,4}-\d{3,4})(?!\d)/g, '$1<a href="tel:$2">$2</a>');
+    return html.replace(/\n/g, "<br>");
+  }
+
+  function renderAreaInfoHtml(area) {
+    const tagsHtml = (list) =>
+      `<div class="area-info-tags">${list.map((t) => `<span class="area-info-tag">${escapeHtml(t)}</span>`).join("")}</div>`;
+    const row = (label, inner) => `<div class="area-info-row"><dt>${label}</dt><dd>${inner}</dd></div>`;
+    const rows = [];
+
+    const types = areaTagList(area.spring_types, area.spring_type_other);
+    if (types.length) rows.push(row("♨️ 泉質", tagsHtml(types)));
+
+    const indications = areaTagList(area.indications, area.indications_other);
+    if (indications.length) rows.push(row("✨ 適応症・効能", tagsHtml(indications)));
+
+    const colors = areaTagList(area.spring_colors, area.spring_color_other);
+    const tastes = areaTagList(area.spring_tastes, area.spring_taste_other);
+    const smells = areaTagList(area.spring_smells, area.spring_smell_other);
+    if (colors.length || tastes.length || smells.length) {
+      const sub = (label, list) => (list.length ? `<div class="area-info-sub"><span class="area-info-sub-label">${label}</span>${tagsHtml(list)}</div>` : "");
+      rows.push(row("♨️ 状態・特徴", sub("💧 温泉の色", colors) + sub("😝 温泉の味", tastes) + sub("👃 温泉の匂い", smells)));
+    }
+
+    const temp = areaRangeText(area.spring_temp_min, area.spring_temp_max, "℃", 0);
+    if (temp) rows.push(row("🌡 泉温", escapeHtml(temp)));
+
+    const ph = areaRangeText(area.spring_ph_min, area.spring_ph_max, "", 1);
+    if (ph) rows.push(row("🚰 pH値", escapeHtml(ph)));
+
+    const count = areaNumberOrNull(area.source_count);
+    if (count !== null) rows.push(row("♨️ 源泉数", `${escapeHtml(String(count))}本`));
+
+    if (area.drinkable === "飲用可" || area.drinkable === "飲用不可") rows.push(row("🚰 飲用", escapeHtml(area.drinkable)));
+
+    if (area.contact_info && String(area.contact_info).trim()) rows.push(row("📞 お問い合わせ先", linkifyAreaText(area.contact_info)));
+
+    if (!rows.length) return "";
+    return `<div class="area-info-box"><h4 class="area-info-heading">♨️ 温泉地情報</h4><dl class="area-info-list">${rows.join("")}</dl></div>`;
+  }
+
   let areasPageData = [];
-  let areasFilterState = { prefectures: [], cities: [] };
+  let areasFilterState = emptyAreasFilterState();
 
   async function showAreasPage() {
     const listView = $("listView");
@@ -6179,7 +6327,7 @@
         }))
         .filter((area) => area.facilities.length);
 
-      areasFilterState = { prefectures: [], cities: [] };
+      areasFilterState = emptyAreasFilterState();
 
       areasView.innerHTML = `
         <div class="detail-toolbar">
@@ -6226,18 +6374,10 @@
     const content = $("areasContent");
     if (!content) return;
 
-    const filtered = areasPageData.filter((area) => {
-      if (areasFilterState.prefectures.length && !areasFilterState.prefectures.includes(area.prefecture || "")) {
-        return false;
-      }
-      if (areasFilterState.cities.length && !areasFilterState.cities.includes(area.area || "")) {
-        return false;
-      }
-      return true;
-    });
+    const filtered = areasPageData.filter((area) => areaMatchesFilter(area, areasFilterState));
 
     const statusEl = $("areasFilterStatus");
-    const filterActive = areasFilterState.prefectures.length > 0 || areasFilterState.cities.length > 0;
+    const filterActive = areasFilterIsActive(areasFilterState);
     if (statusEl) {
       statusEl.classList.toggle("hidden", !filterActive);
       statusEl.textContent = filterActive ? `🔎 絞り込み中：${filtered.length}件の温泉地を表示中です` : "";
@@ -6303,6 +6443,7 @@
                               <span class="onsen-area-name">♨️ ${escapeHtml(area.name)}</span>
                               <span class="onsen-area-count">${area.facilities.length}件表示</span>
                             </div>
+                            ${renderAreaInfoHtml(area)}
                             <button type="button" class="onsen-area-toggle-btn">登録施設一覧はこちら</button>
                             <div class="onsen-area-facility-list hidden">
                               ${area.facilities.map((item) => renderAreaFacilityCard(item)).join("")}
@@ -6348,7 +6489,9 @@
   }
 
   function openAreasFilterModal() {
-    const prefectures = [...new Set(areasPageData.map((a) => a.prefecture || "").filter(Boolean))].sort();
+    const prefectures = [...new Set(areasPageData.map((a) => a.prefecture || "").filter(Boolean))].sort(
+      (x, y) => PREFECTURE_ORDER.indexOf(x) - PREFECTURE_ORDER.indexOf(y)
+    );
 
     let modal = $("areasFilterModal");
     if (!modal) {
@@ -6359,43 +6502,94 @@
       document.body.appendChild(modal);
     }
 
-    function citiesForSelectedPrefectures(selectedPrefs) {
-      const source = selectedPrefs.length
-        ? areasPageData.filter((a) => selectedPrefs.includes(a.prefecture || ""))
-        : areasPageData;
-      return [...new Set(source.map((a) => a.area || "").filter(Boolean))].sort();
+    // 「この条件で絞り込む」を押すまでは反映しない（×で閉じたら破棄）
+    let draft = JSON.parse(JSON.stringify(areasFilterState));
+
+    function citiesOf(pref) {
+      return [...new Set(areasPageData.filter((a) => (a.prefecture || "") === pref).map((a) => a.area || "").filter(Boolean))].sort(
+        (x, y) => {
+          const order = window.MUNICIPALITIES_BY_PREFECTURE?.[pref] || [];
+          const xi = order.indexOf(x);
+          const yi = order.indexOf(y);
+          if (xi === -1 && yi === -1) return x.localeCompare(y, "ja");
+          if (xi === -1) return 1;
+          if (yi === -1) return -1;
+          return xi - yi;
+        }
+      );
     }
 
+    const checkHtml = (key, values) =>
+      values
+        .map(
+          (v) =>
+            `<label><input type="checkbox" class="af-check" data-key="${key}" value="${escapeHtml(v)}" ${draft[key].includes(v) ? "checked" : ""}>${escapeHtml(v)}</label>`
+        )
+        .join("");
+
+    const fmtTemp = (lo, hi) =>
+      `${lo <= AREAS_TEMP_RANGE.min ? `${AREAS_TEMP_RANGE.min}℃以下` : `${lo}℃`} 〜 ${hi >= AREAS_TEMP_RANGE.max ? `${AREAS_TEMP_RANGE.max}℃以上` : `${hi}℃`}`;
+    const fmtPh = (lo, hi) =>
+      `${lo <= AREAS_PH_RANGE.min + 1e-9 ? `${AREAS_PH_RANGE.min.toFixed(1)}以下` : lo.toFixed(1)} 〜 ${hi >= AREAS_PH_RANGE.max - 1e-9 ? `${AREAS_PH_RANGE.max.toFixed(1)}以上` : hi.toFixed(1)}`;
+
+    const sliderHtml = (id, range, lo, hi, text) => `
+      <div class="dual-range" data-range="${id}">
+        <div class="dual-range-track"><div class="dual-range-fill"></div></div>
+        <input type="range" class="dual-range-input dual-lo" min="${range.min}" max="${range.max}" step="${range.step}" value="${lo}" aria-label="${id === "temp" ? "泉温の下限" : "pH値の下限"}">
+        <input type="range" class="dual-range-input dual-hi" min="${range.min}" max="${range.max}" step="${range.step}" value="${hi}" aria-label="${id === "temp" ? "泉温の上限" : "pH値の上限"}">
+      </div>
+      <p class="dual-range-label" id="areasRangeLabel-${id}">${text}</p>`;
+
     function renderModalContent() {
-      const cities = citiesForSelectedPrefectures(areasFilterState.prefectures);
+      const prevScroll = modal.querySelector(".dialog")?.scrollTop || 0;
+      const selectedPrefs = prefectures.filter((p) => draft.prefectures.includes(p));
+
+      const citiesHtml = selectedPrefs.length
+        ? selectedPrefs
+            .map((p) => {
+              const cities = citiesOf(p);
+              return `<p class="field-title af-subtitle">${escapeHtml(p)}</p><div class="checks">${
+                cities.length ? checkHtml("cities", cities) : `<span class="note-inline">登録された市区町村がありません。</span>`
+              }</div>`;
+            })
+            .join("")
+        : `<p class="note-inline">先に都道府県を選ぶと、選んだ都道府県の市区町村が表示されます。</p>`;
+
+      const indicationsHtml = AREA_INDICATION_GROUPS.map(([title, values]) => {
+        const hasChecked = values.some((v) => draft.indications.includes(v));
+        return `<details class="af-details" ${hasChecked ? "open" : ""}><summary>${escapeHtml(title)}</summary><div class="checks">${checkHtml("indications", values)}</div></details>`;
+      }).join("");
+
       modal.innerHTML = `
         <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="areasFilterModalTitle">
           <button id="areasFilterClose" class="close" type="button" aria-label="閉じる">×</button>
-          <div class="modal-head"><span class="modal-icon">🔎</span><div><h2 id="areasFilterModalTitle">温泉地を絞り込む</h2><p>都道府県・市区町村で絞り込みます。</p></div></div>
+          <div class="modal-head"><span class="modal-icon">🔎</span><div><h2 id="areasFilterModalTitle">温泉地を絞り込む</h2><p>条件を選んで「この条件で絞り込む」を押してください。</p></div></div>
 
           <p class="field-title">都道府県</p>
-          <div class="checks">
-            ${prefectures
-              .map(
-                (p) =>
-                  `<label><input type="checkbox" class="areas-filter-prefecture" value="${escapeHtml(p)}" ${areasFilterState.prefectures.includes(p) ? "checked" : ""}>${escapeHtml(p)}</label>`
-              )
-              .join("")}
-          </div>
+          <div class="checks">${checkHtml("prefectures", prefectures)}</div>
 
           <p class="field-title compact-top">市区町村</p>
-          <div class="checks">
-            ${
-              cities.length
-                ? cities
-                    .map(
-                      (c) =>
-                        `<label><input type="checkbox" class="areas-filter-city" value="${escapeHtml(c)}" ${areasFilterState.cities.includes(c) ? "checked" : ""}>${escapeHtml(c)}</label>`
-                    )
-                    .join("")
-                : `<p class="note-inline">都道府県を選ぶと市区町村が表示されます。</p>`
-            }
-          </div>
+          ${citiesHtml}
+
+          <p class="field-title compact-top">♨️ 泉質</p>
+          <div class="checks">${checkHtml("springTypes", AREA_SPRING_TYPES)}</div>
+
+          <p class="field-title compact-top">✨ 適応症・効能</p>
+          ${indicationsHtml}
+
+          <p class="field-title compact-top">♨️ 状態・特徴</p>
+          <p class="field-title af-subtitle">💧 温泉の色</p><div class="checks">${checkHtml("colors", AREA_COLORS)}</div>
+          <p class="field-title af-subtitle">😝 温泉の味</p><div class="checks">${checkHtml("tastes", AREA_TASTES)}</div>
+          <p class="field-title af-subtitle">👃 温泉の匂い</p><div class="checks">${checkHtml("smells", AREA_SMELLS)}</div>
+
+          <p class="field-title compact-top">🌡 泉温</p>
+          ${sliderHtml("temp", AREAS_TEMP_RANGE, draft.tempLo, draft.tempHi, fmtTemp(draft.tempLo, draft.tempHi))}
+
+          <p class="field-title compact-top">🚰 pH値</p>
+          ${sliderHtml("ph", AREAS_PH_RANGE, draft.phLo, draft.phHi, fmtPh(draft.phLo, draft.phHi))}
+
+          <p class="field-title compact-top">🚰 飲用</p>
+          <div class="checks">${checkHtml("drinkable", ["飲用可", "飲用不可"])}</div>
 
           <div class="form-actions">
             <button type="button" id="areasFilterReset" class="secondary">条件をリセット</button>
@@ -6404,25 +6598,61 @@
         </div>
       `;
 
-      modal.querySelectorAll(".areas-filter-prefecture").forEach((el) => {
+      const dialog = modal.querySelector(".dialog");
+      if (dialog) dialog.scrollTop = prevScroll;
+
+      modal.querySelectorAll(".af-check").forEach((el) => {
         el.addEventListener("change", () => {
-          areasFilterState.prefectures = Array.from(modal.querySelectorAll(".areas-filter-prefecture:checked")).map(
-            (e) => e.value
-          );
-          // 都道府県を変えたら、選択に合わない市区町村はクリア
-          const validCities = citiesForSelectedPrefectures(areasFilterState.prefectures);
-          areasFilterState.cities = areasFilterState.cities.filter((c) => validCities.includes(c));
-          renderModalContent();
+          const key = el.dataset.key;
+          draft[key] = Array.from(modal.querySelectorAll(`.af-check[data-key="${key}"]:checked`)).map((e) => e.value);
+          if (key === "prefectures") {
+            // 選ばれていない都道府県の市区町村は外す
+            const valid = new Set(draft.prefectures.flatMap((p) => citiesOf(p)));
+            draft.cities = draft.cities.filter((c) => valid.has(c));
+            renderModalContent();
+          }
         });
+      });
+
+      // スライダー（2つのつまみ）
+      modal.querySelectorAll(".dual-range").forEach((wrap) => {
+        const id = wrap.dataset.range;
+        const range = id === "temp" ? AREAS_TEMP_RANGE : AREAS_PH_RANGE;
+        const loEl = wrap.querySelector(".dual-lo");
+        const hiEl = wrap.querySelector(".dual-hi");
+        const fill = wrap.querySelector(".dual-range-fill");
+        const label = $(`areasRangeLabel-${id}`);
+        const round = (v) => (id === "ph" ? Math.round(v * 10) / 10 : Math.round(v));
+
+        function sync(changed) {
+          let lo = round(Number(loEl.value));
+          let hi = round(Number(hiEl.value));
+          if (lo > hi) {
+            if (changed === "lo") lo = hi; else hi = lo;
+          }
+          loEl.value = lo;
+          hiEl.value = hi;
+          const span = range.max - range.min;
+          fill.style.left = `${((lo - range.min) / span) * 100}%`;
+          fill.style.width = `${((hi - lo) / span) * 100}%`;
+          // つまみが重なった時に、動かせる側が手前に来るようにする
+          loEl.style.zIndex = lo > range.min + span / 2 ? 4 : 3;
+          hiEl.style.zIndex = lo > range.min + span / 2 ? 3 : 4;
+          if (id === "temp") { draft.tempLo = lo; draft.tempHi = hi; label.textContent = fmtTemp(lo, hi); }
+          else { draft.phLo = lo; draft.phHi = hi; label.textContent = fmtPh(lo, hi); }
+        }
+        loEl.addEventListener("input", () => sync("lo"));
+        hiEl.addEventListener("input", () => sync("hi"));
+        sync("init");
       });
 
       $("areasFilterClose")?.addEventListener("click", closeAreasFilterModal);
       $("areasFilterReset")?.addEventListener("click", () => {
-        areasFilterState = { prefectures: [], cities: [] };
+        draft = emptyAreasFilterState();
         renderModalContent();
       });
       $("areasFilterApply")?.addEventListener("click", () => {
-        areasFilterState.cities = Array.from(modal.querySelectorAll(".areas-filter-city:checked")).map((e) => e.value);
+        areasFilterState = JSON.parse(JSON.stringify(draft));
         closeAreasFilterModal();
         renderAreasPageContent();
       });
