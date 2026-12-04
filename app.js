@@ -6546,11 +6546,11 @@
 
       const citiesHtml = selectedPrefs.length
         ? selectedPrefs
-            .map((p) => {
+            .map((p, i) => {
               const cities = citiesOf(p);
-              return `<p class="field-title af-subtitle">${escapeHtml(p)}</p><div class="checks">${
+              return `<div class="af-city-group af-city-group-${i % 3}"><p class="field-title af-subtitle">${escapeHtml(p)}</p><div class="checks">${
                 cities.length ? checkHtml("cities", cities) : `<span class="note-inline">登録された市区町村がありません。</span>`
-              }</div>`;
+              }</div></div>`;
             })
             .join("")
         : `<p class="note-inline">先に都道府県を選ぶと、選んだ都道府県の市区町村が表示されます。</p>`;
@@ -6604,6 +6604,12 @@
       modal.querySelectorAll(".af-check").forEach((el) => {
         el.addEventListener("change", () => {
           const key = el.dataset.key;
+          if (key === "drinkable" && el.checked) {
+            // 飲用可／飲用不可は同時に選べない（もう片方は自動で外す）
+            modal.querySelectorAll('.af-check[data-key="drinkable"]').forEach((other) => {
+              if (other !== el) other.checked = false;
+            });
+          }
           draft[key] = Array.from(modal.querySelectorAll(`.af-check[data-key="${key}"]:checked`)).map((e) => e.value);
           if (key === "prefectures") {
             // 選ばれていない都道府県の市区町村は外す
