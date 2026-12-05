@@ -6671,6 +6671,20 @@
       });
       $("areasFilterApply")?.addEventListener("click", () => {
         areasFilterState = JSON.parse(JSON.stringify(draft));
+        {
+          const st = areasFilterState;
+          const summary = {};
+          if (st.prefectures.length) summary.prefectures = st.prefectures.slice(0, 10);
+          if (st.springTypes.length) summary.springTypes = st.springTypes.slice(0, 10);
+          if (st.indications.length) summary.indications = st.indications.slice(0, 10);
+          if (st.colors.length || st.tastes.length || st.smells.length) {
+            summary.features = [...st.colors, ...st.tastes, ...st.smells].slice(0, 10);
+          }
+          if (st.drinkable.length) summary.drinkable = st.drinkable;
+          if (st.tempLo > AREAS_TEMP_RANGE.min || st.tempHi < AREAS_TEMP_RANGE.max) summary.temperature = [`${st.tempLo}-${st.tempHi}`];
+          if (st.phLo > AREAS_PH_RANGE.min + 1e-9 || st.phHi < AREAS_PH_RANGE.max - 1e-9) summary.ph = [`${st.phLo}-${st.phHi}`];
+          if (Object.keys(summary).length) trackEvent("filter_apply", { page: "areas", meta: { filters: summary } });
+        }
         closeAreasFilterModal();
         renderAreasPageContent();
       });
@@ -6792,17 +6806,233 @@
     }
   }
 
+  // ---------------------------------------------------------
+  // アクセス解析（匿名・自前）
+  // ・個人を特定する情報（IPアドレス・氏名・メール等）は送信しません
+  // ・ブラウザごとのランダムIDと、見たページ・端末の種類などだけを記録します
+  // ・管理者としてログインしたブラウザ／「Do Not Track」設定／ボットは記録しません
+  // ---------------------------------------------------------
+  const ANALYTICS_NO_TRACK_KEY = "yuno_no_track";
+  let analyticsMemoryIds = null;
+  let analyticsLastPageView = { key: "", at: 0 };
+
+  function analyticsRandomId() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    } catch (_) {}
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+
+  function analyticsIds() {
+    if (!analyticsMemoryIds) analyticsMemoryIds = { visitor: analyticsRandomId(), session: analyticsRandomId() };
+    let visitor = analyticsMemoryIds.visitor;
+    let session = analyticsMemoryIds.session;
+    try {
+      visitor = localStorage.getItem("yuno_vid") || "";
+      if (!visitor) {
+        visitor = analyticsMemoryIds.visitor;
+        localStorage.setItem("yuno_vid", visitor);
+      }
+    } catch (_) {
+      visitor = analyticsMemoryIds.visitor;
+    }
+    try {
+      session = sessionStorage.getItem("yuno_sid") || "";
+      if (!session) {
+        session = analyticsMemoryIds.session;
+        sessionStorage.setItem("yuno_sid", session);
+      }
+    } catch (_) {
+      session = analyticsMemoryIds.session;
+    }
+    return { visitor, session };
+  }
+
+  function analyticsShouldSkip() {
+    try {
+      if (!supabaseClient) return true;
+      if (localStorage.getItem(ANALYTICS_NO_TRACK_KEY) === "1") return true;
+    } catch (_) {}
+    if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return true;
+    if (navigator.webdriver) return true;
+    if (/bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit/i.test(navigator.userAgent || "")) return true;
+    return false;
+  }
+
+  function analyticsClientInfo() {
+    const ua = navigator.userAgent || "";
+    const touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // iPadOS
+    let device = "desktop";
+    if (/iPad|Tablet/i.test(ua) || touchMac || (/Android/i.test(ua) && !/Mobile/i.test(ua))) device = "tablet";
+    else if (/iPhone|iPod|Android.*Mobile|Mobile/i.test(ua)) device = "mobile";
+
+    let os = "その他";
+    if (/iPhone|iPad|iPod/i.test(ua) || touchMac) os = "iOS";
+    else if (/Android/i.test(ua)) os = "Android";
+    else if (/Windows/i.test(ua)) os = "Windows";
+    else if (/Macintosh|Mac OS X/i.test(ua)) os = "macOS";
+    else if (/Linux|CrOS/i.test(ua)) os = "Linux";
+
+    let browser = "その他";
+    if (/\bLine\//i.test(ua)) browser = "LINE";
+    else if (/Instagram/i.test(ua)) browser = "Instagram";
+    else if (/FBAN|FBAV|FB_IAB/i.test(ua)) browser = "Facebook";
+    else if (/Twitter/i.test(ua)) browser = "Twitter";
+    else if (/EdgA?\/|Edge\//i.test(ua)) browser = "Edge";
+    else if (/FxiOS|Firefox/i.test(ua)) browser = "Firefox";
+    else if (/CriOS|Chrome/i.test(ua)) browser = "Chrome";
+    else if (/Safari/i.test(ua)) browser = "Safari";
+    return { device, os, browser };
+  }
+
+  // 流入元は、訪問（タブ）ごとに最初の1回だけ送る
+  function analyticsFirstVisitInfo() {
+    let alreadySent = false;
+    try { alreadySent = sessionStorage.getItem("yuno_ref_sent") === "1"; } catch (_) {}
+    if (alreadySent) return { referrer_host: null, utm: null };
+    try { sessionStorage.setItem("yuno_ref_sent", "1"); } catch (_) {}
+
+    let referrerHost = null;
+    try {
+      if (document.referrer) {
+        const host = new URL(document.referrer).hostname;
+        if (host && host !== location.hostname) referrerHost = host.slice(0, 100);
+      }
+    } catch (_) {}
+
+    let utm = null;
+    try {
+      const params = new URLSearchParams(location.search);
+      const pick = (k) => (params.get(k) || "").slice(0, 50);
+      if (pick("utm_source")) utm = { utm_source: pick("utm_source"), utm_medium: pick("utm_medium"), utm_campaign: pick("utm_campaign") };
+    } catch (_) {}
+    return { referrer_host: referrerHost, utm };
+  }
+
+  function trackEvent(type, { page = null, targetId = null, meta = {} } = {}) {
+    try {
+      if (analyticsShouldSkip()) return;
+      const ids = analyticsIds();
+      const info = analyticsClientInfo();
+      const row = {
+        event_type: type,
+        visitor_id: ids.visitor,
+        session_id: ids.session,
+        user_id: currentUser?.id || null,
+        page,
+        target_id: targetId !== null && targetId !== undefined && targetId !== "" ? String(targetId).slice(0, 64) : null,
+        device: info.device,
+        os: info.os,
+        browser: info.browser,
+        referrer_host: null,
+        meta: { ...meta }
+      };
+      if (type === "page_view") {
+        const first = analyticsFirstVisitInfo();
+        row.referrer_host = first.referrer_host;
+        if (first.utm) row.meta = { ...row.meta, ...first.utm };
+      }
+      // 結果は待たない（失敗してもサイトの動作には影響させない）
+      supabaseClient.from("analytics_events").insert([row]).then(() => {}, () => {});
+    } catch (_) {}
+  }
+
+  function trackPageView(page, targetId) {
+    const key = `${page}|${targetId || ""}`;
+    const now = Date.now();
+    if (analyticsLastPageView.key === key && now - analyticsLastPageView.at < 1500) return;
+    analyticsLastPageView = { key, at: now };
+    trackEvent("page_view", { page, targetId });
+  }
+
+  // 絞り込み条件のうち、実際に選ばれている項目だけを小さくまとめる
+  function summarizeFacetFilters(filters) {
+    const out = {};
+    if (!filters || typeof filters !== "object") return out;
+    Object.entries(filters).forEach(([key, v]) => {
+      if (Array.isArray(v)) {
+        if (v.length) out[key] = v.slice(0, 10).map((x) => String(x).slice(0, 30));
+      } else if (v && typeof v === "object") {
+        const keys = Object.keys(v).filter((k) => (Array.isArray(v[k]) ? v[k].length > 0 : !!v[k]));
+        if (keys.length) out[key] = keys.slice(0, 10).map((x) => String(x).slice(0, 30));
+      }
+    });
+    return out;
+  }
+
+  let analyticsSearchTimer = null;
+  let analyticsLastSearch = "";
+  function trackSearchSoon() {
+    clearTimeout(analyticsSearchTimer);
+    analyticsSearchTimer = setTimeout(() => {
+      const keyword = value("search").trim().toLowerCase().slice(0, 50);
+      if (!keyword || keyword === analyticsLastSearch) return;
+      analyticsLastSearch = keyword;
+      trackEvent("search", { page: "list", meta: { keyword } });
+    }, 1500);
+  }
+
+  function analyticsCurrentPageKey() {
+    const h = location.hash;
+    if (/^#detail-/.test(h)) return "detail";
+    if (h === "#areas") return "areas";
+    if (h === "#mypage-interested") return "mypage_interested";
+    if (h === "#mypage-visited") return "mypage_visited";
+    return "list";
+  }
+
+  // 外部リンク・電話のタップを記録する
+  document.addEventListener(
+    "click",
+    (event) => {
+      try {
+        const link = event.target.closest && event.target.closest("a[href]");
+        if (!link) return;
+        const href = link.getAttribute("href") || "";
+        let host = "";
+        let kind = "other";
+        if (/^tel:/i.test(href)) {
+          host = "tel";
+          kind = "tel";
+        } else if (/^https?:\/\//i.test(href)) {
+          host = new URL(href, location.href).hostname;
+          if (!host || host === location.hostname) return;
+          kind = /rakuten|a8\.net|valuecommerce|afl\.|moshimo|accesstrade/i.test(host)
+            ? "ad"
+            : link.closest("#detailView")
+              ? "facility_link"
+              : "other";
+        } else {
+          return;
+        }
+        const pageKey = analyticsCurrentPageKey();
+        const m = location.hash.match(/^#detail-(.+)$/);
+        trackEvent("outbound_click", {
+          page: pageKey,
+          targetId: m ? decodeURIComponent(m[1]) : null,
+          meta: { host: host.slice(0, 100), kind }
+        });
+      } catch (_) {}
+    },
+    true
+  );
+
   function route() {
     const match = location.hash.match(/^#detail-(.+)$/);
     if (match) {
+      trackPageView("detail", decodeURIComponent(match[1]));
       showDetail(decodeURIComponent(match[1]));
     } else if (location.hash === "#areas") {
+      trackPageView("areas");
       showAreasPage();
     } else if (location.hash === "#mypage-interested") {
+      trackPageView("mypage_interested");
       showMyPageList("interested");
     } else if (location.hash === "#mypage-visited") {
+      trackPageView("mypage_visited");
       showMyPageList("visited");
     } else {
+      trackPageView("list");
       showList();
     }
   }
@@ -6951,6 +7181,7 @@
     ]);
 
     if (error) throw error;
+    trackEvent("request_submit", { page: "form", meta: { action } });
   }
 
   // ---------------------------------------------------------
@@ -7419,6 +7650,7 @@
 
     $("search")?.addEventListener("input", () => {
       saveAppState();
+      trackSearchSoon();
       // 検索時は現在表示できるデータを再取得
       if (window.__onsenData) {
         renderCards(window.__onsenData);
@@ -8123,6 +8355,10 @@
 
     $("filterApply")?.addEventListener("click", () => {
       window.__activeFacetFilters = collectFacetFilters();
+      {
+        const summary = summarizeFacetFilters(window.__activeFacetFilters);
+        if (Object.keys(summary).length) trackEvent("filter_apply", { page: "list", meta: { filters: summary } });
+      }
       saveAppState();
       closeFilterModal();
       renderCardsWithData(window.__onsenData);

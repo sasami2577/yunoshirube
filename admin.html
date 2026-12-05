@@ -61,6 +61,37 @@
   .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:transform .15s}
   .switch.on::after{transform:translateX(22px)}
   textarea#maintenanceMessage{width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:13px;margin-top:8px}
+
+  /* アナリティクス */
+  .an-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 8px}
+  .an-period{display:flex;gap:6px}
+  .an-period-btn{padding:8px 14px;border-radius:99px;border:1px solid #e1dcd7;background:#f2efed;font-size:13px;font-weight:700;color:#615a53;cursor:pointer}
+  .an-period-btn.active{background:#875020;border-color:#875020;color:#fff}
+  .an-exclude{display:block;font-size:12px;color:#807a74;margin:0 0 12px;line-height:1.6}
+  .an-status{background:#fff6df;border:1px solid #f0dca8;color:#7a5a0c;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7;margin:0 0 12px}
+  .an-status.error{background:#fdecea;border-color:#f1b8b3;color:#9c2a1f}
+  .an-heading{font-size:15px;margin:22px 0 10px;padding-left:8px;border-left:4px solid #875020}
+  .an-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 12px}
+  .an-kpi{background:#fff;border:1px solid #eee5df;border-radius:14px;padding:12px 14px}
+  .an-kpi-label{font-size:12px;font-weight:700;color:#807a74}
+  .an-kpi-value{font-size:26px;font-weight:900;margin:2px 0;color:#403730}
+  .an-kpi-delta{font-size:12px;font-weight:700;color:#918a83}
+  .an-kpi-delta.up{color:#177144}
+  .an-kpi-delta.down{color:#c0392b}
+  .an-empty{color:#918a83;font-size:13px;padding:8px 0}
+  .an-chart{width:100%;height:auto;display:block}
+  .an-chart text{font-size:10px;fill:#918a83}
+  .an-legend{display:flex;gap:14px;font-size:12px;font-weight:700;margin:0 0 6px;flex-wrap:wrap}
+  .an-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .an-bars{display:grid;gap:8px}
+  .an-bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px;align-items:center}
+  .an-bar-label{min-width:0;overflow-wrap:anywhere;font-weight:700}
+  .an-bar-label a{color:#875020}
+  .an-bar-rank{display:inline-block;min-width:22px;color:#918a83;font-weight:900}
+  .an-bar-value{font-weight:900;color:#403730;white-space:nowrap}
+  .an-bar-sub{font-size:11px;color:#918a83;font-weight:600;margin-left:6px}
+  .an-bar-track{grid-column:1 / -1;height:7px;border-radius:99px;background:#f0eae4;overflow:hidden}
+  .an-bar-fill{height:100%;border-radius:99px;background:#c58a52}
 </style>
 </head>
 <body>
@@ -88,6 +119,7 @@
       <button type="button" class="tab-btn" data-panel="areasPanel">温泉地追加・編集</button>
       <button type="button" class="tab-btn" data-panel="deletePanel">施設の削除</button>
       <button type="button" class="tab-btn" data-panel="settingsPanel">サイト公開設定</button>
+<button type="button" class="tab-btn" data-panel="analyticsPanel">📊 アナリティクス</button>
     </div>
 
     <section id="pendingPanel" class="panel active">
@@ -182,6 +214,49 @@
       <div class="btn-row">
         <button class="action resolve" id="saveSettingsButton" type="button">保存する</button>
       </div>
+    </section>
+
+    <section id="analyticsPanel" class="panel">
+      <h2>📊 アナリティクス</h2>
+      <p class="panel-desc">ゆのしるべの利用状況です（日本時間）。個人を特定する情報は記録していません。</p>
+
+      <div class="an-toolbar">
+        <div class="an-period" id="anPeriod" role="group" aria-label="集計期間">
+          <button type="button" class="an-period-btn" data-days="7">7日間</button>
+          <button type="button" class="an-period-btn active" data-days="30">30日間</button>
+          <button type="button" class="an-period-btn" data-days="90">90日間</button>
+        </div>
+        <button type="button" class="action" id="anRefresh">🔄 更新</button>
+      </div>
+      <label class="an-exclude"><input type="checkbox" id="anExcludeSelf"> このブラウザのアクセスを計測から除外する（管理者の確認でPVが増えないように、初期設定はオンです）</label>
+      <div id="anStatus" class="an-status hidden" role="status"></div>
+
+      <h3 class="an-heading">📈 利用状況</h3>
+      <div id="anKpis" class="an-kpis"></div>
+      <div class="card"><h3>日別の推移</h3><div id="anDaily"></div></div>
+      <div class="card"><h3>時間帯別の閲覧数</h3><div id="anHourly"></div></div>
+
+      <h3 class="an-heading">🏆 ランキング・内訳</h3>
+      <div id="anRankingError" class="an-status hidden"></div>
+      <div class="card"><h3>閲覧が多い施設 TOP10</h3><div id="anTopFacilities"></div></div>
+      <div class="card"><h3>検索キーワード TOP10</h3><div id="anTopKeywords"></div></div>
+      <div class="card"><h3>よく使われる絞り込み条件</h3><div id="anTopFilters"></div></div>
+      <div class="card"><h3>流入元（訪問数）</h3><div id="anTopReferrers"></div></div>
+      <div class="card"><h3>外部リンク・電話のタップ</h3><div id="anTopOutbound"></div></div>
+      <div class="card"><h3>ページ別の閲覧数</h3><div id="anPages"></div></div>
+      <div class="card"><h3>端末（訪問数）</h3><div id="anDevices"></div></div>
+      <div class="card"><h3>OS（訪問数）</h3><div id="anOses"></div></div>
+      <div class="card"><h3>ブラウザ（訪問数）</h3><div id="anBrowsers"></div></div>
+
+      <h3 class="an-heading">♨️ サイト内データの状況</h3>
+      <div id="anContentError" class="an-status hidden"></div>
+      <div id="anContentKpis" class="an-kpis"></div>
+      <div class="card"><h3>都道府県別の登録施設 TOP10</h3><div id="anByPrefecture"></div></div>
+      <div class="card"><h3>施設業態別の登録数</h3><div id="anByType"></div></div>
+      <div class="card"><h3>「行きたい」が多い施設 TOP10</h3><div id="anWantTop"></div></div>
+      <div class="card"><h3>「行った」が多い施設 TOP10</h3><div id="anVisitedTop"></div></div>
+      <div class="card"><h3>評価が高い施設 TOP10（口コミ2件以上）</h3><div id="anRatedTop"></div></div>
+      <div class="card"><h3>直近30日の登録・編集申請</h3><div id="anRequests"></div></div>
     </section>
   </main>
 </div>
@@ -280,7 +355,284 @@
     loadSettings();
     loadAreas();
     loadAllFacilitiesForAreaSearch();
+    initAnalyticsExcludeToggle();
   }
+
+  // ---------------------------------------------------------
+  // アナリティクス
+  // ---------------------------------------------------------
+  const NO_TRACK_KEY = "yuno_no_track";
+  let analyticsDays = 30;
+  let analyticsRequestId = 0;
+
+  const AN_FILTER_LABELS = {
+    prefectures: "都道府県", cities: "市区町村", businessTypes: "施設業態", categories: "施設分類",
+    springTypes: "泉質", indications: "適応症・効能", features: "状態・特徴", drinkable: "飲用",
+    temperature: "泉温(℃)", ph: "pH値"
+  };
+  const AN_PAGE_LABELS = {
+    list: "一覧（トップ）", detail: "施設の詳細", areas: "温泉地まとめ",
+    mypage_interested: "行きたい一覧", mypage_visited: "行った一覧", form: "登録・編集フォーム"
+  };
+  const AN_OUTBOUND_LABELS = { tel: "電話", ad: "広告", facility_link: "施設の公式サイト・SNS等", other: "その他" };
+
+  const anNum = (n) => Number(n || 0).toLocaleString("ja-JP");
+
+  function anSetStatus(el, message, isError) {
+    if (!el) return;
+    if (!message) {
+      el.classList.add("hidden");
+      el.textContent = "";
+      el.classList.remove("error");
+      return;
+    }
+    el.textContent = message;
+    el.classList.remove("hidden");
+    el.classList.toggle("error", !!isError);
+  }
+
+  function anErrorMessage(error) {
+    const text = `${error?.code || ""} ${error?.message || ""}`;
+    if (/forbidden/i.test(text)) return "管理者アカウントでログインしているか確認してください（権限エラーです）。";
+    if (/PGRST202|42883|Could not find the function|does not exist/i.test(text)) {
+      return "集計の準備がまだ済んでいません。setup_analytics.sql を Supabase の SQL Editor で実行してから、「更新」を押してください。";
+    }
+    return `読み込みに失敗しました：${error?.message || "不明なエラー"}`;
+  }
+
+  function anDelta(cur, prev) {
+    const c = Number(cur || 0);
+    const p = Number(prev || 0);
+    if (p === 0) return c > 0 ? { cls: "up", text: "▲ 前の期間は0" } : { cls: "", text: "― 変化なし" };
+    const pct = Math.round(((c - p) / p) * 100);
+    if (pct > 0) return { cls: "up", text: `▲ ${pct}%（前の期間比）` };
+    if (pct < 0) return { cls: "down", text: `▼ ${Math.abs(pct)}%（前の期間比）` };
+    return { cls: "", text: "― 前の期間と同じ" };
+  }
+
+  function renderKpis(el, items) {
+    el.innerHTML = items
+      .map((it) => {
+        const delta = it.cur !== undefined ? anDelta(it.cur, it.prev) : null;
+        return `<div class="an-kpi"><div class="an-kpi-label">${escapeHtml(it.label)}</div>` +
+          `<div class="an-kpi-value">${escapeHtml(it.valueText !== undefined ? it.valueText : anNum(it.cur))}</div>` +
+          (delta ? `<div class="an-kpi-delta ${delta.cls}">${escapeHtml(delta.text)}</div>` : it.note ? `<div class="an-kpi-delta">${escapeHtml(it.note)}</div>` : "") +
+          `</div>`;
+      })
+      .join("");
+  }
+
+  // 横棒グラフ（ランキング・内訳用）
+  function renderBarList(el, items, opts = {}) {
+    if (!el) return;
+    if (!items || !items.length) {
+      el.innerHTML = `<div class="an-empty">まだデータがありません。</div>`;
+      return;
+    }
+    const max = Math.max(...items.map((it) => Number(it.value || 0)), 1);
+    el.innerHTML = `<div class="an-bars">` + items.map((it, i) => {
+      const label = it.href
+        ? `<a href="${escapeHtml(it.href)}" target="_blank" rel="noopener">${escapeHtml(it.label)}</a>`
+        : escapeHtml(it.label);
+      const pct = Math.max(2, Math.round((Number(it.value || 0) / max) * 100));
+      return `<div class="an-bar-row"><div class="an-bar-label">` +
+        (opts.rank ? `<span class="an-bar-rank">${i + 1}</span>` : "") + label +
+        (it.sub ? `<span class="an-bar-sub">${escapeHtml(it.sub)}</span>` : "") +
+        `</div><div class="an-bar-value">${escapeHtml(it.valueText !== undefined ? it.valueText : anNum(it.value) + (opts.unit || ""))}</div>` +
+        `<div class="an-bar-track"><div class="an-bar-fill" style="width:${pct}%"></div></div></div>`;
+    }).join("") + `</div>`;
+  }
+
+  function anNiceMax(v) {
+    if (v <= 5) return 5;
+    const pow = Math.pow(10, Math.floor(Math.log10(v)));
+    const n = v / pow;
+    const step = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+    return step * pow;
+  }
+
+  // 折れ線グラフ（日別のPV・訪問者）
+  function renderDailyChart(el, daily) {
+    if (!daily || !daily.length) { el.innerHTML = `<div class="an-empty">まだデータがありません。</div>`; return; }
+    const W = 640, H = 230, L = 40, R = 12, T = 12, B = 28;
+    const maxV = anNiceMax(Math.max(...daily.map((d) => Math.max(d.pv, d.uv)), 1));
+    const x = (i) => L + (daily.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (daily.length - 1));
+    const y = (v) => T + (1 - v / maxV) * (H - T - B);
+    const line = (key) => daily.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`).join(" ");
+    const area = `${line("pv")} L${x(daily.length - 1).toFixed(1)},${y(0)} L${x(0).toFixed(1)},${y(0)} Z`;
+    let grid = "";
+    const ticks = Number.isInteger(maxV / 4) ? 4 : 5; // 目盛りがきりのよい数字になるように
+    for (let g = 0; g <= ticks; g++) {
+      const v = (maxV / ticks) * g;
+      grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#eee5df"/><text x="${L - 6}" y="${y(v) + 3}" text-anchor="end">${anNum(Math.round(v))}</text>`;
+    }
+    const every = Math.max(1, Math.ceil(daily.length / 6));
+    let xl = "";
+    daily.forEach((d, i) => {
+      if (i % every === 0 || i === daily.length - 1) {
+        const [, m, dd] = d.date.split("-");
+        xl += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${Number(m)}/${Number(dd)}</text>`;
+      }
+    });
+    const dots = daily.length <= 40
+      ? daily.map((d, i) => `<circle cx="${x(i)}" cy="${y(d.pv)}" r="3" fill="#875020"><title>${d.date}　閲覧 ${d.pv}・訪問者 ${d.uv}</title></circle>` +
+          `<circle cx="${x(i)}" cy="${y(d.uv)}" r="3" fill="#2c5aa0"><title>${d.date}　閲覧 ${d.pv}・訪問者 ${d.uv}</title></circle>`).join("")
+      : "";
+    el.innerHTML = `<div class="an-legend"><span><i style="background:#875020"></i>閲覧数（PV）</span><span><i style="background:#2c5aa0"></i>訪問者数</span></div>` +
+      `<svg class="an-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="日別の閲覧数と訪問者数の推移">${grid}` +
+      `<path d="${area}" fill="#875020" opacity=".08"/><path d="${line("pv")}" fill="none" stroke="#875020" stroke-width="2.2"/>` +
+      `<path d="${line("uv")}" fill="none" stroke="#2c5aa0" stroke-width="2.2"/>${dots}${xl}</svg>`;
+  }
+
+  // 棒グラフ（時間帯別）
+  function renderHourlyChart(el, hourly) {
+    if (!hourly || !hourly.length) { el.innerHTML = `<div class="an-empty">まだデータがありません。</div>`; return; }
+    const W = 640, H = 190, L = 40, R = 8, T = 10, B = 26;
+    const maxV = anNiceMax(Math.max(...hourly.map((h) => h.pv), 1));
+    const bw = (W - L - R) / 24;
+    let grid = "";
+    const ticks = Number.isInteger(maxV / 4) ? 4 : 5; // 目盛りがきりのよい数字になるように
+    for (let g = 0; g <= ticks; g++) {
+      const v = (maxV / ticks) * g;
+      const yy = T + (1 - v / maxV) * (H - T - B);
+      grid += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#eee5df"/><text x="${L - 6}" y="${yy + 3}" text-anchor="end">${anNum(Math.round(v))}</text>`;
+    }
+    const bars = hourly.map((h, i) => {
+      const bh = (h.pv / maxV) * (H - T - B);
+      const bx = L + i * bw + 2;
+      return `<rect x="${bx.toFixed(1)}" y="${(H - B - bh).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="#c58a52"><title>${h.hour}時台　${h.pv}件</title></rect>` +
+        (h.hour % 3 === 0 ? `<text x="${(bx + (bw - 4) / 2).toFixed(1)}" y="${H - 9}" text-anchor="middle">${h.hour}時</text>` : "");
+    }).join("");
+    el.innerHTML = `<svg class="an-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="時間帯別の閲覧数">${grid}${bars}</svg>`;
+  }
+
+  async function loadAnalytics() {
+    if (!supabaseClient) return;
+    const myRequest = ++analyticsRequestId;
+    const status = $("anStatus");
+    anSetStatus(status, "読み込み中…", false);
+
+    const call = (fn, args) => supabaseClient.rpc(fn, args).then((r) => r, (e) => ({ data: null, error: e }));
+    const [ov, rk, ct] = await Promise.all([
+      call("admin_analytics_overview", { p_days: analyticsDays }),
+      call("admin_analytics_rankings", { p_days: analyticsDays }),
+      call("admin_analytics_content", {})
+    ]);
+    if (myRequest !== analyticsRequestId) return; // 古い読み込み結果は捨てる
+    anSetStatus(status, "", false);
+
+    // --- 利用状況 ---
+    if (ov.error || !ov.data) {
+      anSetStatus(status, anErrorMessage(ov.error || { message: "データがありません" }), true);
+      $("anKpis").innerHTML = "";
+      $("anDaily").innerHTML = "";
+      $("anHourly").innerHTML = "";
+    } else {
+      const cur = ov.data.current || {};
+      const prev = ov.data.previous || {};
+      renderKpis($("anKpis"), [
+        { label: "閲覧数（PV）", cur: cur.pv, prev: prev.pv },
+        { label: "訪問者数", cur: cur.uv, prev: prev.uv },
+        { label: "訪問数（セッション）", cur: cur.sessions, prev: prev.sessions },
+        { label: "施設詳細の閲覧", cur: cur.detail_views, prev: prev.detail_views },
+        { label: "検索回数", cur: cur.searches, prev: prev.searches },
+        { label: "外部リンク・電話のタップ", cur: cur.outbound, prev: prev.outbound },
+        { label: "登録・編集の申請", cur: cur.submits, prev: prev.submits }
+      ]);
+      renderDailyChart($("anDaily"), ov.data.daily);
+      renderHourlyChart($("anHourly"), ov.data.hourly);
+      if (!Number(cur.pv) && !Number(prev.pv)) {
+        anSetStatus(status, "まだアクセス記録がありません。サイトを開く人が増えると、ここに表示されます（管理者のブラウザは計測から除外されています）。", false);
+      }
+    }
+
+    // --- ランキング ---
+    const rankErr = $("anRankingError");
+    if (rk.error || !rk.data) {
+      anSetStatus(rankErr, anErrorMessage(rk.error || { message: "データがありません" }), true);
+      ["anTopFacilities", "anTopKeywords", "anTopFilters", "anTopReferrers", "anTopOutbound", "anPages", "anDevices", "anOses", "anBrowsers"].forEach((id) => { $(id).innerHTML = ""; });
+    } else {
+      anSetStatus(rankErr, "", false);
+      const r = rk.data;
+      renderBarList($("anTopFacilities"), (r.top_facilities || []).map((x) => ({
+        label: x.name, value: x.views, sub: `訪問者 ${anNum(x.visitors)}人`, href: `./index.html#detail-${encodeURIComponent(x.id)}`
+      })), { rank: true, unit: "回" });
+      renderBarList($("anTopKeywords"), (r.top_keywords || []).map((x) => ({ label: x.keyword, value: x.count })), { rank: true, unit: "回" });
+      renderBarList($("anTopFilters"), (r.top_filters || []).map((x) => ({
+        label: x.value, sub: AN_FILTER_LABELS[x.kind] || x.kind, value: x.count
+      })), { rank: true, unit: "回" });
+      renderBarList($("anTopReferrers"), (r.top_referrers || []).map((x) => ({ label: x.host, value: x.sessions })), { rank: true, unit: "訪問" });
+      renderBarList($("anTopOutbound"), (r.top_outbound || []).map((x) => ({
+        label: x.host === "tel" ? "電話をかける" : x.host, sub: AN_OUTBOUND_LABELS[x.kind] || x.kind, value: x.count
+      })), { rank: true, unit: "回" });
+      renderBarList($("anPages"), (r.pages || []).map((x) => ({ label: AN_PAGE_LABELS[x.label] || x.label, value: x.count })), { unit: "回" });
+      const labelBars = (id, list) => renderBarList($(id), (list || []).map((x) => ({ label: x.label, value: x.count })), { unit: "訪問" });
+      labelBars("anDevices", (r.devices || []).map((x) => ({ ...x, label: { mobile: "スマートフォン", tablet: "タブレット", desktop: "パソコン" }[x.label] || x.label })));
+      labelBars("anOses", r.oses);
+      labelBars("anBrowsers", r.browsers);
+    }
+
+    // --- サイト内データ ---
+    const contentErr = $("anContentError");
+    if (ct.error || !ct.data) {
+      anSetStatus(contentErr, anErrorMessage(ct.error || { message: "データがありません" }), true);
+      $("anContentKpis").innerHTML = "";
+      ["anByPrefecture", "anByType", "anWantTop", "anVisitedTop", "anRatedTop", "anRequests"].forEach((id) => { $(id).innerHTML = ""; });
+    } else {
+      anSetStatus(contentErr, "", false);
+      const c = ct.data;
+      const t = c.totals || {};
+      renderKpis($("anContentKpis"), [
+        { label: "登録施設数", valueText: anNum(t.facilities), note: `直近30日で +${anNum(t.new_facilities_30d)}` },
+        { label: "温泉地まとめ", valueText: anNum(t.areas) },
+        { label: "口コミ・評価", valueText: anNum(t.ratings), note: t.rating_avg != null ? `平均 ★${Number(t.rating_avg).toFixed(2)}` : "平均 ―" },
+        { label: "会員（記録・評価あり）", valueText: anNum(t.members_active) },
+        { label: "承認待ちの申請", valueText: anNum(t.pending) },
+        { label: "未対応の報告", valueText: anNum(t.reports_open) },
+        { label: "未読のご意見", valueText: anNum(t.feedback_unread) }
+      ]);
+      renderBarList($("anByPrefecture"), (c.by_prefecture || []).map((x) => ({ label: x.label, value: x.count })), { rank: true, unit: "件" });
+      renderBarList($("anByType"), (c.by_type || []).map((x) => ({ label: x.label, value: x.count })), { unit: "件" });
+      const facilityList = (list) => (list || []).map((x) => ({ label: x.name, value: x.count, href: `./index.html#detail-${encodeURIComponent(x.id)}` }));
+      renderBarList($("anWantTop"), facilityList(c.want_top), { rank: true, unit: "人" });
+      renderBarList($("anVisitedTop"), facilityList(c.visited_top), { rank: true, unit: "人" });
+      renderBarList($("anRatedTop"), (c.rated_top || []).map((x) => ({
+        label: x.name, sub: `口コミ ${anNum(x.count)}件`, value: Number(x.average), valueText: `★${Number(x.average).toFixed(2)}`,
+        href: `./index.html#detail-${encodeURIComponent(x.id)}`
+      })), { rank: true });
+      const rq = c.requests_30d || {};
+      renderBarList($("anRequests"), [
+        { label: "承認済み", value: Number(rq.approved || 0) },
+        { label: "却下", value: Number(rq.rejected || 0) },
+        { label: "承認待ち", value: Number(rq.pending || 0) }
+      ].filter(() => Number(rq.total || 0) > 0), { unit: "件" });
+    }
+  }
+
+  // 管理者のブラウザを計測から除外する設定（初回は自動でオン）
+  function initAnalyticsExcludeToggle() {
+    const box = $("anExcludeSelf");
+    if (!box) return;
+    try {
+      if (localStorage.getItem(NO_TRACK_KEY) === null) localStorage.setItem(NO_TRACK_KEY, "1");
+      box.checked = localStorage.getItem(NO_TRACK_KEY) === "1";
+    } catch (_) {
+      box.checked = true;
+    }
+  }
+  $("anExcludeSelf")?.addEventListener("change", (event) => {
+    try { localStorage.setItem(NO_TRACK_KEY, event.target.checked ? "1" : "0"); } catch (_) {}
+  });
+
+  document.querySelectorAll(".an-period-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".an-period-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      analyticsDays = Number(btn.dataset.days) || 30;
+      loadAnalytics();
+    });
+  });
+  $("anRefresh")?.addEventListener("click", loadAnalytics);
 
   // ---------------------------------------------------------
   // タブ切り替え
@@ -292,6 +644,7 @@
       document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
       $(btn.dataset.panel).classList.add("active");
+      if (btn.dataset.panel === "analyticsPanel") loadAnalytics();
     });
   });
 
