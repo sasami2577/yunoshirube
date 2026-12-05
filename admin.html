@@ -1069,13 +1069,17 @@
   const AREA_SPRING_TYPES = ["単純温泉", "塩化物泉", "炭酸水素塩泉", "硫酸塩泉", "二酸化炭素泉", "含鉄泉", "酸性泉", "含よう素泉", "硫黄泉", "放射能泉"];
   const AREA_INDICATION_GROUPS = [
     ["筋肉・関節等の痛み", ["筋肉痛", "関節痛", "神経痛", "腰痛", "四十肩・五十肩", "打撲・捻挫", "運動麻痺", "関節リウマチ", "関節拘縮"]],
-    ["冷え・血行", ["冷え症", "血行促進", "慢性的な循環器系不全", "動脈硬化症"]],
+    ["冷え・血行", ["冷え症", "血行促進", "慢性的な循環器系不全", "動脈硬化症", "高血圧"]],
     ["疲労・ストレス", ["疲労回復", "健康増進", "自律神経の調整"]],
     ["消化器系", ["胃腸機能の低下", "食欲不振", "慢性的な消化器症状", "痔疾"]],
     ["皮膚", ["乾燥肌", "やけど", "切り傷、擦り傷", "慢性的な皮膚疾患"]],
-    ["婦人系", ["月経に関連する症状", "慢性的な婦人系症状など"]],
-    ["呼吸器系", ["慢性的な呼吸器症状など"]]
+    ["婦人系", ["月経に関連する症状", "慢性的な婦人系症状"]],
+    ["呼吸器系", ["慢性的な呼吸器症状"]],
+    ["代謝性系", ["痛風（高尿酸血症）", "糖尿病", "脂質異常症", "高コレステロール血症"]]
   ];
+  // 以前の表記（「…など」付き）で保存されているデータも、新しい表記として扱う
+  const AREA_INDICATION_ALIASES = { "慢性的な婦人系症状など": "慢性的な婦人系症状", "慢性的な呼吸器症状など": "慢性的な呼吸器症状" };
+  const normalizeAreaIndications = (list) => (Array.isArray(list) ? [...new Set(list.map((v) => AREA_INDICATION_ALIASES[v] || v))] : list);
   const AREA_COLORS = ["無色透明", "白濁", "茶褐色"];
   const AREA_TASTES = ["無味", "塩味", "苦味", "酸味", "甘味", "金気味（鉄の味）", "炭酸味"];
   const AREA_SMELLS = ["無臭", "硫黄臭", "鉄臭"];
@@ -1123,6 +1127,7 @@
           <span>〜</span>
           <input id="areaTempMax" type="number" step="0.01" style="${AREA_INPUT_STYLE}" placeholder="上限　例：65">
         </div>
+        <label style="font-size:13px;display:inline-block;margin-top:6px"><input type="checkbox" id="areaTempMinUnknown"> 下限：不詳（上限だけ分かる場合は「不詳〜65℃」と表示）</label>
 
         <label style="${AREA_LABEL_STYLE}">🚰 pH値</label>
         <div style="display:flex;gap:8px;align-items:center">
@@ -1130,14 +1135,17 @@
           <span>〜</span>
           <input id="areaPhMax" type="number" step="0.01" style="${AREA_INPUT_STYLE}" placeholder="上限　例：9.2">
         </div>
+        <label style="font-size:13px;display:inline-block;margin-top:6px"><input type="checkbox" id="areaPhMinUnknown"> 下限：不詳（上限だけ分かる場合は「不詳〜9.2」と表示）</label>
 
         <label style="${AREA_LABEL_STYLE}">♨️ 源泉数（本）</label>
         <input id="areaSourceCount" type="number" step="1" min="0" style="${AREA_INPUT_STYLE}" placeholder="例：12">
+        <label style="font-size:13px;display:inline-block;margin-top:6px"><input type="checkbox" id="areaSourceCountUnknown"> 不詳</label>
 
         <label style="${AREA_LABEL_STYLE}">🚰 飲用</label>
         <div style="display:flex;flex-wrap:wrap;gap:6px 14px">
           <label style="font-size:13px"><input type="radio" name="areaDrinkable" value="不明" checked> 不明</label>
           <label style="font-size:13px"><input type="radio" name="areaDrinkable" value="飲用可"> 飲用可</label>
+          <label style="font-size:13px"><input type="radio" name="areaDrinkable" value="一部飲用可"> 一部飲用可</label>
           <label style="font-size:13px"><input type="radio" name="areaDrinkable" value="飲用不可"> 飲用不可</label>
         </div>
 
@@ -1172,11 +1180,15 @@
     });
     const unknown = document.querySelector('input[name="areaDrinkable"][value="不明"]');
     if (unknown) unknown.checked = true;
+    AREA_UNKNOWN_PAIRS.forEach(([checkId, inputId]) => {
+      if ($(checkId)) $(checkId).checked = false;
+      if ($(inputId)) $(inputId).disabled = false;
+    });
   }
 
   function fillAreaInfoFields(area) {
     setAreaChecks("areaSpringType", area.spring_types);
-    setAreaChecks("areaIndication", area.indications);
+    setAreaChecks("areaIndication", normalizeAreaIndications(area.indications));
     setAreaChecks("areaColor", area.spring_colors);
     setAreaChecks("areaTaste", area.spring_tastes);
     setAreaChecks("areaSmell", area.spring_smells);
@@ -1191,8 +1203,14 @@
     $("areaPhMax").value = area.spring_ph_max ?? "";
     $("areaSourceCount").value = area.source_count ?? "";
     $("areaContactInfo").value = area.contact_info || "";
-    const drink = document.querySelector(`input[name="areaDrinkable"][value="${area.drinkable === "飲用可" || area.drinkable === "飲用不可" ? area.drinkable : "不明"}"]`);
+    const drinkOptions = ["飲用可", "一部飲用可", "飲用不可"];
+    const drink = document.querySelector(`input[name="areaDrinkable"][value="${drinkOptions.includes(area.drinkable) ? area.drinkable : "不明"}"]`);
     if (drink) drink.checked = true;
+    // 「不詳」の状態を反映（チェックありの欄は空にして入力不可）
+    $("areaTempMinUnknown").checked = !!area.spring_temp_min_unknown;
+    $("areaPhMinUnknown").checked = !!area.spring_ph_min_unknown;
+    $("areaSourceCountUnknown").checked = !!area.source_count_unknown;
+    AREA_UNKNOWN_PAIRS.forEach(([checkId, inputId]) => syncAreaUnknownField(checkId, inputId));
   }
 
   function collectAreaInfoPayload() {
@@ -1208,12 +1226,15 @@
       spring_taste_other: areaTextOrNull("areaTasteOther"),
       spring_smells: areaCheckedValues("areaSmell"),
       spring_smell_other: areaTextOrNull("areaSmellOther"),
-      spring_temp_min: areaNumberOrNull("areaTempMin"),
+      spring_temp_min: $("areaTempMinUnknown").checked ? null : areaNumberOrNull("areaTempMin"),
       spring_temp_max: areaNumberOrNull("areaTempMax"),
-      spring_ph_min: areaNumberOrNull("areaPhMin"),
+      spring_ph_min: $("areaPhMinUnknown").checked ? null : areaNumberOrNull("areaPhMin"),
       spring_ph_max: areaNumberOrNull("areaPhMax"),
-      source_count: areaNumberOrNull("areaSourceCount"),
-      drinkable: drinkable === "飲用可" || drinkable === "飲用不可" ? drinkable : null,
+      source_count: $("areaSourceCountUnknown").checked ? null : areaNumberOrNull("areaSourceCount"),
+      source_count_unknown: $("areaSourceCountUnknown").checked,
+      spring_temp_min_unknown: $("areaTempMinUnknown").checked,
+      spring_ph_min_unknown: $("areaPhMinUnknown").checked,
+      drinkable: ["飲用可", "一部飲用可", "飲用不可"].includes(drinkable) ? drinkable : null,
       contact_info: areaTextOrNull("areaContactInfo")
     };
   }
@@ -1236,6 +1257,19 @@
   }
 
   buildAreaInfoFields();
+
+  // 「不詳」にチェックを入れると、その数字欄は空になって入力できなくなる
+  const AREA_UNKNOWN_PAIRS = [["areaTempMinUnknown", "areaTempMin"], ["areaPhMinUnknown", "areaPhMin"], ["areaSourceCountUnknown", "areaSourceCount"]];
+  function syncAreaUnknownField(checkId, inputId) {
+    const box = $(checkId);
+    const input = $(inputId);
+    if (!box || !input) return;
+    if (box.checked) input.value = "";
+    input.disabled = box.checked;
+  }
+  AREA_UNKNOWN_PAIRS.forEach(([checkId, inputId]) => {
+    $(checkId)?.addEventListener("change", () => syncAreaUnknownField(checkId, inputId));
+  });
 
   function resetAreaForm() {
     editingAreaId = null;

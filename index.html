@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://sasami2577.github.io/yunoshirube/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261129h">
+<link rel="stylesheet" href="styles.css?v=20261129i">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -114,6 +114,7 @@
 <button id="feedbackClose" class="close" type="button" aria-label="閉じる">×</button>
 <div class="modal-head"><span class="modal-icon">💬</span><div><h2 id="feedbackModalTitle">ご意見・アイデア</h2><p>サイトへのご意見やご要望をお聞かせください。</p></div></div>
 <label class="full">内容<textarea id="feedbackMessage" rows="6" placeholder="こんな機能があったら嬉しい、ここが使いづらい、など何でも構いません"></textarea></label>
+<p class="privacy-note">🔒 サイトの改善のため、ブラウザを識別するランダムなIDと閲覧したページを記録しています。個人を特定する情報は含みません。</p>
 <div class="form-actions">
 <button type="button" id="feedbackCancel" class="secondary">キャンセル</button>
 <button type="button" id="feedbackSubmit" class="primary submit">送信する</button>
@@ -916,6 +917,7 @@
 <label><input type="checkbox" name="indications" value="血行促進">血行促進</label>
 <label><input type="checkbox" name="indications" value="慢性的な循環器系不全">慢性的な循環器系不全</label>
 <label><input type="checkbox" name="indications" value="動脈硬化症">動脈硬化症</label>
+<label><input type="checkbox" name="indications" value="高血圧">高血圧</label>
 </div>
 <p class="field-title">疲労・ストレス</p><div class="checks">
 <label><input type="checkbox" name="indications" value="疲労回復">疲労回復</label>
@@ -936,10 +938,16 @@
 </div>
 <p class="field-title">婦人系</p><div class="checks">
 <label><input type="checkbox" name="indications" value="月経に関連する症状">月経に関連する症状</label>
-<label><input type="checkbox" name="indications" value="慢性的な婦人系症状など">慢性的な婦人系症状など</label>
+<label><input type="checkbox" name="indications" value="慢性的な婦人系症状">慢性的な婦人系症状</label>
 </div>
 <p class="field-title">呼吸器系</p><div class="checks">
-<label><input type="checkbox" name="indications" value="慢性的な呼吸器症状など">慢性的な呼吸器症状など</label>
+<label><input type="checkbox" name="indications" value="慢性的な呼吸器症状">慢性的な呼吸器症状</label>
+</div>
+<p class="field-title">代謝性系</p><div class="checks">
+<label><input type="checkbox" name="indications" value="痛風（高尿酸血症）">痛風（高尿酸血症）</label>
+<label><input type="checkbox" name="indications" value="糖尿病">糖尿病</label>
+<label><input type="checkbox" name="indications" value="脂質異常症">脂質異常症</label>
+<label><input type="checkbox" name="indications" value="高コレステロール血症">高コレステロール血症</label>
 </div>
 <p class="field-title">その他の適応症</p><input type="text" id="indicationsOther" placeholder="自由記載">
 </fieldset>
@@ -3704,7 +3712,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261129h"></script>
+<script src="app.js?v=20261129i"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

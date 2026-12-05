@@ -2282,19 +2282,14 @@
       "springTypeOther"
     );
     if (Array.isArray(item.indications)) {
-      document.querySelectorAll('input[name="indications"]').forEach((el) => {
-        el.checked = item.indications.includes(el.value);
+      const indications = normalizeIndications(item.indications);
+      const boxes = Array.from(document.querySelectorAll('input[name="indications"]'));
+      boxes.forEach((el) => {
+        el.checked = indications.includes(el.value);
       });
-      const known = new Set([
-        "筋肉痛", "関節痛", "神経痛", "腰痛", "四十肩・五十肩", "打撲・捻挫",
-        "冷え症", "血行促進", "慢性的な循環器系不全",
-        "疲労回復", "健康増進", "自律神経の調整",
-        "胃腸機能の低下", "食欲不振", "慢性的な消化器症状",
-        "乾燥肌", "やけど", "切り傷、擦り傷", "慢性的な皮膚疾患",
-        "月経に関連する症状", "慢性的な婦人系症状など",
-        "慢性的な呼吸器症状など"
-      ]);
-      const other = item.indications.filter((v) => !known.has(v));
+      // チェック欄にない値だけが「その他の適応症」の自由記載になる
+      const known = new Set(boxes.map((el) => el.value));
+      const other = indications.filter((v) => !known.has(v));
       setValue("indicationsOther", other.join("、"));
     }
     setCheckboxGroup("springColor", ["無色透明", "白濁", "茶褐色"], item.spring_color, "springColorOtherCheck", "springColorOther");
@@ -4854,7 +4849,7 @@
           ${detailTags(item.spring_types) || `<p class="detail-note-tight">情報がありません。</p>`}
 
           ${detailSubhead("✨️ 温泉の適応症・効能")}
-          ${detailTags(item.indications) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags(normalizeIndications(item.indications)) || `<p class="detail-note-tight">情報がありません。</p>`}
 
           ${detailSubhead("♨️ 温泉の状態・特徴")}
           <p class="field-subtitle">💧 温泉の色</p>
@@ -6134,16 +6129,47 @@
   const AREA_SPRING_TYPES = ["単純温泉", "塩化物泉", "炭酸水素塩泉", "硫酸塩泉", "二酸化炭素泉", "含鉄泉", "酸性泉", "含よう素泉", "硫黄泉", "放射能泉"];
   const AREA_INDICATION_GROUPS = [
     ["筋肉・関節等の痛み", ["筋肉痛", "関節痛", "神経痛", "腰痛", "四十肩・五十肩", "打撲・捻挫", "運動麻痺", "関節リウマチ", "関節拘縮"]],
-    ["冷え・血行", ["冷え症", "血行促進", "慢性的な循環器系不全", "動脈硬化症"]],
+    ["冷え・血行", ["冷え症", "血行促進", "慢性的な循環器系不全", "動脈硬化症", "高血圧"]],
     ["疲労・ストレス", ["疲労回復", "健康増進", "自律神経の調整"]],
     ["消化器系", ["胃腸機能の低下", "食欲不振", "慢性的な消化器症状", "痔疾"]],
     ["皮膚", ["乾燥肌", "やけど", "切り傷、擦り傷", "慢性的な皮膚疾患"]],
-    ["婦人系", ["月経に関連する症状", "慢性的な婦人系症状など"]],
-    ["呼吸器系", ["慢性的な呼吸器症状など"]]
+    ["婦人系", ["月経に関連する症状", "慢性的な婦人系症状"]],
+    ["呼吸器系", ["慢性的な呼吸器症状"]],
+    ["代謝性系", ["痛風（高尿酸血症）", "糖尿病", "脂質異常症", "高コレステロール血症"]]
   ];
   const AREA_COLORS = ["無色透明", "白濁", "茶褐色"];
   const AREA_TASTES = ["無味", "塩味", "苦味", "酸味", "甘味", "金気味（鉄の味）", "炭酸味"];
   const AREA_SMELLS = ["無臭", "硫黄臭", "鉄臭"];
+  // 以前の表記（「…など」付き）で保存されているデータも、新しい表記として扱う
+  const INDICATION_ALIASES = {
+    "慢性的な婦人系症状など": "慢性的な婦人系症状",
+    "慢性的な呼吸器症状など": "慢性的な呼吸器症状"
+  };
+  function normalizeIndications(list) {
+    if (!Array.isArray(list)) return list;
+    const out = [];
+    list.forEach((v) => {
+      const n = INDICATION_ALIASES[v] || v;
+      if (!out.includes(n)) out.push(n);
+    });
+    return out;
+  }
+
+  // 温泉地ごとの「登録施設一覧」の表示順（同じ業態の中は、追加した順のまま）
+  const AREA_FACILITY_TYPE_ORDER = [
+    "日帰り温泉", "スーパー銭湯", "複合施設", "銭湯・公衆浴場", "温泉旅館", "ホテル",
+    "サウナ施設", "プール施設", "アウトドア施設", "スポーツジム", "スパ施設", "その他"
+  ];
+  const AREA_FACILITY_TYPE_ALIASES = { "銭湯": "銭湯・公衆浴場", "サウナ": "サウナ施設", "プール": "プール施設", "スパ": "スパ施設" };
+  function areaFacilityTypeRank(type) {
+    const t0 = String(type || "").trim();
+    const t = AREA_FACILITY_TYPE_ALIASES[t0] || t0;
+    const i = AREA_FACILITY_TYPE_ORDER.indexOf(t);
+    // 自由入力の業態（カプセルホテルなど）は「その他」と同じ位置にまとめる
+    return i >= 0 ? i : AREA_FACILITY_TYPE_ORDER.indexOf("その他");
+  }
+
+  const AREA_DRINKABLE_OPTIONS = ["飲用可", "一部飲用可", "飲用不可"];
   const AREAS_TEMP_RANGE = { min: 30, max: 100, step: 1 };
   const AREAS_PH_RANGE = { min: 4, max: 10, step: 0.1 };
 
@@ -6223,10 +6249,18 @@
     return list;
   }
 
-  function areaRangeText(minV, maxV, unit, digits) {
+  // pH値は小数第1位まで、第2位まで入力されている場合は第2位まで表示する
+  function areaPhText(n) {
+    const decimals = (String(n).split(".")[1] || "").length;
+    return Number(n).toFixed(Math.min(2, Math.max(1, decimals)));
+  }
+
+  function areaRangeText(minV, maxV, unit, digits, minUnknown) {
     const lo = areaNumberOrNull(minV);
     const hi = areaNumberOrNull(maxV);
-    const fmt = (n) => (digits ? Number(n).toFixed(digits) : String(n));
+    const fmt = (n) => (digits === "ph" ? areaPhText(n) : digits ? Number(n).toFixed(digits) : String(n));
+    // 下限が「不詳」のとき：上限だけ分かっていれば「不詳〜65℃」、何も分からなければ「不詳」
+    if (minUnknown) return hi !== null ? `不詳〜${fmt(hi)}${unit}` : "不詳";
     if (lo === null && hi === null) return "";
     if (lo !== null && hi !== null && lo !== hi) return `${fmt(lo)}〜${fmt(hi)}${unit}`;
     return `${fmt(lo ?? hi)}${unit}`;
@@ -6268,8 +6302,8 @@
     if (stateCells.length) rows.push(row("♨️ 状態・特徴", inline(stateCells)));
 
     // 🌡 泉温 と 🚰 pH値 を横一列に
-    const temp = areaRangeText(area.spring_temp_min, area.spring_temp_max, "℃", 0);
-    const ph = areaRangeText(area.spring_ph_min, area.spring_ph_max, "", 1);
+    const temp = areaRangeText(area.spring_temp_min, area.spring_temp_max, "℃", 0, !!area.spring_temp_min_unknown);
+    const ph = areaRangeText(area.spring_ph_min, area.spring_ph_max, "", "ph", !!area.spring_ph_min_unknown);
     const tempPhCells = [];
     if (temp) tempPhCells.push(cell("🌡 泉温", escapeHtml(temp)));
     if (ph) tempPhCells.push(cell("🚰 pH値", escapeHtml(ph)));
@@ -6278,8 +6312,9 @@
     // ♨️ 源泉数 と 🚰 飲用 を横一列に
     const count = areaNumberOrNull(area.source_count);
     const sourceCells = [];
-    if (count !== null) sourceCells.push(cell("♨️ 源泉数", `${escapeHtml(String(count))}本`));
-    if (area.drinkable === "飲用可" || area.drinkable === "飲用不可") sourceCells.push(cell("🚰 飲用", escapeHtml(area.drinkable)));
+    if (area.source_count_unknown) sourceCells.push(cell("♨️ 源泉数", "不詳"));
+    else if (count !== null) sourceCells.push(cell("♨️ 源泉数", `${escapeHtml(String(count))}本`));
+    if (AREA_DRINKABLE_OPTIONS.includes(area.drinkable)) sourceCells.push(cell("🚰 飲用", escapeHtml(area.drinkable)));
     if (sourceCells.length) rows.push(`<div class="area-info-row">${inline(sourceCells)}</div>`);
 
     if (area.contact_info && String(area.contact_info).trim()) rows.push(row("📞 お問い合わせ先", linkifyAreaText(area.contact_info)));
@@ -6335,7 +6370,12 @@
       areasPageData = (areas || [])
         .map((area) => ({
           ...area,
-          facilities: (area.facility_ids || []).map((id) => facilityById[id]).filter(Boolean)
+          indications: normalizeIndications(area.indications),
+          // 業態の順（日帰り温泉 → スーパー銭湯 → …）に並べる。同じ業態の中は追加順のまま
+          facilities: (area.facility_ids || [])
+            .map((id) => facilityById[id])
+            .filter(Boolean)
+            .sort((x, y) => areaFacilityTypeRank(x.business_type) - areaFacilityTypeRank(y.business_type))
         }))
         .filter((area) => area.facilities.length);
 
@@ -6601,7 +6641,7 @@
           ${sliderHtml("ph", AREAS_PH_RANGE, draft.phLo, draft.phHi, fmtPh(draft.phLo, draft.phHi))}
 
           <p class="field-title compact-top">🚰 飲用</p>
-          <div class="checks">${checkHtml("drinkable", ["飲用可", "飲用不可"])}</div>
+          <div class="checks">${checkHtml("drinkable", AREA_DRINKABLE_OPTIONS)}</div>
 
           <div class="form-actions">
             <button type="button" id="areasFilterReset" class="secondary">条件をリセット</button>
