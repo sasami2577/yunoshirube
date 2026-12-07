@@ -439,11 +439,13 @@
     return !!el?.checked;
   }
 
+  // 時刻は「09:30」の形で保存。終了時間の「翌」にチェックがあれば「翌02:00」の形で保存する
   function timeValue(prefix) {
     const hour = $(`${prefix}Hour`)?.value || "";
     const minute = $(`${prefix}Minute`)?.value || "";
     if (!hour || !minute) return "";
-    return `${hour}:${minute}`;
+    const next = !!$(`${prefix}Next`)?.checked;
+    return `${next ? "翌" : ""}${hour}:${minute}`;
   }
 
   function dateValue(prefix) {
@@ -476,7 +478,8 @@
   // 表示用：時刻の先頭0を除去（例："06:00" → "6:00"）。<input type="time"> の値設定には使わないこと。
   function ft(v) {
     if (v === null || v === undefined || v === "") return v;
-    return String(v).replace(/^0(\d):/, "$1:");
+    // 「09:00」→「9:00」、「翌02:00」→「翌2:00」
+    return String(v).replace(/^(翌?)0(\d):/, "$1$2:");
   }
 
   // ---------------------------------------------------------
@@ -818,7 +821,8 @@
 
     const rowId = `hoursrange-${++hoursRangeRowSeq}`;
     const [openH = "", openM = ""] = (open || "").split(":");
-    const [closeH = "", closeM = ""] = (close || "").split(":");
+    const closeNext = String(close || "").startsWith("翌");
+    const [closeH = "", closeM = ""] = String(close || "").replace(/^翌/, "").split(":");
     const [lastH = "", lastM = ""] = (lastEntry || "").split(":");
     const hourOptions = buildHourOptions();
     const minuteOptions = buildMinuteOptions();
@@ -841,7 +845,7 @@
       <div class="hours-time-line">
         <div class="time-select"><select class="hours-open-hour">${hourOptions}</select><span>:</span><select class="hours-open-minute">${minuteOptions}</select></div>
         <span>〜</span>
-        <div class="time-select"><select class="hours-close-hour">${hourOptions}</select><span>:</span><select class="hours-close-minute">${minuteOptions}</select></div>
+        <div class="time-select"><select class="hours-close-hour">${hourOptions}</select><span>:</span><select class="hours-close-minute">${minuteOptions}</select><span class="next-day-check"><input type="checkbox" class="hours-close-next" aria-label="翌日（日付をまたぐ）"><span>翌</span></span></div>
         ${
           withLastEntry
             ? `<span class="hours-last-entry-label">最終受付</span><div class="time-select"><select class="hours-last-entry-hour">${hourOptions}</select><span>:</span><select class="hours-last-entry-minute">${minuteOptions}</select></div>`
@@ -856,6 +860,7 @@
     if (openM) row.querySelector(".hours-open-minute").value = openM;
     if (closeH) row.querySelector(".hours-close-hour").value = closeH;
     if (closeM) row.querySelector(".hours-close-minute").value = closeM;
+    if (closeNext) row.querySelector(".hours-close-next").checked = true;
     if (withLastEntry) {
       if (lastH) row.querySelector(".hours-last-entry-hour").value = lastH;
       if (lastM) row.querySelector(".hours-last-entry-minute").value = lastM;
@@ -875,7 +880,8 @@
       const ch = row.querySelector(".hours-close-hour")?.value || "";
       const cm = row.querySelector(".hours-close-minute")?.value || "";
       const open = oh && om ? `${oh}:${om}` : "";
-      const close = ch && cm ? `${ch}:${cm}` : "";
+      const closeNext = !!row.querySelector(".hours-close-next")?.checked;
+      const close = ch && cm ? `${closeNext ? "翌" : ""}${ch}:${cm}` : "";
       let lastEntry = "";
       if (withLastEntry) {
         const lh = row.querySelector(".hours-last-entry-hour")?.value || "";
@@ -1007,6 +1013,8 @@
       is_24_hours: checkedBool("is24Hours"),
       open_time: timeValue("openTime"),
       close_time: timeValue("closeTime"),
+      pause_start_time: timeValue("pauseStart"),
+      pause_end_time: timeValue("pauseEnd"),
       last_entry: timeValue("lastEntry"),
       closed_days: checkedValues("closedDay"),
       overnight_open_time: timeValue("overnightOpen"),
@@ -1192,6 +1200,7 @@
       spring_temperature: numberValue("springTemperature"),
       source_temperature: numberValue("sourceTemperature"),
       spring_ph: numberValue("springPh"),
+      spring_ph_nature: checkedValues("springPhNature"),
       spring_source_name: value("springSourceName"),
       spring_open_year: numberValue("springOpenYear"),
       spring_open_year_note: value("springOpenYearNote"),
@@ -1229,14 +1238,16 @@
           ? value("maleSaunaFacilityLocationOther")
           : radioValue("maleSaunaFacilityLocation"),
       sauna_hours_type_male: radioValue("maleSaunaHoursType"),
-      sauna_hours_weekday_open_male: timeValue("saunaHoursWeekdayOpen"),
-      sauna_hours_weekday_close_male: timeValue("saunaHoursWeekdayClose"),
-      sauna_hours_saturday_open_male: timeValue("saunaHoursSaturdayOpen"),
-      sauna_hours_saturday_close_male: timeValue("saunaHoursSaturdayClose"),
-      sauna_hours_sunday_open_male: timeValue("saunaHoursSundayOpen"),
-      sauna_hours_sunday_close_male: timeValue("saunaHoursSundayClose"),
-      sauna_hours_holiday_open_male: timeValue("saunaHoursHolidayOpen"),
-      sauna_hours_holiday_close_male: timeValue("saunaHoursHolidayClose"),
+      sauna_hours_weekday_open_male: timeValue("maleSaunaHoursWeekdayOpen"),
+      sauna_hours_weekday_close_male: timeValue("maleSaunaHoursWeekdayClose"),
+      sauna_hours_saturday_open_male: timeValue("maleSaunaHoursSaturdayOpen"),
+      sauna_hours_saturday_close_male: timeValue("maleSaunaHoursSaturdayClose"),
+      sauna_hours_sunday_open_male: timeValue("maleSaunaHoursSundayOpen"),
+      sauna_hours_sunday_close_male: timeValue("maleSaunaHoursSundayClose"),
+      sauna_hours_holiday_open_male: timeValue("maleSaunaHoursHolidayOpen"),
+      sauna_hours_holiday_close_male: timeValue("maleSaunaHoursHolidayClose"),
+      sauna_pause_start_male: timeValue("maleSaunaPauseStart"),
+      sauna_pause_end_male: timeValue("maleSaunaPauseEnd"),
       sauna_types_male: [
         ...checkedValues("maleSaunaTypes"),
         ...(checkedBool("maleSaunaTypesOtherCheck")
@@ -1382,14 +1393,16 @@
           ? value("femaleSaunaFacilityLocationOther")
           : radioValue("femaleSaunaFacilityLocation"),
       sauna_hours_type_female: radioValue("femaleSaunaHoursType"),
-      sauna_hours_weekday_open_female: timeValue("saunaHoursWeekdayOpen"),
-      sauna_hours_weekday_close_female: timeValue("saunaHoursWeekdayClose"),
-      sauna_hours_saturday_open_female: timeValue("saunaHoursSaturdayOpen"),
-      sauna_hours_saturday_close_female: timeValue("saunaHoursSaturdayClose"),
-      sauna_hours_sunday_open_female: timeValue("saunaHoursSundayOpen"),
-      sauna_hours_sunday_close_female: timeValue("saunaHoursSundayClose"),
-      sauna_hours_holiday_open_female: timeValue("saunaHoursHolidayOpen"),
-      sauna_hours_holiday_close_female: timeValue("saunaHoursHolidayClose"),
+      sauna_hours_weekday_open_female: timeValue("femaleSaunaHoursWeekdayOpen"),
+      sauna_hours_weekday_close_female: timeValue("femaleSaunaHoursWeekdayClose"),
+      sauna_hours_saturday_open_female: timeValue("femaleSaunaHoursSaturdayOpen"),
+      sauna_hours_saturday_close_female: timeValue("femaleSaunaHoursSaturdayClose"),
+      sauna_hours_sunday_open_female: timeValue("femaleSaunaHoursSundayOpen"),
+      sauna_hours_sunday_close_female: timeValue("femaleSaunaHoursSundayClose"),
+      sauna_hours_holiday_open_female: timeValue("femaleSaunaHoursHolidayOpen"),
+      sauna_hours_holiday_close_female: timeValue("femaleSaunaHoursHolidayClose"),
+      sauna_pause_start_female: timeValue("femaleSaunaPauseStart"),
+      sauna_pause_end_female: timeValue("femaleSaunaPauseEnd"),
       sauna_types_female: [
         ...checkedValues("femaleSaunaTypes"),
         ...(checkedBool("femaleSaunaTypesOtherCheck")
@@ -1785,6 +1798,13 @@
       rest_space_hours_type: radioValue("restSpaceHoursType"),
       rest_space_hours_open: timeValue("restSpaceHoursOpen"),
       rest_space_hours_close: timeValue("restSpaceHoursClose"),
+      rest_space_pause_start: timeValue("restSpacePauseStart"),
+      rest_space_pause_end: timeValue("restSpacePauseEnd"),
+      afterbath_service_status: radioValue("afterBathServiceStatus"),
+      afterbath_service_content: value("afterBathServiceContent") || null,
+      afterbath_service_start: timeValue("afterBathServiceStart"),
+      afterbath_service_end: timeValue("afterBathServiceEnd"),
+      afterbath_service_note: value("afterBathServiceNote") || null,
       rest_space_per_person_type: radioValue("restSpacePerPersonType"),
       rest_space_per_person_minutes: numberValue("restSpacePerPersonMinutes"),
       rest_space_note: value("restSpaceNote"),
@@ -1801,8 +1821,12 @@
       massage_hours_type: radioValue("massageHoursType"),
       massage_hours_open: timeValue("massageHoursOpen"),
       massage_hours_close: timeValue("massageHoursClose"),
+      massage_pause_start: timeValue("massagePauseStart"),
+      massage_pause_end: timeValue("massagePauseEnd"),
       massage_additional_hours: collectHoursRangeRows("massageAdditionalHoursRows"),
       massage_chair_status: radioValue("massageChairStatus"),
+      massage_chair_pause_start: timeValue("massageChairPauseStart"),
+      massage_chair_pause_end: timeValue("massageChairPauseEnd"),
       massage_chair_count: numberValue("massageChairCount"),
       massage_chair_minutes: numberValue("massageChairMinutes"),
       massage_chair_price: numberValue("massageChairPrice"),
@@ -1810,6 +1834,8 @@
 
       // 💬 レンタル・コワーキングスペース
       rental_space_status: radioValue("rentalSpaceStatus"),
+      rental_space_pause_start: timeValue("rentalSpacePauseStart"),
+      rental_space_pause_end: timeValue("rentalSpacePauseEnd"),
       coworking_space_status: radioValue("coworkingSpaceStatus"),
       coworking_features: [
         ...checkedValues("coworkingFeatures"),
@@ -1868,6 +1894,8 @@
       pool_float_use: radioValue("poolFloatUse"),
       pool_float_rental: radioValue("poolFloatRental"),
       pool_handrail: radioValue("poolHandrail"),
+      pool_pause_start: timeValue("poolPauseStart"),
+      pool_pause_end: timeValue("poolPauseEnd"),
       game_corner_status: radioValue("gameCornerStatus"),
       kids_corner_status: radioValue("kidsCornerStatus"),
       outdoor_facility_status: radioValue("outdoorFacilityStatus"),
@@ -1985,8 +2013,14 @@
   }
 
   function setTimeValue(prefix, hhmm) {
-    if (!hhmm) return;
-    const [h, m] = hhmm.split(":");
+    const nextBox = $(`${prefix}Next`);
+    if (!hhmm) {
+      if (nextBox) nextBox.checked = false;
+      return;
+    }
+    const text = String(hhmm);
+    if (nextBox) nextBox.checked = text.startsWith("翌");
+    const [h, m] = text.replace(/^翌/, "").split(":");
     if ($(`${prefix}Hour`)) $(`${prefix}Hour`).value = h || "";
     if ($(`${prefix}Minute`)) $(`${prefix}Minute`).value = m || "";
   }
@@ -2044,10 +2078,50 @@
     ["massageStatus", "massageDetailWrap"],
     ["rentalSpaceStatus", "rentalSpaceDetailWrap"],
     ["poolFacilityStatus", "poolDetailWrap"],
-    ["massageChairStatus", "massageChairDetailWrap"]
+    ["massageChairStatus", "massageChairDetailWrap"],
+    ["afterBathServiceStatus", "afterBathServiceWrap"]
   ];
 
+  // pH値の性質：2つまで選択可。「不明」は単独（選ぶと他が外れる／他を選ぶと外れる）
+  const SPRING_PH_NATURES = ["アルカリ性", "弱アルカリ性", "中性", "弱酸性", "酸性"];
+  function updateSpringPhNatureUI(changed) {
+    const boxes = Array.from(document.querySelectorAll('input[name="springPhNature"]'));
+    const unknown = boxes.find((b) => b.value === "不明");
+    const normals = boxes.filter((b) => b.value !== "不明");
+    if (changed && unknown) {
+      if (changed === unknown && unknown.checked) normals.forEach((b) => (b.checked = false));
+      else if (changed !== unknown && changed.checked) unknown.checked = false;
+    }
+    const selected = normals.filter((b) => b.checked).length;
+    normals.forEach((b) => {
+      b.disabled = !b.checked && selected >= 2; // 2つ選んだら、残りは選べなくなる
+    });
+  }
+  document.querySelectorAll('input[name="springPhNature"]').forEach((box) => {
+    box.addEventListener("change", () => updateSpringPhNatureUI(box));
+  });
+
+  function springPhNatureText(list) {
+    if (!Array.isArray(list) || !list.length) return "";
+    if (list.includes("不明")) return "不明";
+    // アルカリ性 → 酸性 の順に並べ、2つなら「アルカリ性〜中性」のように表示する
+    return SPRING_PH_NATURES.filter((n) => list.includes(n)).join("〜");
+  }
+  function springPhDisplay(item) {
+    const num = item.spring_ph !== null && item.spring_ph !== undefined && item.spring_ph !== "" ? String(item.spring_ph) : "";
+    const nature = springPhNatureText(item.spring_ph_nature);
+    if (num && nature && nature !== "不明") return `${num}（${nature}）`;
+    return num || nature;
+  }
+
+  // 休止時間の表示用（例：「12:00〜14:00」）
+  function pauseRangeText(start, end) {
+    if (!start && !end) return "";
+    return `${ft(start) || "?"}〜${ft(end) || "?"}`;
+  }
+
   function updateConditionalGroups() {
+    updateSpringPhNatureUI(null);
     CONDITIONAL_GROUPS.forEach(([name, wrapId]) => {
       $(wrapId)?.classList.toggle("hidden", radioValue(name) !== "あり");
     });
@@ -2105,10 +2179,12 @@
 
     if (item.is_24_hours) {
       $("is24Hours").checked = true;
-      $("normalHoursWrap")?.classList.add("hidden");
+      setNormalHoursHidden(true);
     }
     setTimeValue("openTime", item.open_time);
     setTimeValue("closeTime", item.close_time);
+    setTimeValue("pauseStart", item.pause_start_time);
+    setTimeValue("pauseEnd", item.pause_end_time);
     setTimeValue("lastEntry", item.last_entry);
     if (Array.isArray(item.closed_days)) {
       document.querySelectorAll('input[name="closedDay"]').forEach((el) => {
@@ -2310,6 +2386,12 @@
     setValue("springTemperature", item.spring_temperature);
     setValue("sourceTemperature", item.source_temperature);
     setValue("springPh", item.spring_ph);
+    {
+      const natures = Array.isArray(item.spring_ph_nature) ? item.spring_ph_nature : [];
+      document.querySelectorAll('input[name="springPhNature"]').forEach((el) => {
+        el.checked = natures.includes(el.value);
+      });
+    }
     setValue("springSourceName", item.spring_source_name);
     setValue("springOpenYear", item.spring_open_year);
     setValue("springOpenYearNote", item.spring_open_year_note);
@@ -2356,14 +2438,16 @@
     if (item.sauna_hours_type_male === "利用時間あり") {
       $("maleSaunaHoursWrap")?.classList.remove("hidden");
     }
-    setTimeValue("saunaHoursWeekdayOpen", item.sauna_hours_weekday_open_male);
-    setTimeValue("saunaHoursWeekdayClose", item.sauna_hours_weekday_close_male);
-    setTimeValue("saunaHoursSaturdayOpen", item.sauna_hours_saturday_open_male);
-    setTimeValue("saunaHoursSaturdayClose", item.sauna_hours_saturday_close_male);
-    setTimeValue("saunaHoursSundayOpen", item.sauna_hours_sunday_open_male);
-    setTimeValue("saunaHoursSundayClose", item.sauna_hours_sunday_close_male);
-    setTimeValue("saunaHoursHolidayOpen", item.sauna_hours_holiday_open_male);
-    setTimeValue("saunaHoursHolidayClose", item.sauna_hours_holiday_close_male);
+    setTimeValue("maleSaunaHoursWeekdayOpen", item.sauna_hours_weekday_open_male);
+    setTimeValue("maleSaunaHoursWeekdayClose", item.sauna_hours_weekday_close_male);
+    setTimeValue("maleSaunaHoursSaturdayOpen", item.sauna_hours_saturday_open_male);
+    setTimeValue("maleSaunaHoursSaturdayClose", item.sauna_hours_saturday_close_male);
+    setTimeValue("maleSaunaHoursSundayOpen", item.sauna_hours_sunday_open_male);
+    setTimeValue("maleSaunaHoursSundayClose", item.sauna_hours_sunday_close_male);
+    setTimeValue("maleSaunaHoursHolidayOpen", item.sauna_hours_holiday_open_male);
+    setTimeValue("maleSaunaHoursHolidayClose", item.sauna_hours_holiday_close_male);
+    setTimeValue("maleSaunaPauseStart", item.sauna_pause_start_male);
+    setTimeValue("maleSaunaPauseEnd", item.sauna_pause_end_male);
 
     setCheckboxGroup(
       "maleSaunaTypes",
@@ -2502,14 +2586,16 @@
     if (item.sauna_hours_type_female === "利用時間あり") {
       $("femaleSaunaHoursWrap")?.classList.remove("hidden");
     }
-    setTimeValue("saunaHoursWeekdayOpen", item.sauna_hours_weekday_open_female);
-    setTimeValue("saunaHoursWeekdayClose", item.sauna_hours_weekday_close_female);
-    setTimeValue("saunaHoursSaturdayOpen", item.sauna_hours_saturday_open_female);
-    setTimeValue("saunaHoursSaturdayClose", item.sauna_hours_saturday_close_female);
-    setTimeValue("saunaHoursSundayOpen", item.sauna_hours_sunday_open_female);
-    setTimeValue("saunaHoursSundayClose", item.sauna_hours_sunday_close_female);
-    setTimeValue("saunaHoursHolidayOpen", item.sauna_hours_holiday_open_female);
-    setTimeValue("saunaHoursHolidayClose", item.sauna_hours_holiday_close_female);
+    setTimeValue("femaleSaunaHoursWeekdayOpen", item.sauna_hours_weekday_open_female);
+    setTimeValue("femaleSaunaHoursWeekdayClose", item.sauna_hours_weekday_close_female);
+    setTimeValue("femaleSaunaHoursSaturdayOpen", item.sauna_hours_saturday_open_female);
+    setTimeValue("femaleSaunaHoursSaturdayClose", item.sauna_hours_saturday_close_female);
+    setTimeValue("femaleSaunaHoursSundayOpen", item.sauna_hours_sunday_open_female);
+    setTimeValue("femaleSaunaHoursSundayClose", item.sauna_hours_sunday_close_female);
+    setTimeValue("femaleSaunaHoursHolidayOpen", item.sauna_hours_holiday_open_female);
+    setTimeValue("femaleSaunaHoursHolidayClose", item.sauna_hours_holiday_close_female);
+    setTimeValue("femaleSaunaPauseStart", item.sauna_pause_start_female);
+    setTimeValue("femaleSaunaPauseEnd", item.sauna_pause_end_female);
 
     setCheckboxGroup(
       "femaleSaunaTypes",
@@ -2904,6 +2990,13 @@
     }
     setTimeValue("restSpaceHoursOpen", item.rest_space_hours_open);
     setTimeValue("restSpaceHoursClose", item.rest_space_hours_close);
+    setTimeValue("restSpacePauseStart", item.rest_space_pause_start);
+    setTimeValue("restSpacePauseEnd", item.rest_space_pause_end);
+    setRadioValue("afterBathServiceStatus", item.afterbath_service_status);
+    setValue("afterBathServiceContent", item.afterbath_service_content);
+    setTimeValue("afterBathServiceStart", item.afterbath_service_start);
+    setTimeValue("afterBathServiceEnd", item.afterbath_service_end);
+    setValue("afterBathServiceNote", item.afterbath_service_note);
     setRadioValue("restSpacePerPersonType", item.rest_space_per_person_type);
     if (item.rest_space_per_person_type === "時間指定") {
       $("restSpacePerPersonWrap")?.classList.remove("hidden");
@@ -2935,8 +3028,12 @@
     }
     setTimeValue("massageHoursOpen", item.massage_hours_open);
     setTimeValue("massageHoursClose", item.massage_hours_close);
+    setTimeValue("massagePauseStart", item.massage_pause_start);
+    setTimeValue("massagePauseEnd", item.massage_pause_end);
     populateHoursRangeRows("massageAdditionalHoursRows", item.massage_additional_hours);
     setRadioValue("massageChairStatus", item.massage_chair_status);
+    setTimeValue("massageChairPauseStart", item.massage_chair_pause_start);
+    setTimeValue("massageChairPauseEnd", item.massage_chair_pause_end);
     setValue("massageChairCount", item.massage_chair_count);
     setValue("massageChairMinutes", item.massage_chair_minutes);
     setValue("massageChairPrice", item.massage_chair_price);
@@ -2944,6 +3041,8 @@
 
     // 💬 レンタル・コワーキングスペース
     setRadioValue("rentalSpaceStatus", item.rental_space_status);
+    setTimeValue("rentalSpacePauseStart", item.rental_space_pause_start);
+    setTimeValue("rentalSpacePauseEnd", item.rental_space_pause_end);
     setRadioValue("coworkingSpaceStatus", item.coworking_space_status);
     setCheckboxGroup(
       "coworkingFeatures",
@@ -3013,6 +3112,8 @@
     setRadioValue("poolFloatUse", item.pool_float_use);
     setRadioValue("poolFloatRental", item.pool_float_rental);
     setRadioValue("poolHandrail", item.pool_handrail);
+    setTimeValue("poolPauseStart", item.pool_pause_start);
+    setTimeValue("poolPauseEnd", item.pool_pause_end);
     setRadioValue("gameCornerStatus", item.game_corner_status);
     setRadioValue("kidsCornerStatus", item.kids_corner_status);
     setRadioValue("outdoorFacilityStatus", item.outdoor_facility_status);
@@ -3313,7 +3414,13 @@
     "water_cooler_male", "website", "wifi_facility", "wifi_fee_minutes", "wifi_fee_price", 
     "wristband_payment",
     "tonoi_space_male", "tonoi_space_female",
-    "pool_water_temp", "pool_location", "pool_swim_type", "pool_float_use", "pool_float_rental", "pool_handrail"
+    "pool_water_temp", "pool_location", "pool_swim_type", "pool_float_use", "pool_float_rental", "pool_handrail",
+    "spring_ph_nature", "pause_start_time", "pause_end_time",
+    "sauna_pause_start_male", "sauna_pause_end_male", "sauna_pause_start_female", "sauna_pause_end_female",
+    "rest_space_pause_start", "rest_space_pause_end", "massage_pause_start", "massage_pause_end",
+    "massage_chair_pause_start", "massage_chair_pause_end", "rental_space_pause_start", "rental_space_pause_end",
+    "pool_pause_start", "pool_pause_end",
+    "afterbath_service_status", "afterbath_service_content", "afterbath_service_start", "afterbath_service_end", "afterbath_service_note"
   ]);
 
   // 配列（複数選択）として保存すべき列。過去バージョンのローカルデータ等で
@@ -4374,7 +4481,9 @@
 
     const toMinutes = (t) => {
       if (!t) return null;
-      const [h, m] = t.split(":").map(Number);
+      // 「翌02:00」は日付をまたぐ終了時間。時刻そのものは 2:00 として扱い、
+      // 開始より前の時刻なら「日をまたぐ営業」として判定される
+      const [h, m] = String(t).replace(/^翌/, "").split(":").map(Number);
       if (Number.isNaN(h) || Number.isNaN(m)) return null;
       return h * 60 + m;
     };
@@ -4592,6 +4701,7 @@
                   .join("　")}</p>`
               : ""
           }
+          ${pauseRangeText(item.pause_start_time, item.pause_end_time) ? `<p class="detail-note">⏸ 休止時間：${escapeHtml(pauseRangeText(item.pause_start_time, item.pause_end_time))}</p>` : ""}
           ${item.hours_note ? `<p class="detail-note">${escapeHtml(item.hours_note)}</p>` : ""}
           ${(() => {
             const daysSuffix = (days) =>
@@ -4872,7 +4982,7 @@
           <div class="detail-grid">
             ${detailField("🌡 泉温", item.spring_temperature != null ? `${item.spring_temperature}℃` : "")}
             ${detailField("🌡 源泉温度", item.source_temperature != null ? `${item.source_temperature}℃` : "")}
-            ${detailField("🚰 pH", item.spring_ph)}
+            ${detailField("🚰 pH", springPhDisplay(item))}
             ${detailField("♨️ 源泉名・温泉地名", item.spring_source_name)}
             ${detailField("♨️ 開湯年", item.spring_open_year)}
           </div>
@@ -4958,6 +5068,8 @@
               `
               : ""
           }
+
+          ${pauseRangeText(item.sauna_pause_start_male, item.sauna_pause_end_male) ? `<div class="detail-grid">${detailField("⏸ 休止時間", pauseRangeText(item.sauna_pause_start_male, item.sauna_pause_end_male))}</div>` : ""}
 
           ${detailSubhead("🌡 サウナ室の仕様")}
           <div class="detail-grid">
@@ -5157,6 +5269,8 @@
               `
               : ""
           }
+
+          ${pauseRangeText(item.sauna_pause_start_female, item.sauna_pause_end_female) ? `<div class="detail-grid">${detailField("⏸ 休止時間", pauseRangeText(item.sauna_pause_start_female, item.sauna_pause_end_female))}</div>` : ""}
 
           ${detailSubhead("🌡 サウナ室の仕様")}
           <div class="detail-grid">
@@ -5654,6 +5768,19 @@
                 </div>`
               : ""
           }
+          ${pauseRangeText(item.rest_space_pause_start, item.rest_space_pause_end) ? `<div class="detail-grid">${detailField("⏸ 休止時間（休憩スペース）", pauseRangeText(item.rest_space_pause_start, item.rest_space_pause_end))}</div>` : ""}
+          <div class="detail-grid">
+            ${detailField("🍵 湯上がりサービス", item.afterbath_service_status)}
+          </div>
+          ${
+            item.afterbath_service_status === "あり"
+              ? `<div class="detail-grid">
+                  ${detailField("サービス内容", item.afterbath_service_content)}
+                  ${detailField("提供時間", pauseRangeText(item.afterbath_service_start, item.afterbath_service_end))}
+                </div>
+                ${item.afterbath_service_note ? `<p class="detail-note">${escapeHtml(item.afterbath_service_note)}</p>` : ""}`
+              : ""
+          }
           <div class="detail-gap"></div>
           <div class="detail-grid">
             ${detailField(
@@ -5701,6 +5828,7 @@
                 </div>`
               : ""
           }
+          ${pauseRangeText(item.massage_pause_start, item.massage_pause_end) ? `<div class="detail-grid">${detailField("⏸ 休止時間（マッサージ）", pauseRangeText(item.massage_pause_start, item.massage_pause_end))}</div>` : ""}
           ${item.massage_note ? `<p class="detail-note">${escapeHtml(item.massage_note)}</p>` : ""}
           ` : ""}
           </div>
@@ -5711,6 +5839,7 @@
           </div>
           ${item.massage_chair_status === "あり" ? `
           <div class="detail-grid">
+            ${detailField("⏸ 休止時間", pauseRangeText(item.massage_chair_pause_start, item.massage_chair_pause_end))}
             ${detailField("設置台数", item.massage_chair_count != null ? `${item.massage_chair_count}台` : "")}
             ${detailField(
               "時間・料金",
@@ -5733,6 +5862,7 @@
           </div>
           ${item.rental_space_status === "あり" ? `
           <div class="detail-grid">
+            ${detailField("⏸ 休止時間", pauseRangeText(item.rental_space_pause_start, item.rental_space_pause_end))}
             ${detailField("👩🏻‍💻 コワーキングスペース", item.coworking_space_status)}
           </div>
           <p class="field-subtitle">👩🏻‍💻 レンタル・コワーキングスペースの特徴</p>
@@ -5749,6 +5879,7 @@
           </div>
           ${item.pool_facility_status === "あり" ? `
           <div class="detail-grid">
+            ${detailField("⏸ 休止時間", pauseRangeText(item.pool_pause_start, item.pool_pause_end))}
             ${detailField("🌡 水温", item.pool_water_temp)}
             ${detailField("📍 設置場所", item.pool_location)}
             ${detailField("🏊 遊泳", item.pool_swim_type)}
@@ -6132,7 +6263,7 @@
     ["冷え・血行", ["冷え症", "血行促進", "慢性的な循環器系不全", "動脈硬化症", "高血圧"]],
     ["疲労・ストレス", ["疲労回復", "健康増進", "自律神経の調整"]],
     ["消化器系", ["胃腸機能の低下", "食欲不振", "慢性的な消化器症状", "痔疾"]],
-    ["皮膚", ["乾燥肌", "やけど", "切り傷、擦り傷", "慢性的な皮膚疾患"]],
+    ["皮膚", ["乾燥肌", "やけど", "切り傷、擦り傷", "慢性的な皮膚疾患", "美肌効果"]],
     ["婦人系", ["月経に関連する症状", "慢性的な婦人系症状"]],
     ["呼吸器系", ["慢性的な呼吸器症状"]],
     ["代謝性系", ["痛風（高尿酸血症）", "糖尿病", "脂質異常症", "高コレステロール血症"]]
@@ -7057,6 +7188,29 @@
     true
   );
 
+  // 24時間営業のときは営業時間の入力欄を隠すが、「休止時間」だけは入力できるように残す
+  function setNormalHoursHidden(hidden) {
+    const wrap = $("normalHoursWrap");
+    if (!wrap) return;
+    wrap.classList.remove("hidden");
+    Array.from(wrap.children).forEach((child) => {
+      if (child.id === "pauseTimeField") return;
+      // ダイアログ内の label は表示指定が優先されて「hidden」クラスでは隠れないため、直接 display を切り替える
+      child.style.display = hidden ? "none" : "";
+    });
+  }
+
+  // 「翌」の文字をタップしてもチェックが切り替わる（時間の入力欄はラベルの中にあるため、専用の処理が必要）
+  document.addEventListener("click", (event) => {
+    const wrap = event.target.closest?.(".next-day-check");
+    if (!wrap || event.target.tagName === "INPUT") return;
+    event.preventDefault();
+    const box = wrap.querySelector("input");
+    if (!box) return;
+    box.checked = !box.checked;
+    box.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
   function route() {
     const match = location.hash.match(/^#detail-(.+)$/);
     if (match) {
@@ -7521,7 +7675,7 @@
 
     $("duplicateNameSuggestions")?.classList.add("hidden");
     renderMyRatingStars(0);
-    $("normalHoursWrap")?.classList.remove("hidden");
+    setNormalHoursHidden(false);
     populateAreaOptions("", null);
 
     ["sun", "mon", "tue", "wed", "thu", "fri", "sat", "holiday"].forEach((code) => {
@@ -8226,7 +8380,7 @@
     // 絞り込み検索モーダル
     // ご意見・アイデアフォーム
     $("is24Hours")?.addEventListener("change", (event) => {
-      $("normalHoursWrap")?.classList.toggle("hidden", event.target.checked);
+      setNormalHoursHidden(event.target.checked);
     });
 
     const dialogEl = document.querySelector("#modal .dialog");
