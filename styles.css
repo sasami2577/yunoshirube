@@ -407,3 +407,10 @@ label.field-error-wrap{color:#b3261e}
 .next-day-check input[type="checkbox"]{width:18px;height:18px;min-width:18px;margin:0;padding:0;accent-color:#875020}
 .time-select{flex-wrap:wrap}
 .hours-time-line .next-day-check{margin-left:2px}
+
+/* 「あり」チェック・折りたたみ */
+.dialog label.section-toggle,label.section-toggle{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:800;font-size:14px;margin:6px 0 8px}
+label.section-toggle input[type="checkbox"]{width:20px;height:20px;min-width:20px;margin:0;padding:0;accent-color:#875020}
+details.fold,details.fold-detail{border:1px solid #eadfd5;border-radius:10px;padding:6px 12px 10px;margin:10px 0;background:#fffdfb}
+details.fold>summary,details.fold-detail>summary{cursor:pointer;font-weight:800;font-size:14px;padding:6px 0;color:#5d4630;list-style-position:inside}
+details.fold[open]>summary,details.fold-detail[open]>summary{margin-bottom:6px;border-bottom:1px dashed #eadfd5}

@@ -1046,6 +1046,10 @@
       is_temp_closed: checkedBool("tempClosed"),
       temp_closed_detail: value("tempClosedDetail"),
       is_closed: checkedBool("closedPermanently"),
+      weekday_hours_enabled: checkedBool("hasWeekdayHours"),
+      overnight_hours_enabled: checkedBool("hasOvernightHours"),
+      morning_bath_enabled: checkedBool("hasMorningBath"),
+      other_hours_enabled: checkedBool("hasOtherHours"),
       weekday_hours_overrides: (() => {
         const days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat", "holiday"];
         const dayChars = { sun: "日", mon: "月", tue: "火", wed: "水", thu: "木", fri: "金", sat: "土", holiday: "祝" };
@@ -1340,6 +1344,7 @@
       cold_bath_capacity_male: numberValue("maleColdBathCapacity"),
       cold_bath_depth_male: numberValue("maleColdBathDepth"),
       cold_shower_male: radioValue("maleColdShower"),
+      cold_bath_falling_water_male: radioValue("maleColdFallingWater"),
       cold_bath_note_male: value("maleColdBathNote"),
 
       tonoi_space_male: radioValue("maleTonoiSpace"),
@@ -1495,6 +1500,7 @@
       cold_bath_capacity_female: numberValue("femaleColdBathCapacity"),
       cold_bath_depth_female: numberValue("femaleColdBathDepth"),
       cold_shower_female: radioValue("femaleColdShower"),
+      cold_bath_falling_water_female: radioValue("femaleColdFallingWater"),
       cold_bath_note_female: value("femaleColdBathNote"),
 
       tonoi_space_female: radioValue("femaleTonoiSpace"),
@@ -1898,6 +1904,7 @@
       pool_pause_end: timeValue("poolPauseEnd"),
       game_corner_status: radioValue("gameCornerStatus"),
       kids_corner_status: radioValue("kidsCornerStatus"),
+      table_tennis_status: radioValue("tableTennisStatus"),
       outdoor_facility_status: radioValue("outdoorFacilityStatus"),
       foot_bath_status: radioValue("footBathStatus"),
       ganbanyoku_status: radioValue("ganbanyokuStatus"),
@@ -2079,7 +2086,11 @@
     ["rentalSpaceStatus", "rentalSpaceDetailWrap"],
     ["poolFacilityStatus", "poolDetailWrap"],
     ["massageChairStatus", "massageChairDetailWrap"],
-    ["afterBathServiceStatus", "afterBathServiceWrap"]
+    ["afterBathServiceStatus", "afterBathServiceWrap"],
+    ["maleSaunaMatRental", "maleSaunaMatDetailsWrap"],
+    ["femaleSaunaMatRental", "femaleSaunaMatDetailsWrap"],
+    ["maleSaunaLoyly", "maleSaunaLoylyDetailsWrap"],
+    ["femaleSaunaLoyly", "femaleSaunaLoylyDetailsWrap"]
   ];
 
   // pH値の性質：2つまで選択可。「不明」は単独（選ぶと他が外れる／他を選ぶと外れる）
@@ -2114,6 +2125,47 @@
     return num || nature;
   }
 
+  // ---------------------------------------------------------
+  // 営業時間の4ブロック（曜日別・宿泊者限定・朝風呂・その他）の「あり」
+  // 以前のデータ（チェック項目がなかった頃）は、内容が入っていれば「あり」として扱う
+  // ---------------------------------------------------------
+  const HOURS_SECTIONS = {
+    weekday: { flag: "weekday_hours_enabled", check: "hasWeekdayHours", wrap: "weekdayHoursSectionWrap" },
+    overnight: { flag: "overnight_hours_enabled", check: "hasOvernightHours", wrap: "overnightHoursSectionWrap" },
+    morning: { flag: "morning_bath_enabled", check: "hasMorningBath", wrap: "morningBathSectionWrap" },
+    other: { flag: "other_hours_enabled", check: "hasOtherHours", wrap: "otherHoursSectionWrap" }
+  };
+  function hoursSectionHasData(item, kind) {
+    const has = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
+    if (kind === "weekday") {
+      return !!item.weekday_hours_overrides && Object.keys(item.weekday_hours_overrides).length > 0;
+    }
+    const keys = {
+      overnight: ["overnight_open_time", "overnight_close_time", "overnight_last_entry", "overnight_days", "overnight_additional_hours"],
+      morning: ["morning_bath_open_time", "morning_bath_close_time", "morning_bath_last_entry", "morning_bath_days", "morning_bath_additional_hours"],
+      other: ["other_hours_label", "other_hours_open_time", "other_hours_close_time", "other_hours_last_entry", "other_hours_days", "other_hours_additional_hours"]
+    }[kind];
+    return keys.some((k) => has(item[k]));
+  }
+  function hoursSectionEnabled(item, kind) {
+    const flag = item[HOURS_SECTIONS[kind].flag];
+    if (flag === true) return true;
+    if (flag === false) return false;
+    return hoursSectionHasData(item, kind);
+  }
+  document.querySelectorAll("#hasWeekdayHours, #hasOvernightHours, #hasMorningBath, #hasOtherHours").forEach((box) => {
+    box.addEventListener("change", () => updateConditionalGroups());
+  });
+
+  // 追加の営業時間（例：「11:00〜14:00　17:00〜翌1:00」）
+  function additionalHoursText(list) {
+    if (!Array.isArray(list)) return "";
+    return list
+      .filter((w) => w && (w.open || w.close))
+      .map((w) => `${ft(w.open) || "?"}〜${ft(w.close) || "?"}`)
+      .join("　");
+  }
+
   // 休止時間の表示用（例：「12:00〜14:00」）
   function pauseRangeText(start, end) {
     if (!start && !end) return "";
@@ -2122,11 +2174,23 @@
 
   function updateConditionalGroups() {
     updateSpringPhNatureUI(null);
+    Object.values(HOURS_SECTIONS).forEach((s) => {
+      $(s.wrap)?.classList.toggle("hidden", !checkedBool(s.check));
+    });
+    // ストーブは「ストーブタイプが不明以外」のときに詳細を表示
+    ["male", "female"].forEach((g) => {
+      $(`${g}SaunaStoveDetailsWrap`)?.classList.toggle("hidden", radioValue(`${g}SaunaStoveType`) === "不明");
+    });
     CONDITIONAL_GROUPS.forEach(([name, wrapId]) => {
       $(wrapId)?.classList.toggle("hidden", radioValue(name) !== "あり");
     });
   }
 
+  ["maleSaunaStoveType", "femaleSaunaStoveType"].forEach((name) => {
+    document.querySelectorAll(`input[name="${name}"]`).forEach((radio) => {
+      radio.addEventListener("change", updateConditionalGroups);
+    });
+  });
   CONDITIONAL_GROUPS.forEach(([name]) => {
     document.querySelectorAll(`input[name="${name}"]`).forEach((radio) => {
       radio.addEventListener("change", updateConditionalGroups);
@@ -2183,6 +2247,10 @@
     }
     setTimeValue("openTime", item.open_time);
     setTimeValue("closeTime", item.close_time);
+    Object.keys(HOURS_SECTIONS).forEach((kind) => {
+      const box = $(HOURS_SECTIONS[kind].check);
+      if (box) box.checked = hoursSectionEnabled(item, kind);
+    });
     setTimeValue("pauseStart", item.pause_start_time);
     setTimeValue("pauseEnd", item.pause_end_time);
     setTimeValue("lastEntry", item.last_entry);
@@ -2547,6 +2615,7 @@
     setValue("maleColdBathCapacity", item.cold_bath_capacity_male);
     setValue("maleColdBathDepth", item.cold_bath_depth_male);
     setRadioValue("maleColdShower", item.cold_shower_male);
+    setRadioValue("maleColdFallingWater", item.cold_bath_falling_water_male);
     setValue("maleColdBathNote", item.cold_bath_note_male);
 
     setRadioValue("maleTonoiSpace", item.tonoi_space_male);
@@ -2695,6 +2764,7 @@
     setValue("femaleColdBathCapacity", item.cold_bath_capacity_female);
     setValue("femaleColdBathDepth", item.cold_bath_depth_female);
     setRadioValue("femaleColdShower", item.cold_shower_female);
+    setRadioValue("femaleColdFallingWater", item.cold_bath_falling_water_female);
     setValue("femaleColdBathNote", item.cold_bath_note_female);
 
     setRadioValue("femaleTonoiSpace", item.tonoi_space_female);
@@ -3116,6 +3186,7 @@
     setTimeValue("poolPauseEnd", item.pool_pause_end);
     setRadioValue("gameCornerStatus", item.game_corner_status);
     setRadioValue("kidsCornerStatus", item.kids_corner_status);
+    setRadioValue("tableTennisStatus", item.table_tennis_status);
     setRadioValue("outdoorFacilityStatus", item.outdoor_facility_status);
     setRadioValue("footBathStatus", item.foot_bath_status);
     setRadioValue("ganbanyokuStatus", item.ganbanyoku_status);
@@ -3420,7 +3491,9 @@
     "rest_space_pause_start", "rest_space_pause_end", "massage_pause_start", "massage_pause_end",
     "massage_chair_pause_start", "massage_chair_pause_end", "rental_space_pause_start", "rental_space_pause_end",
     "pool_pause_start", "pool_pause_end",
-    "afterbath_service_status", "afterbath_service_content", "afterbath_service_start", "afterbath_service_end", "afterbath_service_note"
+    "afterbath_service_status", "afterbath_service_content", "afterbath_service_start", "afterbath_service_end", "afterbath_service_note",
+    "weekday_hours_enabled", "overnight_hours_enabled", "morning_bath_enabled", "other_hours_enabled",
+    "cold_bath_falling_water_male", "cold_bath_falling_water_female", "table_tennis_status"
   ]);
 
   // 配列（複数選択）として保存すべき列。過去バージョンのローカルデータ等で
@@ -4473,7 +4546,7 @@
 
     // 今日が祝日で「祝日」の営業時間が設定されていればそちらを優先し、
     // 次に「曜日によって異なる営業時間」、どちらもなければ通常の営業時間を使う
-    const overrides = item.weekday_hours_overrides || {};
+    const overrides = hoursSectionEnabled(item, "weekday") ? item.weekday_hours_overrides || {} : {};
     const todayOverride = (todayIsHoliday && overrides["祝"]) || overrides[todayChar];
     const effectiveOpenTime = todayOverride?.open || item.open_time;
     const effectiveCloseTime = todayOverride?.close || item.close_time;
@@ -4508,18 +4581,18 @@
 
     const candidateWindows = [
       { open: effectiveOpenTime, close: effectiveCloseTime, lastEntry: effectiveLastEntry },
-      daysMatchToday(item.overnight_days)
+      hoursSectionEnabled(item, "overnight") && daysMatchToday(item.overnight_days)
         ? { open: item.overnight_open_time, close: item.overnight_close_time, lastEntry: item.overnight_last_entry }
         : null,
-      ...additionalWindows(item.overnight_days, item.overnight_additional_hours),
-      daysMatchToday(item.morning_bath_days)
+      ...(hoursSectionEnabled(item, "overnight") ? additionalWindows(item.overnight_days, item.overnight_additional_hours) : []),
+      hoursSectionEnabled(item, "morning") && daysMatchToday(item.morning_bath_days)
         ? { open: item.morning_bath_open_time, close: item.morning_bath_close_time, lastEntry: item.morning_bath_last_entry }
         : null,
-      ...additionalWindows(item.morning_bath_days, item.morning_bath_additional_hours),
-      daysMatchToday(item.other_hours_days)
+      ...(hoursSectionEnabled(item, "morning") ? additionalWindows(item.morning_bath_days, item.morning_bath_additional_hours) : []),
+      hoursSectionEnabled(item, "other") && daysMatchToday(item.other_hours_days)
         ? { open: item.other_hours_open_time, close: item.other_hours_close_time, lastEntry: item.other_hours_last_entry }
         : null,
-      ...additionalWindows(item.other_hours_days, item.other_hours_additional_hours)
+      ...(hoursSectionEnabled(item, "other") ? additionalWindows(item.other_hours_days, item.other_hours_additional_hours) : [])
     ].filter((w) => w && w.open && w.close);
 
     if (!candidateWindows.length) return null;
@@ -4695,7 +4768,7 @@
             ${detailField("最終受付", ft(item.last_entry))}
           </div>
           ${
-            item.weekday_hours_overrides && Object.keys(item.weekday_hours_overrides).length
+            hoursSectionEnabled(item, "weekday") && item.weekday_hours_overrides && Object.keys(item.weekday_hours_overrides).length
               ? `<p class="detail-note">🗓 ${Object.entries(item.weekday_hours_overrides)
                   .map(([day, t]) => `${escapeHtml(day === "祝" ? "祝日" : `${day}曜`)}：${escapeHtml(ft(t.open) || "?")}〜${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
                   .join("　")}</p>`
@@ -4721,14 +4794,19 @@
                 : [];
 
             const rows = [
+              ...(hoursSectionEnabled(item, "overnight") ? [
               item.overnight_open_time || item.overnight_close_time
                 ? `🛌 宿泊者限定：${escapeHtml(ft(item.overnight_open_time) || "?")}〜${escapeHtml(ft(item.overnight_close_time) || "?")}${lastEntrySuffix(item.overnight_last_entry)}${escapeHtml(daysSuffix(item.overnight_days))}`
                 : null,
-              ...additionalRows("🛌", "宿泊者限定", item.overnight_days, item.overnight_additional_hours),
+              ...additionalRows("🛌", "宿泊者限定", item.overnight_days, item.overnight_additional_hours)
+              ] : []),
+              ...(hoursSectionEnabled(item, "morning") ? [
               item.morning_bath_open_time || item.morning_bath_close_time
                 ? `🌅 朝風呂：${escapeHtml(ft(item.morning_bath_open_time) || "?")}〜${escapeHtml(ft(item.morning_bath_close_time) || "?")}${lastEntrySuffix(item.morning_bath_last_entry)}${escapeHtml(daysSuffix(item.morning_bath_days))}`
                 : null,
-              ...additionalRows("🌅", "朝風呂", item.morning_bath_days, item.morning_bath_additional_hours),
+              ...additionalRows("🌅", "朝風呂", item.morning_bath_days, item.morning_bath_additional_hours)
+              ] : []),
+              ...(hoursSectionEnabled(item, "other") ? [
               item.other_hours_open_time || item.other_hours_close_time
                 ? `🕒 ${escapeHtml(item.other_hours_label || "その他の営業時間")}：${escapeHtml(ft(item.other_hours_open_time) || "?")}〜${escapeHtml(ft(item.other_hours_close_time) || "?")}${lastEntrySuffix(item.other_hours_last_entry)}${escapeHtml(daysSuffix(item.other_hours_days))}`
                 : null,
@@ -4738,6 +4816,7 @@
                 item.other_hours_days,
                 item.other_hours_additional_hours
               )
+              ] : [])
             ].filter(Boolean);
 
             return rows.map((r) => `<p class="detail-note">${r}</p>`).join("");
@@ -5095,6 +5174,11 @@
             ${detailField("📺 テレビリモコン", item.sauna_tv_remote_male)}
             ${detailField("🚨 サウナ室内の非常ボタン", item.sauna_emergency_button_male)}
             ${detailField("🪨 サウナストーン", item.sauna_stones_male)}
+          </div>
+
+          ${item.sauna_stove_type_male && item.sauna_stove_type_male !== "不明" ? `
+          <details class="fold-detail"><summary>🔥 サウナストーブ</summary>
+          <div class="detail-grid">
             ${detailField("🔥 ストーブタイプ", item.sauna_stove_type_male)}
             ${detailField(
               "→ ストーブの台数",
@@ -5104,32 +5188,38 @@
             )}
             ${detailField("ストーブの製品名・メーカー", item.sauna_stove_brand_male)}
           </div>
+          </details>` : ""}
 
-          ${detailSubhead("🧖‍♀️ サウナマット・用品")}
+          ${item.sauna_goods_rental_male || item.sauna_goods_sale_male ? `${detailSubhead("🧖‍♀️ サウナ用品")}
           <div class="detail-grid">
-            ${detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_male)}
             ${detailField("🧖‍♀️ サウナ用品のレンタル", item.sauna_goods_rental_male)}
             ${detailField("🧖‍♀️ サウナ用品の販売（施設内）", item.sauna_goods_sale_male)}
-          </div>
-          ${item.sauna_mat_rental_male === "あり" ? `<p class="field-title">→ サウナマットの種類</p>` : ""}
-          ${detailTags(item.sauna_mat_type_male)}
-          ${item.sauna_mat_rental_male === "あり" ? `<p class="field-title">→ サウナマットの設置場所・利用方法</p>` : ""}
-          ${detailTags(item.sauna_mat_placement_male)}
+          </div>` : ""}
+          ${item.sauna_mat_rental_male === "あり" ? `
+          <details class="fold-detail"><summary>🧖‍♀️ サウナマットの貸し出し</summary>
+            <div class="detail-grid">${detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_male)}</div>
+            <p class="field-title">→ サウナマットの種類</p>
+            ${detailTags(item.sauna_mat_type_male)}
+            <p class="field-title">→ サウナマットの設置場所・利用方法</p>
+            ${detailTags(item.sauna_mat_placement_male)}
+          </details>` : ""}
 
-          ${detailSubhead("🔥 ロウリュ・アウフグース")}
-          <div class="detail-grid">
-            ${detailField("🔥 ロウリュ", item.sauna_loyly_male)}
-            ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_male)}
-            ${detailField("アロマの種類", item.sauna_aroma_type_male)}
-            ${detailField("→ アウフグース・熱波", item.sauna_aufguss_male)}
-            ${detailField("→ 開催頻度", item.sauna_loyly_frequency_male)}
-            ${detailField("開催時間", item.sauna_loyly_interval_minutes_male != null ? `${item.sauna_loyly_interval_minutes_male}分おき` : "")}
-            ${detailField("→ 予約", item.sauna_loyly_reservation_male)}
-          </div>
-          ${item.sauna_loyly_male === "あり" ? `<p class="field-title">→ ロウリュの種類</p>` : ""}
-          ${detailTags(item.sauna_loyly_type_male)}
-          ${item.sauna_loyly_interval_note_male ? `<p class="detail-note">${escapeHtml(item.sauna_loyly_interval_note_male)}</p>` : ""}
-          ${item.sauna_loyly_note_male ? `<p class="detail-note">${escapeHtml(item.sauna_loyly_note_male)}</p>` : ""}
+          ${item.sauna_loyly_male === "あり" ? `
+          <details class="fold-detail"><summary>🔥 ロウリュ・アウフグース</summary>
+            <div class="detail-grid">
+              ${detailField("🔥 ロウリュ", item.sauna_loyly_male)}
+              ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_male)}
+              ${detailField("アロマの種類", item.sauna_aroma_type_male)}
+              ${detailField("→ アウフグース・熱波", item.sauna_aufguss_male)}
+              ${detailField("→ 開催頻度", item.sauna_loyly_frequency_male)}
+              ${detailField("開催時間", item.sauna_loyly_interval_minutes_male != null ? `${item.sauna_loyly_interval_minutes_male}分おき` : "")}
+              ${detailField("→ 予約", item.sauna_loyly_reservation_male)}
+            </div>
+            <p class="field-title">→ ロウリュの種類</p>
+            ${detailTags(item.sauna_loyly_type_male)}
+            ${item.sauna_loyly_interval_note_male ? `<p class="detail-note">${escapeHtml(item.sauna_loyly_interval_note_male)}</p>` : ""}
+            ${item.sauna_loyly_note_male ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_male)}</p>` : ""}
+          </details>` : ""}
 
           ${detailSubhead("🚪 サウナ室の出入り・照明")}
           <div class="detail-grid">
@@ -5158,6 +5248,7 @@
             ${detailField("👤 水風呂の定員", item.cold_bath_capacity_male != null ? `${item.cold_bath_capacity_male}人` : "")}
             ${detailField("💧 水風呂の深さ", item.cold_bath_depth_male != null ? `およそ${item.cold_bath_depth_male}cm` : "")}
             ${detailField("🚿 冷水シャワー", item.cold_shower_male)}
+            ${detailField("💦 打たせ水", item.cold_bath_falling_water_male)}
           </div>
           <p class="field-subtitle">💧 水風呂の形状</p>
           ${detailTags(item.cold_bath_shape_male) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -5296,6 +5387,11 @@
             ${detailField("📺 テレビリモコン", item.sauna_tv_remote_female)}
             ${detailField("🚨 サウナ室内の非常ボタン", item.sauna_emergency_button_female)}
             ${detailField("🪨 サウナストーン", item.sauna_stones_female)}
+          </div>
+
+          ${item.sauna_stove_type_female && item.sauna_stove_type_female !== "不明" ? `
+          <details class="fold-detail"><summary>🔥 サウナストーブ</summary>
+          <div class="detail-grid">
             ${detailField("🔥 ストーブタイプ", item.sauna_stove_type_female)}
             ${detailField(
               "→ ストーブの台数",
@@ -5305,32 +5401,38 @@
             )}
             ${detailField("ストーブの製品名・メーカー", item.sauna_stove_brand_female)}
           </div>
+          </details>` : ""}
 
-          ${detailSubhead("🧖‍♀️ サウナマット・用品")}
+          ${item.sauna_goods_rental_female || item.sauna_goods_sale_female ? `${detailSubhead("🧖‍♀️ サウナ用品")}
           <div class="detail-grid">
-            ${detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_female)}
             ${detailField("🧖‍♀️ サウナ用品のレンタル", item.sauna_goods_rental_female)}
             ${detailField("🧖‍♀️ サウナ用品の販売（施設内）", item.sauna_goods_sale_female)}
-          </div>
-          ${item.sauna_mat_rental_female === "あり" ? `<p class="field-title">→ サウナマットの種類</p>` : ""}
-          ${detailTags(item.sauna_mat_type_female)}
-          ${item.sauna_mat_rental_female === "あり" ? `<p class="field-title">→ サウナマットの設置場所・利用方法</p>` : ""}
-          ${detailTags(item.sauna_mat_placement_female)}
+          </div>` : ""}
+          ${item.sauna_mat_rental_female === "あり" ? `
+          <details class="fold-detail"><summary>🧖‍♀️ サウナマットの貸し出し</summary>
+            <div class="detail-grid">${detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_female)}</div>
+            <p class="field-title">→ サウナマットの種類</p>
+            ${detailTags(item.sauna_mat_type_female)}
+            <p class="field-title">→ サウナマットの設置場所・利用方法</p>
+            ${detailTags(item.sauna_mat_placement_female)}
+          </details>` : ""}
 
-          ${detailSubhead("🔥 ロウリュ・アウフグース")}
-          <div class="detail-grid">
-            ${detailField("🔥 ロウリュ", item.sauna_loyly_female)}
-            ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_female)}
-            ${detailField("アロマの種類", item.sauna_aroma_type_female)}
-            ${detailField("→ アウフグース・熱波", item.sauna_aufguss_female)}
-            ${detailField("→ 開催頻度", item.sauna_loyly_frequency_female)}
-            ${detailField("開催時間", item.sauna_loyly_interval_minutes_female != null ? `${item.sauna_loyly_interval_minutes_female}分おき` : "")}
-            ${detailField("→ 予約", item.sauna_loyly_reservation_female)}
-          </div>
-          ${item.sauna_loyly_female === "あり" ? `<p class="field-title">→ ロウリュの種類</p>` : ""}
-          ${detailTags(item.sauna_loyly_type_female)}
-          ${item.sauna_loyly_interval_note_female ? `<p class="detail-note">${escapeHtml(item.sauna_loyly_interval_note_female)}</p>` : ""}
-          ${item.sauna_loyly_note_female ? `<p class="detail-note">${escapeHtml(item.sauna_loyly_note_female)}</p>` : ""}
+          ${item.sauna_loyly_female === "あり" ? `
+          <details class="fold-detail"><summary>🔥 ロウリュ・アウフグース</summary>
+            <div class="detail-grid">
+              ${detailField("🔥 ロウリュ", item.sauna_loyly_female)}
+              ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_female)}
+              ${detailField("アロマの種類", item.sauna_aroma_type_female)}
+              ${detailField("→ アウフグース・熱波", item.sauna_aufguss_female)}
+              ${detailField("→ 開催頻度", item.sauna_loyly_frequency_female)}
+              ${detailField("開催時間", item.sauna_loyly_interval_minutes_female != null ? `${item.sauna_loyly_interval_minutes_female}分おき` : "")}
+              ${detailField("→ 予約", item.sauna_loyly_reservation_female)}
+            </div>
+            <p class="field-title">→ ロウリュの種類</p>
+            ${detailTags(item.sauna_loyly_type_female)}
+            ${item.sauna_loyly_interval_note_female ? `<p class="detail-note">${escapeHtml(item.sauna_loyly_interval_note_female)}</p>` : ""}
+            ${item.sauna_loyly_note_female ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_female)}</p>` : ""}
+          </details>` : ""}
 
           ${detailSubhead("🚪 サウナ室の出入り・照明")}
           <div class="detail-grid">
@@ -5359,6 +5461,7 @@
             ${detailField("👤 水風呂の定員", item.cold_bath_capacity_female != null ? `${item.cold_bath_capacity_female}人` : "")}
             ${detailField("💧 水風呂の深さ", item.cold_bath_depth_female != null ? `およそ${item.cold_bath_depth_female}cm` : "")}
             ${detailField("🚿 冷水シャワー", item.cold_shower_female)}
+            ${detailField("💦 打たせ水", item.cold_bath_falling_water_female)}
           </div>
           <p class="field-subtitle">💧 水風呂の形状</p>
           ${detailTags(item.cold_bath_shape_female) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -5687,6 +5790,7 @@
                 </div>`
               : ""
           }
+          ${additionalHoursText(item.restaurant_additional_hours) ? `<p class="detail-note">🕒 追加の営業時間（お食事処）：${escapeHtml(additionalHoursText(item.restaurant_additional_hours))}</p>` : ""}
           <p class="field-subtitle">💴 決済方法（お食事処）</p>
           ${detailTags(item.restaurant_payment) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🍺 その他の情報</p>
@@ -5731,6 +5835,11 @@
                 </div>`
               : ""
           }
+          ${additionalHoursText(item.shop_additional_hours) ? `<p class="detail-note">🕒 追加の営業時間（売店）：${escapeHtml(additionalHoursText(item.shop_additional_hours))}</p>` : ""}
+          ${item.convenience_store_status && item.convenience_store_status !== "不明" ? `<div class="detail-grid">
+            ${detailField("🏪 コンビニエンスストア", item.convenience_store_status)}
+            ${item.convenience_store_status === "あり" ? detailField("🕒 営業時間（コンビニ）", item.convenience_store_hours_type === "営業時間あり" ? additionalHoursText(item.convenience_store_hours) : item.convenience_store_hours_type) : ""}
+          </div>` : ""}
           <p class="field-subtitle">🛍 売店コーナーの品揃え</p>
           ${detailTags(item.shop_items) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💴 決済方法（売店）</p>
@@ -5828,6 +5937,7 @@
                 </div>`
               : ""
           }
+          ${additionalHoursText(item.massage_additional_hours) ? `<p class="detail-note">🕒 追加の営業時間（マッサージ）：${escapeHtml(additionalHoursText(item.massage_additional_hours))}</p>` : ""}
           ${pauseRangeText(item.massage_pause_start, item.massage_pause_end) ? `<div class="detail-grid">${detailField("⏸ 休止時間（マッサージ）", pauseRangeText(item.massage_pause_start, item.massage_pause_end))}</div>` : ""}
           ${item.massage_note ? `<p class="detail-note">${escapeHtml(item.massage_note)}</p>` : ""}
           ` : ""}
@@ -5893,6 +6003,7 @@
             ${detailField("🛌 宿泊施設", item.accommodation_status)}
             ${detailField("🎮 ゲームコーナー", item.game_corner_status)}
             ${detailField("👧🏻 キッズコーナー", item.kids_corner_status)}
+            ${detailField("🏓 卓球スペース", item.table_tennis_status)}
             ${detailField("☀️ 屋外施設", item.outdoor_facility_status)}
             ${detailField("♨️ 足湯", item.foot_bath_status)}
             ${detailField("🪨 岩盤浴", item.ganbanyoku_status)}

@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://sasami2577.github.io/yunoshirube/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261129j">
+<link rel="stylesheet" href="styles.css?v=20261129k">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -390,6 +390,8 @@
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>🗓 曜日によって異なる営業時間</legend>
+<label class="section-toggle"><input type="checkbox" id="hasWeekdayHours"> あり</label>
+<div class="hidden" id="weekdayHoursSectionWrap">
 <p class="note-inline">通常と異なる曜日だけチェックして、その曜日の営業時間を入力してください。リアルタイムの営業中表示にも反映されます。「祝日」は日本の祝日を自動判定します。</p>
 <div class="weekday-hours-row"><label class="weekday-hours-check"><input type="checkbox" id="weekdayHoursEnabled_sun">日曜日</label>
 <div class="hidden compact-top" id="weekdayHoursWrap_sun"><div class="grid three">
@@ -439,9 +441,12 @@
 <label>終了<div class="time-select"><select id="weekdayHoursClose_holidayHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="weekdayHoursClose_holidayMinute"><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><span class="next-day-check"><input type="checkbox" id="weekdayHoursClose_holidayNext" aria-label="翌日（日付をまたぐ）"><span>翌</span></span></div></label>
 <label>最終受付<div class="time-select"><select id="weekdayHoursLastEntry_holidayHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="weekdayHoursLastEntry_holidayMinute"><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select></div></label>
 </div></div></div>
+</div>
 </fieldset>
 
 <fieldset class="full compact-top"><legend>🛌 宿泊者限定の営業時間（該当する場合）</legend>
+<label class="section-toggle"><input type="checkbox" id="hasOvernightHours"> あり</label>
+<div class="hidden" id="overnightHoursSectionWrap">
 <p class="note-inline">日帰り利用とは別に、宿泊者だけが入浴できる時間帯がある場合に入力してください。</p>
 <p class="field-title">対象曜日（複数選択・未選択なら毎日）</p><div class="checks">
 <label><input type="checkbox" name="overnightDays" value="日">日曜日</label>
@@ -460,8 +465,11 @@
 <p class="field-title compact-top">追加の宿泊者限定営業時間帯（あれば・例：朝と夜で別々の時間帯）</p>
 <div id="overnightAdditionalHoursRows"></div>
 <button type="button" id="addOvernightAdditionalHours" class="secondary">＋ 追加</button>
+</div>
 </fieldset>
 <fieldset class="full compact-top"><legend>🌅 朝風呂の営業時間（該当する場合）</legend>
+<label class="section-toggle"><input type="checkbox" id="hasMorningBath"> あり</label>
+<div class="hidden" id="morningBathSectionWrap">
 <p class="note-inline">通常営業とは別に、早朝だけ入浴できる時間帯がある場合に入力してください。</p>
 <p class="field-title">対象曜日（複数選択・未選択なら毎日）</p><div class="checks">
 <label><input type="checkbox" name="morningBathDays" value="日">日曜日</label>
@@ -478,8 +486,11 @@
 <p class="field-title compact-top">追加の朝風呂営業時間帯（あれば）</p>
 <div id="morningBathAdditionalHoursRows"></div>
 <button type="button" id="addMorningBathAdditionalHours" class="secondary">＋ 追加</button>
+</div>
 </fieldset>
 <fieldset class="full compact-top"><legend>🕒 その他の営業時間（該当する場合）</legend>
+<label class="section-toggle"><input type="checkbox" id="hasOtherHours"> あり</label>
+<div class="hidden" id="otherHoursSectionWrap">
 <p class="note-inline">上記に当てはまらない特別な時間帯がある場合に入力してください（例：貸切風呂のみの時間帯など）。</p>
 <label class="full">名称・内容<input type="text" id="otherHoursLabel" placeholder="例：貸切風呂の営業時間"></label>
 <p class="field-title">対象曜日（複数選択・未選択なら毎日）</p><div class="checks">
@@ -497,6 +508,7 @@
 <p class="field-title compact-top">追加のその他営業時間帯（あれば）</p>
 <div id="otherHoursAdditionalHoursRows"></div>
 <button type="button" id="addOtherHoursAdditionalHours" class="secondary">＋ 追加</button>
+</div>
 </fieldset>
 <label class="full compact-top">🕒 営業時間の補足事項<textarea id="hoursNote" rows="2"></textarea></label>
 <fieldset class="full"><legend>📅 定休日</legend><div class="checks">
@@ -1273,6 +1285,7 @@
 <input type="text" id="maleSaunaStoveTypeOther" class="hidden compact-top" placeholder="その他の内容を入力">
 </fieldset>
 
+<details class="fold hidden" id="maleSaunaStoveDetailsWrap" open><summary>🔥 ストーブの詳細（台数・製品名）</summary>
 <p class="field-title">→ ストーブの台数</p>
 <div class="checks">
 <label><input type="radio" name="maleSaunaStoveCountStatus" value="不明" checked>不明</label>
@@ -1281,6 +1294,7 @@
 <label class="hidden compact-top" id="maleSaunaStoveCountWrap">台数（台）<input id="maleSaunaStoveCount" type="number" min="0"></label>
 
 <label class="full compact-top">→ ストーブの製品名・メーカー<input id="maleSaunaStoveBrand"></label>
+</details>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナマットの貸し出し</legend>
 <div class="checks">
@@ -1289,6 +1303,7 @@
 <label><input type="radio" name="maleSaunaMatRental" value="なし">なし</label>
 </div></fieldset>
 
+<details class="fold hidden" id="maleSaunaMatDetailsWrap" open><summary>🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</summary>
 <fieldset class="full compact-top"><legend>→ サウナマットの種類</legend><div class="checks">
 <label><input type="checkbox" name="maleSaunaMatType" value="ビート板タイプ">ビート板タイプ</label>
 <label><input type="checkbox" name="maleSaunaMatType" value="ウレタンタイプ">ウレタンタイプ</label>
@@ -1316,6 +1331,7 @@
 </div>
 <input type="text" id="maleSaunaMatPlacementOther" class="hidden compact-top" placeholder="その他の内容を入力">
 </fieldset>
+</details>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナ用品のレンタル</legend>
 <div class="checks">
@@ -1338,6 +1354,7 @@
 <label><input type="radio" name="maleSaunaLoyly" value="なし">なし</label>
 </div></fieldset>
 
+<details class="fold hidden" id="maleSaunaLoylyDetailsWrap" open><summary>🔥 ロウリュの詳細（種類〜ロウリュの備考）</summary>
 <fieldset class="full compact-top"><legend>→ ロウリュの種類</legend><div class="checks">
 <label><input type="checkbox" name="maleSaunaLoylyType" value="セルフロウリュ">セルフロウリュ</label>
 <label><input type="checkbox" name="maleSaunaLoylyType" value="スタッフロウリュ">スタッフロウリュ</label>
@@ -1385,7 +1402,8 @@
 </div>
 </fieldset>
 
-<label class="full compact-top">→ 備考<textarea id="maleSaunaLoylyNote" rows="2"></textarea></label>
+<label class="full compact-top">→ ロウリュの備考<textarea id="maleSaunaLoylyNote" rows="2"></textarea></label>
+</details>
 
 <fieldset class="full compact-top"><legend>🚪 サウナ室のドア</legend>
 <div class="checks">
@@ -1491,6 +1509,13 @@
 <label><input type="radio" name="maleColdShower" value="不明" checked>不明</label>
 <label><input type="radio" name="maleColdShower" value="あり">あり</label>
 <label><input type="radio" name="maleColdShower" value="なし">なし</label>
+</div></fieldset>
+
+<fieldset class="full compact-top"><legend>💦 打たせ水</legend>
+<div class="checks">
+<label><input type="radio" name="maleColdFallingWater" value="不明" checked>不明</label>
+<label><input type="radio" name="maleColdFallingWater" value="あり">あり</label>
+<label><input type="radio" name="maleColdFallingWater" value="なし">なし</label>
 </div></fieldset>
 
 <label class="full compact-top">💧 水風呂の補足事項<textarea id="maleColdBathNote" rows="3"></textarea></label>
@@ -1780,6 +1805,7 @@
 <input type="text" id="femaleSaunaStoveTypeOther" class="hidden compact-top" placeholder="その他の内容を入力">
 </fieldset>
 
+<details class="fold hidden" id="femaleSaunaStoveDetailsWrap" open><summary>🔥 ストーブの詳細（台数・製品名）</summary>
 <p class="field-title">→ ストーブの台数</p>
 <div class="checks">
 <label><input type="radio" name="femaleSaunaStoveCountStatus" value="不明" checked>不明</label>
@@ -1788,6 +1814,7 @@
 <label class="hidden compact-top" id="femaleSaunaStoveCountWrap">台数（台）<input id="femaleSaunaStoveCount" type="number" min="0"></label>
 
 <label class="full compact-top">→ ストーブの製品名・メーカー<input id="femaleSaunaStoveBrand"></label>
+</details>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナマットの貸し出し</legend>
 <div class="checks">
@@ -1796,6 +1823,7 @@
 <label><input type="radio" name="femaleSaunaMatRental" value="なし">なし</label>
 </div></fieldset>
 
+<details class="fold hidden" id="femaleSaunaMatDetailsWrap" open><summary>🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</summary>
 <fieldset class="full compact-top"><legend>→ サウナマットの種類</legend><div class="checks">
 <label><input type="checkbox" name="femaleSaunaMatType" value="ビート板タイプ">ビート板タイプ</label>
 <label><input type="checkbox" name="femaleSaunaMatType" value="ウレタンタイプ">ウレタンタイプ</label>
@@ -1823,6 +1851,7 @@
 </div>
 <input type="text" id="femaleSaunaMatPlacementOther" class="hidden compact-top" placeholder="その他の内容を入力">
 </fieldset>
+</details>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナ用品のレンタル</legend>
 <div class="checks">
@@ -1845,6 +1874,7 @@
 <label><input type="radio" name="femaleSaunaLoyly" value="なし">なし</label>
 </div></fieldset>
 
+<details class="fold hidden" id="femaleSaunaLoylyDetailsWrap" open><summary>🔥 ロウリュの詳細（種類〜ロウリュの備考）</summary>
 <fieldset class="full compact-top"><legend>→ ロウリュの種類</legend><div class="checks">
 <label><input type="checkbox" name="femaleSaunaLoylyType" value="セルフロウリュ">セルフロウリュ</label>
 <label><input type="checkbox" name="femaleSaunaLoylyType" value="スタッフロウリュ">スタッフロウリュ</label>
@@ -1892,7 +1922,8 @@
 </div>
 </fieldset>
 
-<label class="full compact-top">→ 備考<textarea id="femaleSaunaLoylyNote" rows="2"></textarea></label>
+<label class="full compact-top">→ ロウリュの備考<textarea id="femaleSaunaLoylyNote" rows="2"></textarea></label>
+</details>
 
 <fieldset class="full compact-top"><legend>🚪 サウナ室のドア</legend>
 <div class="checks">
@@ -1998,6 +2029,13 @@
 <label><input type="radio" name="femaleColdShower" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleColdShower" value="あり">あり</label>
 <label><input type="radio" name="femaleColdShower" value="なし">なし</label>
+</div></fieldset>
+
+<fieldset class="full compact-top"><legend>💦 打たせ水</legend>
+<div class="checks">
+<label><input type="radio" name="femaleColdFallingWater" value="不明" checked>不明</label>
+<label><input type="radio" name="femaleColdFallingWater" value="あり">あり</label>
+<label><input type="radio" name="femaleColdFallingWater" value="なし">なし</label>
 </div></fieldset>
 
 <label class="full compact-top">💧 水風呂の補足事項<textarea id="femaleColdBathNote" rows="3"></textarea></label>
@@ -3523,6 +3561,12 @@
 <label><input type="radio" name="kidsCornerStatus" value="なし">なし</label>
 </div></fieldset>
 
+<fieldset class="full compact-top"><legend>🏓 卓球スペース</legend><div class="checks">
+<label><input type="radio" name="tableTennisStatus" value="不明" checked>不明</label>
+<label><input type="radio" name="tableTennisStatus" value="あり">あり</label>
+<label><input type="radio" name="tableTennisStatus" value="なし">なし</label>
+</div></fieldset>
+
 <fieldset class="full compact-top"><legend>☀️ 屋外施設</legend><div class="checks">
 <label><input type="radio" name="outdoorFacilityStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="outdoorFacilityStatus" value="あり">あり</label>
@@ -3771,7 +3815,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261129j"></script>
+<script src="app.js?v=20261129k"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
