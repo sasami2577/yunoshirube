@@ -9,8 +9,37 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sasami2577.github.io/yunoshirube/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<script>
+/* 文字サイズの自動調整：ブラウザの拡大表示で画面が拡大されているスマホでは、文字を縮めて標準の見た目に合わせる */
+(function () {
+  var KEY = "yuno_ui_scale_auto";
+  function rawScale() {
+    try {
+      var iw = window.innerWidth;
+      var sw = Math.min(screen.width, screen.height);
+      var coarse = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+      if (!coarse || !iw || !sw || sw > 600 || iw >= sw) return 1; // スマホ以外・拡大されていない場合は何もしない
+      return Math.max(0.75, Math.min(1, iw / sw));
+    } catch (e) { return 1; }
+  }
+  function apply() {
+    var raw = rawScale();
+    var off = false;
+    try { off = localStorage.getItem(KEY) === "0"; } catch (e) {}
+    var root = document.documentElement;
+    root.style.setProperty("--ui-scale", String(off ? 1 : raw));
+    if (raw < 0.995) root.setAttribute("data-ui-scale", off ? "off" : "on");
+    else root.removeAttribute("data-ui-scale");
+  }
+  window.__applyUiScale = apply;
+  window.__uiScaleKey = KEY;
+  apply();
+  window.addEventListener("resize", apply);
+  window.addEventListener("orientationchange", apply);
+})();
+</script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261129k">
+<link rel="stylesheet" href="styles.css?v=20261129l">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -70,6 +99,10 @@
   <section id="areasView" class="hidden" aria-live="polite"></section>
   <section id="myPageListView" class="hidden" aria-live="polite"></section>
 </main>
+<footer class="site-footer" id="siteFooter">
+  <button type="button" class="ui-scale-toggle" id="uiScaleToggle"></button>
+  <p class="site-footer-note">お使いのブラウザの拡大表示に合わせて、文字の大きさを自動で調整しています。</p>
+</footer>
 <div id="authModal" class="hidden" aria-hidden="true">
 <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
 <button id="authClose" class="close" type="button" aria-label="閉じる">×</button>
@@ -3815,7 +3848,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261129k"></script>
+<script src="app.js?v=20261129l"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

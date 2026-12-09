@@ -7311,6 +7311,26 @@
     });
   }
 
+  // ---------------------------------------------------------
+  // 文字サイズの自動調整（ブラウザの拡大表示を打ち消して、標準の見た目に合わせる）の切り替え
+  // ---------------------------------------------------------
+  function updateUiScaleToggleLabel() {
+    const btn = $("uiScaleToggle");
+    if (!btn) return;
+    const state = document.documentElement.getAttribute("data-ui-scale");
+    btn.textContent = state === "off" ? "🔤 文字サイズの自動調整：オフ（タップでオン）" : "🔤 文字サイズの自動調整：オン（タップでオフ）";
+  }
+  $("uiScaleToggle")?.addEventListener("click", () => {
+    const key = window.__uiScaleKey || "yuno_ui_scale_auto";
+    let off = false;
+    try { off = localStorage.getItem(key) === "0"; } catch (_) {}
+    try { localStorage.setItem(key, off ? "1" : "0"); } catch (_) {}
+    window.__applyUiScale?.();
+    updateUiScaleToggleLabel();
+  });
+  new MutationObserver(updateUiScaleToggleLabel).observe(document.documentElement, { attributes: true, attributeFilter: ["data-ui-scale"] });
+  updateUiScaleToggleLabel();
+
   // 「翌」の文字をタップしてもチェックが切り替わる（時間の入力欄はラベルの中にあるため、専用の処理が必要）
   document.addEventListener("click", (event) => {
     const wrap = event.target.closest?.(".next-day-check");
