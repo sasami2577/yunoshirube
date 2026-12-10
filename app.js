@@ -7413,6 +7413,10 @@
       </div>`;
     document.body.appendChild(root);
     root.addEventListener("click", (e) => { if (e.target === root) closeWheel(); });
+    // 背景（ピッカーの列以外）を触ってスライドしても、後ろの画面が動かないようにする
+    const blockBackground = (e) => { if (!e.target.closest || !e.target.closest(".wheel-col")) e.preventDefault(); };
+    root.addEventListener("touchmove", blockBackground, { passive: false });
+    root.addEventListener("wheel", blockBackground, { passive: false });
     $("wheelCancel").addEventListener("click", () => closeWheel());
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !root.classList.contains("hidden")) closeWheel(); });
     wheelRoot = root;

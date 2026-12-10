@@ -431,7 +431,7 @@ html[data-ui-scale] .site-footer{display:block}
 .date-wheel-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:12px 14px;border:1px solid #e3ddd7;border-radius:14px;background:#fff;font-size:1rem;font-weight:700;color:#221c17;text-align:left;cursor:pointer;margin-top:4px}
 .date-wheel-btn::after{content:"▾";color:#918a83;margin-left:10px;flex:none}
 .date-wheel-btn.is-empty{color:#918a83;font-weight:600}
-.wheel-overlay{overscroll-behavior:contain;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.wheel-overlay{overscroll-behavior:none;touch-action:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .wheel-overlay.hidden{display:none}
 .wheel-sheet{width:100%;max-width:520px;background:#fff;border-radius:20px 20px 0 0;padding:8px 0 calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
 .wheel-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:6px 16px 12px;border-bottom:1px solid #eee5df}
@@ -446,10 +446,10 @@ html[data-ui-scale] .site-footer{display:block}
 .wheel-body::before{top:0;background:linear-gradient(#fff,rgba(255,255,255,0))}
 .wheel-body::after{bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff)}
 .wheel-band{z-index:1}
-.wheel-col{flex:1;min-width:0;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;contain:layout paint;outline:none}
+.wheel-col{flex:1;min-width:0;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;overscroll-behavior:contain;contain:layout paint;outline:none}
 .wheel-col::-webkit-scrollbar{display:none}
 .wheel-pad{height:88px;flex:none}
-.wheel-item{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:1.125rem;font-weight:700;color:#a39a92;cursor:pointer;user-select:none;-webkit-user-select:none;transition:color .12s}
-.wheel-item.is-selected{color:#221c17;font-weight:900}
+.wheel-item{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:1.125rem;font-weight:400;color:#a39a92;cursor:pointer;user-select:none;-webkit-user-select:none;transition:color .12s}
+.wheel-item.is-selected{color:#221c17;font-weight:500}
 .wheel-foot{display:flex;justify-content:space-between;padding:10px 16px 0}
 .wheel-foot button{border:1px solid #e1dcd7;background:#f2efed;color:#403730;border-radius:99px;padding:9px 18px;font-size:.875rem;font-weight:700;cursor:pointer}
