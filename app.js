@@ -1225,6 +1225,8 @@
       child_gender_limit: radioValue("childGenderLimit"),
       child_boy_age_limit: numberValue("childBoyAgeLimit"),
       child_girl_age_limit: numberValue("childGirlAgeLimit"),
+      child_boy_grade_limit: numberValue("childBoyGradeLimit"),
+      child_girl_grade_limit: numberValue("childGirlGradeLimit"),
       child_mixed_bathing_note: value("childMixedBathingNote"),
       child_info_source: [
         ...checkedValues("childInfoSource"),
@@ -2173,6 +2175,7 @@
   }
 
   function updateConditionalGroups() {
+    refreshWheelFields();
     updateSpringPhNatureUI(null);
     Object.values(HOURS_SECTIONS).forEach((s) => {
       $(s.wrap)?.classList.toggle("hidden", !checkedBool(s.check));
@@ -2481,6 +2484,8 @@
     setRadioValue("childGenderLimit", item.child_gender_limit);
     setValue("childBoyAgeLimit", item.child_boy_age_limit);
     setValue("childGirlAgeLimit", item.child_girl_age_limit);
+    setValue("childBoyGradeLimit", item.child_boy_grade_limit);
+    setValue("childGirlGradeLimit", item.child_girl_grade_limit);
     setValue("childMixedBathingNote", item.child_mixed_bathing_note);
     setCheckboxGroup(
       "childInfoSource",
@@ -3365,7 +3370,8 @@
     "bicycle_parking", "blood_pressure_monitor_female", "blood_pressure_monitor_male", 
     "body_soap_female", "body_soap_male", "business_type", "charging_fee_minutes", 
     "charging_fee_price", "charging_spot", "child_age_limit", "child_boy_age_limit", 
-    "child_gender_limit", "child_girl_age_limit", "child_info_check_date", "child_info_source", 
+    "child_gender_limit", "child_girl_age_limit", "child_info_check_date", "child_info_source",
+    "child_boy_grade_limit", "child_girl_grade_limit", 
     "child_mixed_bathing", "child_mixed_bathing_note", "cleansing_female", "cleansing_male", 
     "close_time", "closed_days", "closed_days_note", "coin_laundry_status", 
     "cold_bath_availability_female", "cold_bath_availability_male", "cold_bath_capacity_female", 
@@ -3674,7 +3680,11 @@
     if (age == null || age === "") return true;
     if (item.child_mixed_bathing !== "あり") return false;
     if (item.child_age_limit === "なし") return true;
-    const limits = [item.child_boy_age_limit, item.child_girl_age_limit].filter(
+    // 「小学N年生まで」は、N年生の子が入れる年齢（N+6歳）までとして扱う
+    const gradeAges = [item.child_boy_grade_limit, item.child_girl_grade_limit]
+      .filter((v) => v != null)
+      .map((g) => Number(g) + 6);
+    const limits = [item.child_boy_age_limit, item.child_girl_age_limit, ...gradeAges].filter(
       (v) => v != null
     );
     if (!limits.length) return true;
@@ -4580,7 +4590,7 @@
         : [];
 
     const candidateWindows = [
-      { open: effectiveOpenTime, close: effectiveCloseTime, lastEntry: effectiveLastEntry },
+      { open: effectiveOpenTime, close: effectiveCloseTime, lastEntry: effectiveLastEntry, isMain: true },
       hoursSectionEnabled(item, "overnight") && daysMatchToday(item.overnight_days)
         ? { open: item.overnight_open_time, close: item.overnight_close_time, lastEntry: item.overnight_last_entry }
         : null,
@@ -4626,10 +4636,26 @@
       return { isOpen: true, pastLastEntry };
     }
 
-    const evaluated = candidateWindows.map(evaluateWindow);
+    // 通常の営業時間の中にある「休止時間」（例：清掃で13:00〜14:00は入浴不可）の間は、通常の営業時間を営業中とみなさない
+    const pauseStart = toMinutes(item.pause_start_time);
+    const pauseEnd = toMinutes(item.pause_end_time);
+    const inPauseNow =
+      pauseStart != null && pauseEnd != null && pauseStart !== pauseEnd &&
+      (pauseEnd > pauseStart
+        ? nowMinutes >= pauseStart && nowMinutes < pauseEnd
+        : nowMinutes >= pauseStart || nowMinutes < pauseEnd);
+
+    const evaluated = candidateWindows.map((w) => {
+      const r = evaluateWindow(w);
+      if (w.isMain && inPauseNow && r.isOpen) return { isOpen: false, pastLastEntry: false, paused: true };
+      return r;
+    });
     const anyOpen = evaluated.some((r) => r.isOpen);
 
     if (!anyOpen) {
+      if (evaluated.some((r) => r.paused)) {
+        return { label: "休止中", className: "status-closed-hours" };
+      }
       return { label: "営業時間外", className: "status-closed-hours" };
     }
 
@@ -5087,6 +5113,8 @@
             ${detailField("→ 性別による制限", item.child_gender_limit)}
             ${detailField("👦🏻 男児", item.child_boy_age_limit != null ? `${item.child_boy_age_limit}歳以下` : "")}
             ${detailField("👧🏻 女児", item.child_girl_age_limit != null ? `${item.child_girl_age_limit}歳以下` : "")}
+            ${detailField("👦🏻 男児（小学生）", item.child_boy_grade_limit != null ? `小学${item.child_boy_grade_limit}年生まで` : "")}
+            ${detailField("👧🏻 女児（小学生）", item.child_girl_grade_limit != null ? `小学${item.child_girl_grade_limit}年生まで` : "")}
           </div>
           ${item.child_mixed_bathing_note ? `<p class="detail-note">${escapeHtml(item.child_mixed_bathing_note)}</p>` : ""}
           <p class="field-subtitle">📃 情報源</p>
@@ -6100,7 +6128,11 @@
     `;
   }
 
-  function switchDetailTab(tabKey) {
+  function switchDetailTab(tabKey, { keepPosition = false } = {}) {
+    const bar = $("detailTabBar");
+    const beforeY = window.scrollY;
+    const beforeBarTop = bar ? bar.getBoundingClientRect().top : 0;
+
     document.querySelectorAll('.detail-section[data-tab]').forEach((section) => {
       section.classList.toggle("tab-active", section.dataset.tab === tabKey);
     });
@@ -6108,8 +6140,38 @@
       btn.classList.toggle("active", btn.dataset.tabTarget === tabKey);
     });
     const detailView = $("detailView");
-    if (detailView) detailView.scrollTop = 0;
-    window.scrollTo(0, 0);
+
+    if (!keepPosition) {
+      // 詳細ページを開いた時：一番上から表示
+      if (detailView) detailView.scrollTop = 0;
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    // タブを押した時：画面をその位置のまま固定する。
+    // 切り替え先の内容が短いと、ブラウザが自動で上にスクロールしてしまうため、不足する高さを空白で補う
+    let spacer = $("detailTabSpacer");
+    if (!spacer && detailView) {
+      spacer = document.createElement("div");
+      spacer.id = "detailTabSpacer";
+      detailView.appendChild(spacer);
+    }
+    if (spacer) {
+      spacer.style.height = "0px";
+      const shortage = beforeY + window.innerHeight - document.documentElement.scrollHeight;
+      if (shortage > 0) spacer.style.height = `${Math.ceil(shortage)}px`;
+    }
+    window.scrollTo(0, beforeY);
+    // 内容が短く高さを正確に測れない場合に備え、実際の位置を見て足りない分を足していく
+    for (let i = 0; i < 4 && spacer; i++) {
+      const diff = beforeY - window.scrollY;
+      if (diff <= 1) break;
+      spacer.style.height = `${(parseFloat(spacer.style.height) || 0) + Math.ceil(diff)}px`;
+      window.scrollTo(0, beforeY);
+    }
+    // 念のため、タブバーが画面上で動いていないかを確認して補正
+    const drift = bar ? bar.getBoundingClientRect().top - beforeBarTop : 0;
+    if (Math.abs(drift) > 0.5) window.scrollBy(0, drift);
   }
 
   function normalizeNameForMatch(str) {
@@ -6201,7 +6263,7 @@
     loadOnsenReviews(item.id);
 
     document.querySelectorAll("#detailTabBar .tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchDetailTab(btn.dataset.tabTarget));
+      btn.addEventListener("click", () => switchDetailTab(btn.dataset.tabTarget, { keepPosition: true }));
     });
     switchDetailTab("basic");
 
@@ -7310,6 +7372,250 @@
       child.style.display = hidden ? "none" : "";
     });
   }
+
+  // ---------------------------------------------------------
+  // ホイールピッカー（年月日・数字を、スクロールして選ぶ）
+  // ---------------------------------------------------------
+  const WHEEL_ITEM_H = 44; // CSS（.wheel-item の高さ）と同じ値
+  const NUMBER_WHEELS = {
+    childBoyAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "男児の年齢制限（歳以下）", def: 12 },
+    childGirlAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "女児の年齢制限（歳以下）", def: 12 },
+    childBoyGradeLimit: { min: 1, max: 6, itemFormat: "{n}年生", format: "小学{n}年生まで", title: "男児（小学〇年生まで）", def: 6 },
+    childGirlGradeLimit: { min: 1, max: 6, itemFormat: "{n}年生", format: "小学{n}年生まで", title: "女児（小学〇年生まで）", def: 6 }
+  };
+  let wheelRoot = null;
+  let wheelCloseHandler = null;
+
+  function wheelRange(from, to) {
+    const out = [];
+    for (let v = from; v <= to; v++) out.push(v);
+    return out;
+  }
+
+  function ensureWheelRoot() {
+    if (wheelRoot) return wheelRoot;
+    const root = document.createElement("div");
+    root.id = "wheelPicker";
+    root.className = "wheel-overlay hidden";
+    root.setAttribute("aria-hidden", "true");
+    root.innerHTML = `
+      <div class="wheel-sheet" role="dialog" aria-modal="true" aria-labelledby="wheelTitle">
+        <div class="wheel-head">
+          <button type="button" class="wheel-cancel" id="wheelCancel">キャンセル</button>
+          <strong id="wheelTitle"></strong>
+          <button type="button" class="wheel-ok" id="wheelOk">決定</button>
+        </div>
+        <div class="wheel-body"><div class="wheel-band"></div><div class="wheel-cols" id="wheelCols"></div></div>
+        <div class="wheel-foot">
+          <button type="button" class="wheel-clear" id="wheelClear">クリア</button>
+          <button type="button" class="wheel-today" id="wheelToday">今日</button>
+        </div>
+      </div>`;
+    document.body.appendChild(root);
+    root.addEventListener("click", (e) => { if (e.target === root) closeWheel(); });
+    $("wheelCancel").addEventListener("click", () => closeWheel());
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !root.classList.contains("hidden")) closeWheel(); });
+    wheelRoot = root;
+    return root;
+  }
+
+  function closeWheel() {
+    if (!wheelRoot) return;
+    wheelRoot.classList.add("hidden");
+    wheelRoot.setAttribute("aria-hidden", "true");
+    wheelCloseHandler = null;
+    // 他のモーダルが開いていなければ、背景のスクロール固定を解除
+    if (!document.querySelector("#modal:not(.hidden), #filterModal:not(.hidden), #feedbackModal:not(.hidden), #areasFilterModal:not(.hidden)")) {
+      document.body.classList.remove("modal-open");
+    }
+  }
+
+  // 1つの列（スクロールして中央の行を選ぶ）
+  function wheelMakeColumn(host, onSettle) {
+    const col = document.createElement("div");
+    col.className = "wheel-col";
+    col.tabIndex = 0;
+    col.setAttribute("role", "listbox");
+    host.appendChild(col);
+    const state = { col, values: [], index: 0, timer: null };
+    const indexFromScroll = () => Math.max(0, Math.min(state.values.length - 1, Math.round(col.scrollTop / WHEEL_ITEM_H)));
+    const mark = () => {
+      col.querySelectorAll(".wheel-item").forEach((el, i) => {
+        const on = i === state.index;
+        el.classList.toggle("is-selected", on);
+        el.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    };
+    state.mark = mark;
+    state.scrollTo = (index, smooth) => {
+      const i = Math.max(0, Math.min(state.values.length - 1, index));
+      state.index = i;
+      mark();
+      col.scrollTo({ top: i * WHEEL_ITEM_H, behavior: smooth ? "smooth" : "auto" });
+    };
+    state.setValues = (values, index) => {
+      state.values = values;
+      col.innerHTML = "";
+      const pad = () => { const d = document.createElement("div"); d.className = "wheel-pad"; return d; };
+      col.appendChild(pad());
+      values.forEach((v, i) => {
+        const it = document.createElement("div");
+        it.className = "wheel-item";
+        it.dataset.index = String(i);
+        it.setAttribute("role", "option");
+        it.textContent = v.label;
+        col.appendChild(it);
+      });
+      col.appendChild(pad());
+      state.scrollTo(index, false);
+    };
+    col.addEventListener("scroll", () => {
+      const idx = indexFromScroll();
+      if (idx !== state.index) { state.index = idx; mark(); }
+      clearTimeout(state.timer);
+      state.timer = setTimeout(() => onSettle && onSettle(state.index), 120);
+    });
+    col.addEventListener("click", (e) => {
+      const it = e.target.closest(".wheel-item");
+      if (it) state.scrollTo(Number(it.dataset.index), true);
+    });
+    col.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp") { e.preventDefault(); state.scrollTo(state.index - 1, true); }
+      if (e.key === "ArrowDown") { e.preventDefault(); state.scrollTo(state.index + 1, true); }
+    });
+    state.value = () => (state.values[state.index] ? state.values[state.index].value : null);
+    return state;
+  }
+
+  function openWheelSheet({ title, showToday }) {
+    const root = ensureWheelRoot();
+    $("wheelTitle").textContent = title;
+    $("wheelToday").style.display = showToday ? "" : "none";
+    $("wheelCols").innerHTML = "";
+    root.classList.remove("hidden");
+    root.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    return $("wheelCols");
+  }
+
+  function setWheelInputValue(el, value) {
+    if (!el) return;
+    const text = value === null || value === "" ? "" : String(value);
+    if (el.tagName === "SELECT" && text && ![...el.options].some((o) => o.value === text)) {
+      const opt = document.createElement("option");
+      opt.value = text;
+      opt.textContent = text;
+      el.appendChild(opt);
+    }
+    el.value = text;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function wheelDaysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+
+  // 年・月・日を1つのピッカーでまとめて選ぶ
+  function openDateWheel(field) {
+    const prefix = field.dataset.datePrefix;
+    const yEl = $(`${prefix}Year`), mEl = $(`${prefix}Month`), dEl = $(`${prefix}Day`);
+    if (!yEl || !mEl || !dEl) return;
+    const now = new Date();
+    const curY = now.getFullYear();
+    let year = Number(yEl.value) || curY;
+    let month = Number(mEl.value) || now.getMonth() + 1;
+    let day = Number(dEl.value) || now.getDate();
+    const yMin = Math.min(Number(field.dataset.yearMin) || curY - 20, year);
+    const yMax = Math.max(curY + 1, year);
+    const years = wheelRange(yMin, yMax).map((v) => ({ value: v, label: `${v}年` }));
+    const months = wheelRange(1, 12).map((v) => ({ value: v, label: `${v}月` }));
+    const daysFor = (y, m) => wheelRange(1, wheelDaysInMonth(y, m)).map((v) => ({ value: v, label: `${v}日` }));
+
+    const host = openWheelSheet({ title: field.dataset.dateTitle || "日付を選択", showToday: true });
+    const yCol = wheelMakeColumn(host, () => rebuildDays());
+    const mCol = wheelMakeColumn(host, () => rebuildDays());
+    const dCol = wheelMakeColumn(host, null);
+
+    function rebuildDays() {
+      const y = yCol.value(), m = mCol.value();
+      const list = daysFor(y, m);
+      const keep = Math.min(dCol.value() || day, list.length); // 31日→30日の月に変えた時などは、末日に合わせる
+      if (list.length !== dCol.values.length) dCol.setValues(list, keep - 1);
+    }
+    yCol.setValues(years, years.findIndex((v) => v.value === year));
+    mCol.setValues(months, month - 1);
+    dCol.setValues(daysFor(year, month), Math.min(day, wheelDaysInMonth(year, month)) - 1);
+
+    $("wheelOk").onclick = () => {
+      rebuildDays();
+      setWheelInputValue(yEl, yCol.value());
+      setWheelInputValue(mEl, mCol.value());
+      setWheelInputValue(dEl, dCol.value());
+      refreshWheelFields();
+      closeWheel();
+    };
+    $("wheelClear").onclick = () => {
+      [yEl, mEl, dEl].forEach((el) => setWheelInputValue(el, ""));
+      refreshWheelFields();
+      closeWheel();
+    };
+    $("wheelToday").onclick = () => {
+      const t = new Date();
+      const yi = years.findIndex((v) => v.value === t.getFullYear());
+      if (yi >= 0) yCol.scrollTo(yi, true);
+      mCol.scrollTo(t.getMonth(), true);
+      setTimeout(() => { dCol.setValues(daysFor(t.getFullYear(), t.getMonth() + 1), t.getDate() - 1); }, 260);
+    };
+    yCol.col.focus({ preventScroll: true });
+  }
+
+  // 数字を1つ選ぶ（歳以下・小学〇年生まで など）
+  function openNumberWheel(btn) {
+    const id = btn.dataset.numberId;
+    const cfg = NUMBER_WHEELS[id];
+    const input = $(id);
+    if (!cfg || !input) return;
+    const values = wheelRange(cfg.min, cfg.max).map((n) => ({ value: n, label: cfg.itemFormat.replace("{n}", n) }));
+    const cur = input.value !== "" && !Number.isNaN(Number(input.value)) ? Number(input.value) : cfg.def;
+    const host = openWheelSheet({ title: cfg.title, showToday: false });
+    const col = wheelMakeColumn(host, null);
+    col.setValues(values, Math.max(0, Math.min(values.length - 1, cur - cfg.min)));
+    $("wheelOk").onclick = () => { setWheelInputValue(input, col.value()); refreshWheelFields(); closeWheel(); };
+    $("wheelClear").onclick = () => { setWheelInputValue(input, ""); refreshWheelFields(); closeWheel(); };
+    col.col.focus({ preventScroll: true });
+  }
+
+  // ボタンの表示（「2024年5月12日」「小学3年生まで」など）を、入力欄の値に合わせて更新する
+  function refreshWheelFields() {
+    document.querySelectorAll(".date-wheel-field").forEach((field) => {
+      const p = field.dataset.datePrefix;
+      const y = $(`${p}Year`)?.value, m = $(`${p}Month`)?.value, d = $(`${p}Day`)?.value;
+      const text = `${y ? `${y}年` : ""}${m ? `${m}月` : ""}${d ? `${d}日` : ""}`;
+      const btn = field.querySelector(".date-wheel-btn");
+      if (!btn) return;
+      btn.textContent = text || "日付を選択";
+      btn.classList.toggle("is-empty", !text);
+    });
+    document.querySelectorAll(".date-wheel-btn[data-number-id]").forEach((btn) => {
+      const cfg = NUMBER_WHEELS[btn.dataset.numberId];
+      const v = $(btn.dataset.numberId)?.value;
+      const has = v !== undefined && v !== "";
+      btn.textContent = has && cfg ? cfg.format.replace("{n}", v) : "選択してください";
+      btn.classList.toggle("is-empty", !has);
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    const btn = event.target.closest?.(".date-wheel-btn");
+    if (btn) {
+      event.preventDefault();
+      const field = btn.closest(".date-wheel-field");
+      if (field) openDateWheel(field);
+      else if (btn.dataset.numberId) openNumberWheel(btn);
+      return;
+    }
+    // 「今日／昨日／一昨日」ボタンで値が変わった後に、表示を更新する
+    if (event.target.closest?.("[data-quickdate-prefix]")) setTimeout(refreshWheelFields, 0);
+  });
 
   // ---------------------------------------------------------
   // 文字サイズの自動調整（ブラウザの拡大表示を打ち消して、標準の見た目に合わせる）の切り替え
