@@ -119,6 +119,7 @@
       <button type="button" class="tab-btn" data-panel="areasPanel">温泉地追加・編集</button>
       <button type="button" class="tab-btn" data-panel="deletePanel">施設の削除</button>
       <button type="button" class="tab-btn" data-panel="settingsPanel">サイト公開設定</button>
+<button type="button" class="tab-btn" data-panel="photosPanel">📷 写真審査<span id="photosCountBadge"></span></button>
 <button type="button" class="tab-btn" data-panel="analyticsPanel">📊 アナリティクス</button>
     </div>
 
@@ -144,6 +145,15 @@
       <h2>ご意見・アイデア</h2>
       <p class="panel-desc">ユーザーから寄せられたご意見です。</p>
       <div id="feedbackList"></div>
+    </section>
+
+    <section id="photosPanel" class="panel">
+      <h2>📷 写真審査</h2>
+      <p class="panel-desc">ユーザーが投稿した写真です。人の顔・車のナンバー・施設と無関係な画像などが写っていないか確認してから承認してください。承認すると、その施設の詳細画面の一番上に表示されます（同じ施設で複数承認した場合は、最後に承認したものが表示されます）。</p>
+      <h3>審査待ち</h3>
+      <div id="photosPendingList"></div>
+      <h3>掲載中</h3>
+      <div id="photosApprovedList"></div>
     </section>
 
     <section id="areasPanel" class="panel">
@@ -352,6 +362,7 @@
     loadHistory();
     loadReports();
     loadFeedback();
+    loadPhotos();
     loadSettings();
     loadAreas();
     loadAllFacilitiesForAreaSearch();
@@ -927,6 +938,84 @@
         loadFeedback();
       });
     });
+  }
+
+
+  // ---------------------------------------------------------
+  // 写真審査
+  // ---------------------------------------------------------
+  const PHOTO_BUCKET = "facility-photos";
+  const photoUrl = (path) => supabaseClient.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+
+  async function photoFacilityNames(rows) {
+    const ids = [...new Set(rows.map((r) => r.onsen_id))];
+    const map = {};
+    if (!ids.length) return map;
+    const { data } = await supabaseClient.from("onsen_database").select("id, name, prefecture, area").in("id", ids);
+    (data || []).forEach((o) => { map[String(o.id)] = o; });
+    return map;
+  }
+
+  function photoCardHtml(row, names, approved) {
+    const o = names[String(row.onsen_id)];
+    const title = o ? `${o.name || "名称未設定"}（${[o.prefecture, o.area].filter(Boolean).join(" ")}）` : `施設ID：${row.onsen_id}`;
+    const url = photoUrl(row.storage_path);
+    return `<div class="card" data-photo-id="${row.id}" data-path="${escapeHtml(row.storage_path)}">
+      <p class="meta">${formatDate(row.created_at)}</p>
+      <p><strong>${escapeHtml(title)}</strong></p>
+      <a href="${escapeHtml(url)}" target="_blank" rel="noopener"><img src="${escapeHtml(url)}" alt="投稿写真" loading="lazy" style="max-width:100%;max-height:320px;border-radius:10px;display:block;margin:8px 0"></a>
+      <div class="btn-row">
+        ${approved
+          ? `<button class="action reject" data-photo-remove="${row.id}">掲載をやめて削除</button>`
+          : `<button class="action approve" data-photo-approve="${row.id}">承認して掲載</button><button class="action reject" data-photo-reject="${row.id}">却下（画像も削除）</button>`}
+      </div>
+    </div>`;
+  }
+
+  async function removePhoto(card, finalStatus) {
+    const id = card.dataset.photoId;
+    const path = card.dataset.path;
+    if (path) await supabaseClient.storage.from(PHOTO_BUCKET).remove([path]);
+    const { error } = await supabaseClient.from("onsen_photos").delete().eq("id", id);
+    if (error) alert(`処理できませんでした：${error.message}`);
+    loadPhotos();
+  }
+
+  async function loadPhotos() {
+    const pendingBox = $("photosPendingList");
+    const approvedBox = $("photosApprovedList");
+    if (!pendingBox || !approvedBox) return;
+    const [pend, appr] = await Promise.all([
+      supabaseClient.from("onsen_photos").select("*").eq("status", "pending").order("created_at", { ascending: true }),
+      supabaseClient.from("onsen_photos").select("*").eq("status", "approved").order("approved_at", { ascending: false }).limit(50)
+    ]);
+    if (pend.error) {
+      pendingBox.innerHTML = `<div class="empty">読み込みに失敗しました：${escapeHtml(pend.error.message)}（setup_facility_photos.sql を実行しましたか？）</div>`;
+      approvedBox.innerHTML = "";
+      return;
+    }
+    const names = await photoFacilityNames([...(pend.data || []), ...(appr.data || [])]);
+    const badge = $("photosCountBadge");
+    if (badge) badge.textContent = (pend.data || []).length ? ` (${pend.data.length})` : "";
+    pendingBox.innerHTML = (pend.data || []).length
+      ? pend.data.map((r) => photoCardHtml(r, names, false)).join("")
+      : `<div class="empty">審査待ちの写真はありません。</div>`;
+    approvedBox.innerHTML = (appr.data || []).length
+      ? appr.data.map((r) => photoCardHtml(r, names, true)).join("")
+      : `<div class="empty">掲載中の写真はありません。</div>`;
+
+    document.querySelectorAll("[data-photo-approve]").forEach((btn) => btn.addEventListener("click", async () => {
+      const { error } = await supabaseClient.from("onsen_photos")
+        .update({ status: "approved", approved_at: new Date().toISOString() }).eq("id", btn.dataset.photoApprove);
+      if (error) alert(`承認できませんでした：${error.message}`);
+      loadPhotos();
+    }));
+    document.querySelectorAll("[data-photo-reject]").forEach((btn) => btn.addEventListener("click", () => {
+      if (confirm("この写真を却下して、画像も削除しますか？")) removePhoto(btn.closest(".card"));
+    }));
+    document.querySelectorAll("[data-photo-remove]").forEach((btn) => btn.addEventListener("click", () => {
+      if (confirm("この写真の掲載をやめて、画像も削除しますか？")) removePhoto(btn.closest(".card"));
+    }));
   }
 
   // ---------------------------------------------------------

@@ -96,6 +96,7 @@
     updateAuthHeaderUI(user);
     updateUserInfoLoginGate();
     loadMyFacilityStatuses();
+    refreshPhotoSection();
     return user;
   }
 
@@ -2525,6 +2526,7 @@
     setValue("childGirlAgeLimit", item.child_girl_age_limit);
     setValue("childBoyGradeLimit", item.child_boy_grade_limit);
     populateUsageNotice(item);
+    refreshPhotoSection();
     setValue("childGirlGradeLimit", item.child_girl_grade_limit);
     setValue("childMixedBathingNote", item.child_mixed_bathing_note);
     setCheckboxGroup(
@@ -4753,6 +4755,7 @@
           }
         </div>
       </div>
+      <div class="detail-hero-photo hidden" id="detailHeroPhoto"></div>
       <div class="detail-heading-block">
         ${place ? `<p class="detail-location">📍 ${escapeHtml(place)}</p>` : ""}
         <h2>${escapeHtml(item.name || "名称未設定")}</h2>
@@ -6305,7 +6308,7 @@
       .filter(([k]) => data[k] && data[k] !== "不明")
       .map(([k, l]) => {
         const age = k === "age" && item.usage_age_limit != null && item.usage_age_limit !== "" && ["条件付き可", "禁止・不可"].includes(data[k])
-          ? `（${escapeHtml(String(item.usage_age_limit))}歳まで）` : "";
+          ? `（${escapeHtml(String(item.usage_age_limit))}歳以上から）` : "";
         return `<div class="usage-detail-row"><span>${escapeHtml(l.replace(/^→ /, "→ "))}</span><span class="usage-chip ${cls[data[k]] || ""}">${label[data[k]] || escapeHtml(data[k])}${age}</span></div>`;
       }).join("");
     const entry = rows(USAGE_ITEMS_ENTRY);
@@ -6318,6 +6321,188 @@
       ${inside || `<p class="detail-note-tight">情報がありません。</p>`}
       ${item.usage_notice_note ? `<p class="detail-note">${escapeHtml(item.usage_notice_note)}</p>` : ""}
     `;
+  }
+
+
+  // ---------------------------------------------------------
+  // 📷 施設の写真（投稿・表示）
+  //   保存先：Supabase Storage「facility-photos」＋ テーブル onsen_photos
+  //   投稿 → status="pending"（審査待ち）→ 管理者が承認すると詳細画面に表示
+  // ---------------------------------------------------------
+  const PHOTO_BUCKET = "facility-photos";
+  const PHOTO_MAX_SIDE = 1600;
+  const PHOTO_MAX_BYTES = 20 * 1024 * 1024;
+
+  function photoPublicUrl(path) {
+    if (!supabaseClient || !path) return "";
+    return supabaseClient.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl || "";
+  }
+
+  // 画像を縮小して JPEG に作り直す（この時、位置情報などの撮影データ[EXIF]は残らない）
+  async function compressImageFile(file) {
+    let bitmap = null;
+    try {
+      bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    } catch (e) {
+      bitmap = await new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("画像を読み込めませんでした。")); };
+        img.src = url;
+      });
+    }
+    const w0 = bitmap.width || bitmap.naturalWidth;
+    const h0 = bitmap.height || bitmap.naturalHeight;
+    if (!w0 || !h0) throw new Error("画像を読み込めませんでした。");
+    const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(w0, h0));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(w0 * scale));
+    canvas.height = Math.max(1, Math.round(h0 * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    if (bitmap.close) bitmap.close();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    if (!blob) throw new Error("画像を変換できませんでした。");
+    return blob;
+  }
+
+  function photoStatusLabel(status) {
+    if (status === "approved") return { text: "掲載中", cls: "ok" };
+    if (status === "rejected") return { text: "掲載見送り", cls: "ng" };
+    return { text: "審査中", cls: "wait" };
+  }
+
+  async function loadMyFacilityPhotos() {
+    const box = $("myPhotoList");
+    if (!box) return;
+    if (!supabaseClient || !currentUser || !editingId) {
+      box.innerHTML = `<p class="note-inline">まだ投稿はありません。</p>`;
+      return;
+    }
+    const { data, error } = await supabaseClient
+      .from("onsen_photos")
+      .select("id, storage_path, status, created_at")
+      .eq("onsen_id", String(editingId))
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false });
+    if (error) { box.innerHTML = `<p class="note-inline">読み込めませんでした。</p>`; return; }
+    if (!data || !data.length) { box.innerHTML = `<p class="note-inline">まだ投稿はありません。</p>`; return; }
+    box.innerHTML = data.map((p) => {
+      const st = photoStatusLabel(p.status);
+      return `<div class="my-photo" data-photo-id="${escapeHtml(String(p.id))}" data-path="${escapeHtml(p.storage_path)}">
+        <img src="${escapeHtml(photoPublicUrl(p.storage_path))}" alt="" loading="lazy">
+        <span class="photo-badge ${st.cls}">${st.text}</span>
+        <button type="button" class="photo-del" data-photo-del="${escapeHtml(String(p.id))}">削除</button>
+      </div>`;
+    }).join("");
+  }
+
+  function updatePhotoSubmitState() {
+    const btn = $("photoSubmitButton");
+    if (!btn) return;
+    const ready = !!(supabaseClient && currentUser && editingId) &&
+      $("photoAgreeFacility")?.checked && $("photoAgreeOwn")?.checked && $("photoAgreePrivacy")?.checked &&
+      ($("photoFile")?.files || []).length > 0;
+    btn.disabled = !ready || btn.dataset.busy === "1";
+  }
+
+  function refreshPhotoSection() {
+    const note = $("photoPostStatusNote");
+    if (!note) return;
+    if (!supabaseClient) note.textContent = "※ オンラインでデータベースに接続している時のみ投稿できます。";
+    else if (!editingId) note.textContent = "※ 写真は、施設を登録したあと（その施設の編集画面）から投稿できます。";
+    else if (!currentUser) note.textContent = "※ 写真の投稿にはログインが必要です。";
+    else note.textContent = "この施設の写真を1枚ずつ投稿できます。";
+    updatePhotoSubmitState();
+    loadMyFacilityPhotos();
+  }
+
+  function clearPhotoPostInputs() {
+    ["photoAgreeFacility", "photoAgreeOwn", "photoAgreePrivacy"].forEach((id) => { if ($(id)) $(id).checked = false; });
+    if ($("photoFile")) $("photoFile").value = "";
+    const pv = $("photoPreview");
+    if (pv) { if (pv.dataset.url) URL.revokeObjectURL(pv.dataset.url); pv.removeAttribute("src"); pv.dataset.url = ""; pv.classList.add("hidden"); }
+    updatePhotoSubmitState();
+  }
+
+  async function submitFacilityPhoto() {
+    const btn = $("photoSubmitButton");
+    const msg = $("photoPostMessage");
+    const setMsg = (t) => { if (msg) msg.textContent = t; };
+    const file = ($("photoFile")?.files || [])[0];
+    if (!supabaseClient || !currentUser || !editingId || !file) return;
+    if (!$("photoAgreeFacility").checked || !$("photoAgreeOwn").checked || !$("photoAgreePrivacy").checked) {
+      setMsg("3つの確認事項すべてにチェックしてください。");
+      return;
+    }
+    if (!/^image\//.test(file.type)) { setMsg("画像ファイルを選んでください。"); return; }
+    if (file.size > PHOTO_MAX_BYTES) { setMsg("ファイルが大きすぎます（20MBまで）。"); return; }
+
+    btn.dataset.busy = "1";
+    btn.disabled = true;
+    setMsg("アップロード中です…");
+    let path = "";
+    try {
+      const blob = await compressImageFile(file);
+      const uid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+      path = `${currentUser.id}/${uid}.jpg`;
+      const up = await supabaseClient.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+      if (up.error) throw up.error;
+      const ins = await supabaseClient.from("onsen_photos").insert({
+        onsen_id: String(editingId),
+        user_id: currentUser.id,
+        storage_path: path,
+        status: "pending"
+      });
+      if (ins.error) {
+        await supabaseClient.storage.from(PHOTO_BUCKET).remove([path]);
+        throw ins.error;
+      }
+      setMsg("投稿しました。管理者が確認したあとに掲載されます。ありがとうございます！");
+      clearPhotoPostInputs();
+      loadMyFacilityPhotos();
+    } catch (error) {
+      setMsg(`投稿できませんでした：${error.message || "不明なエラー"}`);
+    } finally {
+      btn.dataset.busy = "0";
+      updatePhotoSubmitState();
+    }
+  }
+
+  // 詳細画面の一番上に、掲載中の写真を1枚表示する
+  async function loadDetailHeroPhoto(onsenId) {
+    const box = $("detailHeroPhoto");
+    if (!box || !supabaseClient || onsenId == null) return;
+    try {
+      const { data, error } = await supabaseClient
+        .from("onsen_photos")
+        .select("storage_path")
+        .eq("onsen_id", String(onsenId))
+        .eq("status", "approved")
+        .order("approved_at", { ascending: false, nullsFirst: false })
+        .limit(1);
+      if (error || !data || !data.length) return;
+      const url = photoPublicUrl(data[0].storage_path);
+      if (!url) return;
+      const img = new Image();
+      img.alt = "施設の写真";
+      img.decoding = "async";
+      img.onload = () => {
+        if (!document.body.contains(box)) return;
+        box.innerHTML = "";
+        box.appendChild(img);
+        const cap = document.createElement("span");
+        cap.className = "detail-hero-credit";
+        cap.textContent = "📷 ユーザー投稿写真";
+        box.appendChild(cap);
+        box.classList.remove("hidden");
+      };
+      img.onerror = () => {};
+      img.src = url;
+    } catch (e) { /* 写真が出せなくても詳細画面はそのまま表示 */ }
   }
 
   function normalizeNameForMatch(str) {
@@ -6407,6 +6592,7 @@
 
     detailView.innerHTML = renderDetailHTML(item);
     loadOnsenReviews(item.id);
+    loadDetailHeroPhoto(item.id);
 
     document.querySelectorAll("#detailTabBar .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchDetailTab(btn.dataset.tabTarget, { keepPosition: true }));
@@ -8280,6 +8466,9 @@
 
     form.reset();
     resetUsageToggles();
+    clearPhotoPostInputs();
+    if ($("photoPostMessage")) $("photoPostMessage").textContent = "";
+    setTimeout(refreshPhotoSection, 0);
 
     if ($("genderCommonModeToggle")) $("genderCommonModeToggle").checked = true;
     applyGenderCommonModeUI();
@@ -8991,6 +9180,31 @@
         }
         submitMyRating(targetOnsenId, Number(star.dataset.star));
       });
+    });
+
+    ["photoAgreeFacility", "photoAgreeOwn", "photoAgreePrivacy"].forEach((id) => $(id)?.addEventListener("change", updatePhotoSubmitState));
+    $("photoFile")?.addEventListener("change", () => {
+      const f = ($("photoFile").files || [])[0];
+      const pv = $("photoPreview");
+      if (pv) {
+        if (pv.dataset.url) URL.revokeObjectURL(pv.dataset.url);
+        if (f) { const u = URL.createObjectURL(f); pv.dataset.url = u; pv.src = u; pv.classList.remove("hidden"); }
+        else { pv.removeAttribute("src"); pv.dataset.url = ""; pv.classList.add("hidden"); }
+      }
+      if ($("photoPostMessage")) $("photoPostMessage").textContent = "";
+      updatePhotoSubmitState();
+    });
+    $("photoSubmitButton")?.addEventListener("click", submitFacilityPhoto);
+    $("myPhotoList")?.addEventListener("click", async (e) => {
+      const del = e.target.closest("[data-photo-del]");
+      if (!del || !supabaseClient || !currentUser) return;
+      if (!confirm("この写真を削除しますか？")) return;
+      const wrap = del.closest(".my-photo");
+      const path = wrap?.dataset.path;
+      const { error } = await supabaseClient.from("onsen_photos").delete().eq("id", del.dataset.photoDel).eq("user_id", currentUser.id);
+      if (error) { alert(`削除できませんでした：${error.message}`); return; }
+      if (path) await supabaseClient.storage.from(PHOTO_BUCKET).remove([path]);
+      loadMyFacilityPhotos();
     });
 
     $("saveMyImpressionButton")?.addEventListener("click", () => {

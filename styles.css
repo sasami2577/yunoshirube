@@ -470,3 +470,24 @@ html[data-ui-scale] .site-footer{display:block}
 .usage-chip.u-free{background:#e3f0ff;color:#1f5fa8;border-color:#b9d6f5}
 .usage-chip.u-cond{background:#fff4cc;color:#8a6d1a;border-color:#f0dfa0}
 .usage-chip.u-ban{background:#fde8e6;color:#b5473c;border-color:#f0c9c5}
+
+/* 📷 詳細画面のトップ写真 */
+.detail-hero-photo{position:relative;width:100%;aspect-ratio:16/9;max-height:360px;overflow:hidden;background:#efe8e2}
+.detail-hero-photo.hidden{display:none}
+.detail-hero-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.detail-hero-credit{position:absolute;left:10px;bottom:10px;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:0.6875rem;font-weight:700}
+/* 📷 写真投稿フォーム */
+.photo-rules{background:#fff8ef;border:1px solid #f0dfc4;border-radius:12px;padding:10px 14px;margin:8px 0}
+.photo-rules-title{margin:0 0 6px;font-weight:800;font-size:0.8125rem;color:#8a5a1a}
+.photo-rules ul{margin:0;padding-left:1.2em;font-size:0.78125rem;line-height:1.6;color:#4a3f36}
+.photo-agree{flex-direction:column;align-items:flex-start;gap:8px}
+.photo-preview{display:block;max-width:100%;max-height:240px;border-radius:10px;margin-top:8px}
+.photo-preview.hidden{display:none}
+.my-photo-list{display:flex;flex-wrap:wrap;gap:10px}
+.my-photo{position:relative;width:104px}
+.my-photo img{width:104px;height:78px;object-fit:cover;border-radius:8px;display:block;background:#efe8e2}
+.photo-badge{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;font-size:0.6875rem;font-weight:800}
+.photo-badge.wait{background:#fff4cc;color:#8a6d1a}
+.photo-badge.ok{background:#e3f0ff;color:#1f5fa8}
+.photo-badge.ng{background:#fde8e6;color:#b5473c}
+.photo-del{display:block;margin-top:4px;padding:3px 8px;border:1px solid #e1dcd7;background:#fff;border-radius:8px;font-size:0.6875rem;cursor:pointer}
