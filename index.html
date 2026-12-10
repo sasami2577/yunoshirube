@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261129o">
+<link rel="stylesheet" href="styles.css?v=20261129p">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -783,6 +783,52 @@
 <label><input type="radio" name="maleToiletryShelf" value="なし">なし</label>
 </div></fieldset>
 
+<fieldset class="full compact-top"><legend>🌊 浴室内の壁画・装飾</legend>
+<div class="checks">
+<label><input type="radio" name="maleBathMural" value="不明" checked>不明</label>
+<label><input type="radio" name="maleBathMural" value="あり">あり</label>
+<label><input type="radio" name="maleBathMural" value="なし">なし</label>
+</div></fieldset>
+
+<details class="fold hidden" id="maleBathMuralDetailsWrap" open><summary>🌊 壁画・装飾の詳細（種類・絵柄・設置場所）</summary>
+<fieldset class="full compact-top"><legend>→ 装飾の種類（複数選択可）</legend><div class="checks">
+<label><input type="checkbox" name="maleBathMuralType" value="タイルアート">タイルアート</label>
+<label><input type="checkbox" name="maleBathMuralType" value="ペンキ絵">ペンキ絵</label>
+<label><input type="checkbox" name="maleBathMuralType" value="陶板画・陶磁器装飾">陶板画・陶磁器装飾</label>
+<label><input type="checkbox" name="maleBathMuralType" value="レリーフ・立体装飾">レリーフ・立体装飾</label>
+<label><input type="checkbox" name="maleBathMuralType" value="ステンドグラス">ステンドグラス</label>
+<label><input type="checkbox" name="maleBathMuralType" value="ガラスモザイク">ガラスモザイク</label>
+<label><input type="checkbox" name="maleBathMuralType" value="石材装飾">石材装飾</label>
+<label><input type="checkbox" name="maleBathMuralType" value="木彫・木製装飾">木彫・木製装飾</label>
+<label><input type="checkbox" id="maleBathMuralTypeOtherCheck">その他</label>
+</div>
+<input type="text" id="maleBathMuralTypeOther" class="hidden compact-top" placeholder="その他の内容を入力">
+</fieldset>
+<fieldset class="full compact-top"><legend>→ 絵柄・モチーフ（複数選択可）</legend><div class="checks">
+<label><input type="checkbox" name="maleBathMuralMotif" value="自然・風景">自然・風景</label>
+<label><input type="checkbox" name="maleBathMuralMotif" value="海・水辺">海・水辺</label>
+<label><input type="checkbox" name="maleBathMuralMotif" value="花・植物">花・植物</label>
+<label><input type="checkbox" name="maleBathMuralMotif" value="動物・生き物">動物・生き物</label>
+<label><input type="checkbox" name="maleBathMuralMotif" value="建築・名所">建築・名所</label>
+<label><input type="checkbox" name="maleBathMuralMotif" value="人物">人物</label>
+<label><input type="checkbox" name="maleBathMuralMotif" value="神話・伝説">神話・伝説</label>
+<label><input type="checkbox" name="maleBathMuralMotif" value="幾何学模様">幾何学模様</label>
+<label><input type="checkbox" name="maleBathMuralMotif" value="抽象・芸術">抽象・芸術</label>
+<label><input type="checkbox" id="maleBathMuralMotifOtherCheck">その他</label>
+</div>
+<input type="text" id="maleBathMuralMotifOther" class="hidden compact-top" placeholder="その他の内容を入力">
+</fieldset>
+<fieldset class="full compact-top"><legend>→ 設置場所（複数選択可）</legend><div class="checks">
+<label><input type="checkbox" name="maleBathMuralPlace" value="浴室壁面">浴室壁面</label>
+<label><input type="checkbox" name="maleBathMuralPlace" value="浴槽周辺">浴槽周辺</label>
+<label><input type="checkbox" name="maleBathMuralPlace" value="浴室天井">浴室天井</label>
+<label><input type="checkbox" name="maleBathMuralPlace" value="窓・開口部">窓・開口部</label>
+<label><input type="checkbox" id="maleBathMuralPlaceOtherCheck">その他</label>
+</div>
+<input type="text" id="maleBathMuralPlaceOther" class="hidden compact-top" placeholder="その他の内容を入力">
+</fieldset>
+</details>
+
 <fieldset class="full compact-top"><legend>♨️ 浴場前室</legend>
 <p class="note-inline">※浴場前室：浴場〜更衣室間のスペース・部屋のことです</p>
 <div class="checks">
@@ -900,6 +946,52 @@
 <label><input type="radio" name="femaleToiletryShelf" value="あり">あり</label>
 <label><input type="radio" name="femaleToiletryShelf" value="なし">なし</label>
 </div></fieldset>
+
+<fieldset class="full compact-top"><legend>🌊 浴室内の壁画・装飾</legend>
+<div class="checks">
+<label><input type="radio" name="femaleBathMural" value="不明" checked>不明</label>
+<label><input type="radio" name="femaleBathMural" value="あり">あり</label>
+<label><input type="radio" name="femaleBathMural" value="なし">なし</label>
+</div></fieldset>
+
+<details class="fold hidden" id="femaleBathMuralDetailsWrap" open><summary>🌊 壁画・装飾の詳細（種類・絵柄・設置場所）</summary>
+<fieldset class="full compact-top"><legend>→ 装飾の種類（複数選択可）</legend><div class="checks">
+<label><input type="checkbox" name="femaleBathMuralType" value="タイルアート">タイルアート</label>
+<label><input type="checkbox" name="femaleBathMuralType" value="ペンキ絵">ペンキ絵</label>
+<label><input type="checkbox" name="femaleBathMuralType" value="陶板画・陶磁器装飾">陶板画・陶磁器装飾</label>
+<label><input type="checkbox" name="femaleBathMuralType" value="レリーフ・立体装飾">レリーフ・立体装飾</label>
+<label><input type="checkbox" name="femaleBathMuralType" value="ステンドグラス">ステンドグラス</label>
+<label><input type="checkbox" name="femaleBathMuralType" value="ガラスモザイク">ガラスモザイク</label>
+<label><input type="checkbox" name="femaleBathMuralType" value="石材装飾">石材装飾</label>
+<label><input type="checkbox" name="femaleBathMuralType" value="木彫・木製装飾">木彫・木製装飾</label>
+<label><input type="checkbox" id="femaleBathMuralTypeOtherCheck">その他</label>
+</div>
+<input type="text" id="femaleBathMuralTypeOther" class="hidden compact-top" placeholder="その他の内容を入力">
+</fieldset>
+<fieldset class="full compact-top"><legend>→ 絵柄・モチーフ（複数選択可）</legend><div class="checks">
+<label><input type="checkbox" name="femaleBathMuralMotif" value="自然・風景">自然・風景</label>
+<label><input type="checkbox" name="femaleBathMuralMotif" value="海・水辺">海・水辺</label>
+<label><input type="checkbox" name="femaleBathMuralMotif" value="花・植物">花・植物</label>
+<label><input type="checkbox" name="femaleBathMuralMotif" value="動物・生き物">動物・生き物</label>
+<label><input type="checkbox" name="femaleBathMuralMotif" value="建築・名所">建築・名所</label>
+<label><input type="checkbox" name="femaleBathMuralMotif" value="人物">人物</label>
+<label><input type="checkbox" name="femaleBathMuralMotif" value="神話・伝説">神話・伝説</label>
+<label><input type="checkbox" name="femaleBathMuralMotif" value="幾何学模様">幾何学模様</label>
+<label><input type="checkbox" name="femaleBathMuralMotif" value="抽象・芸術">抽象・芸術</label>
+<label><input type="checkbox" id="femaleBathMuralMotifOtherCheck">その他</label>
+</div>
+<input type="text" id="femaleBathMuralMotifOther" class="hidden compact-top" placeholder="その他の内容を入力">
+</fieldset>
+<fieldset class="full compact-top"><legend>→ 設置場所（複数選択可）</legend><div class="checks">
+<label><input type="checkbox" name="femaleBathMuralPlace" value="浴室壁面">浴室壁面</label>
+<label><input type="checkbox" name="femaleBathMuralPlace" value="浴槽周辺">浴槽周辺</label>
+<label><input type="checkbox" name="femaleBathMuralPlace" value="浴室天井">浴室天井</label>
+<label><input type="checkbox" name="femaleBathMuralPlace" value="窓・開口部">窓・開口部</label>
+<label><input type="checkbox" id="femaleBathMuralPlaceOtherCheck">その他</label>
+</div>
+<input type="text" id="femaleBathMuralPlaceOther" class="hidden compact-top" placeholder="その他の内容を入力">
+</fieldset>
+</details>
 
 <fieldset class="full compact-top"><legend>♨️ 浴場前室</legend>
 <p class="note-inline">※浴場前室：浴場〜更衣室間のスペース・部屋のことです</p>
@@ -3849,7 +3941,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261129o"></script>
+<script src="app.js?v=20261129p"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

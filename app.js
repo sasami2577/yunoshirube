@@ -1129,6 +1129,19 @@
       bath_handrail_male: radioValue("maleBathHandrail"),
       toiletry_shelf_male: radioValue("maleToiletryShelf"),
       bath_anteroom_male: radioValue("maleBathAnteroom"),
+      bath_mural_male: radioValue("maleBathMural"),
+      bath_mural_type_male: [
+        ...checkedValues("maleBathMuralType"),
+        ...(checkedBool("maleBathMuralTypeOtherCheck") ? [value("maleBathMuralTypeOther") || "その他"] : [])
+      ],
+      bath_mural_motif_male: [
+        ...checkedValues("maleBathMuralMotif"),
+        ...(checkedBool("maleBathMuralMotifOtherCheck") ? [value("maleBathMuralMotifOther") || "その他"] : [])
+      ],
+      bath_mural_place_male: [
+        ...checkedValues("maleBathMuralPlace"),
+        ...(checkedBool("maleBathMuralPlaceOtherCheck") ? [value("maleBathMuralPlaceOther") || "その他"] : [])
+      ],
       bath_event_male: radioValue("maleBathEvent"),
       bath_event_detail_male: value("maleBathEventDetail"),
       bath_toys_male: radioValue("maleBathToys"),
@@ -1160,6 +1173,19 @@
       bath_handrail_female: radioValue("femaleBathHandrail"),
       toiletry_shelf_female: radioValue("femaleToiletryShelf"),
       bath_anteroom_female: radioValue("femaleBathAnteroom"),
+      bath_mural_female: radioValue("femaleBathMural"),
+      bath_mural_type_female: [
+        ...checkedValues("femaleBathMuralType"),
+        ...(checkedBool("femaleBathMuralTypeOtherCheck") ? [value("femaleBathMuralTypeOther") || "その他"] : [])
+      ],
+      bath_mural_motif_female: [
+        ...checkedValues("femaleBathMuralMotif"),
+        ...(checkedBool("femaleBathMuralMotifOtherCheck") ? [value("femaleBathMuralMotifOther") || "その他"] : [])
+      ],
+      bath_mural_place_female: [
+        ...checkedValues("femaleBathMuralPlace"),
+        ...(checkedBool("femaleBathMuralPlaceOtherCheck") ? [value("femaleBathMuralPlaceOther") || "その他"] : [])
+      ],
       bath_event_female: radioValue("femaleBathEvent"),
       bath_event_detail_female: value("femaleBathEventDetail"),
       bath_toys_female: radioValue("femaleBathToys"),
@@ -2089,7 +2115,9 @@
     ["poolFacilityStatus", "poolDetailWrap"],
     ["massageChairStatus", "massageChairDetailWrap"],
     ["afterBathServiceStatus", "afterBathServiceWrap"],
+    ["maleBathMural", "maleBathMuralDetailsWrap"],
     ["maleSaunaMatRental", "maleSaunaMatDetailsWrap"],
+    ["femaleBathMural", "femaleBathMuralDetailsWrap"],
     ["femaleSaunaMatRental", "femaleSaunaMatDetailsWrap"],
     ["maleSaunaLoyly", "maleSaunaLoylyDetailsWrap"],
     ["femaleSaunaLoyly", "femaleSaunaLoylyDetailsWrap"]
@@ -2379,6 +2407,10 @@
     setRadioValue("maleBathHandrail", item.bath_handrail_male);
     setRadioValue("maleToiletryShelf", item.toiletry_shelf_male);
     setRadioValue("maleBathAnteroom", item.bath_anteroom_male);
+    setRadioValue("maleBathMural", item.bath_mural_male);
+    setCheckboxGroup("maleBathMuralType", ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾"], item.bath_mural_type_male, "maleBathMuralTypeOtherCheck", "maleBathMuralTypeOther");
+    setCheckboxGroup("maleBathMuralMotif", ["自然・風景", "海・水辺", "花・植物", "動物・生き物", "建築・名所", "人物", "神話・伝説", "幾何学模様", "抽象・芸術"], item.bath_mural_motif_male, "maleBathMuralMotifOtherCheck", "maleBathMuralMotifOther");
+    setCheckboxGroup("maleBathMuralPlace", ["浴室壁面", "浴槽周辺", "浴室天井", "窓・開口部"], item.bath_mural_place_male, "maleBathMuralPlaceOtherCheck", "maleBathMuralPlaceOther");
     setRadioValue("maleBathEvent", item.bath_event_male);
     setValue("maleBathEventDetail", item.bath_event_detail_male);
     setRadioValue("maleBathToys", item.bath_toys_male);
@@ -2415,6 +2447,10 @@
     setRadioValue("femaleBathHandrail", item.bath_handrail_female);
     setRadioValue("femaleToiletryShelf", item.toiletry_shelf_female);
     setRadioValue("femaleBathAnteroom", item.bath_anteroom_female);
+    setRadioValue("femaleBathMural", item.bath_mural_female);
+    setCheckboxGroup("femaleBathMuralType", ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾"], item.bath_mural_type_female, "femaleBathMuralTypeOtherCheck", "femaleBathMuralTypeOther");
+    setCheckboxGroup("femaleBathMuralMotif", ["自然・風景", "海・水辺", "花・植物", "動物・生き物", "建築・名所", "人物", "神話・伝説", "幾何学模様", "抽象・芸術"], item.bath_mural_motif_female, "femaleBathMuralMotifOtherCheck", "femaleBathMuralMotifOther");
+    setCheckboxGroup("femaleBathMuralPlace", ["浴室壁面", "浴槽周辺", "浴室天井", "窓・開口部"], item.bath_mural_place_female, "femaleBathMuralPlaceOtherCheck", "femaleBathMuralPlaceOther");
     setRadioValue("femaleBathEvent", item.bath_event_female);
     setValue("femaleBathEventDetail", item.bath_event_detail_female);
     setRadioValue("femaleBathToys", item.bath_toys_female);
@@ -3360,11 +3396,11 @@
     "access_method", "accommodation_status", "address", "aed_facility_status", 
     "amenity_note_female", "amenity_note_male", "area", "baby_bed_female", 
     "baby_bed_male", "baby_chair_female", "baby_chair_male", "basin_female", "basin_male", 
-    "bath_anteroom_female", "bath_anteroom_male", "bath_chair_female", "bath_chair_male", 
+    "bath_anteroom_female", "bath_mural_female", "bath_mural_type_female", "bath_mural_motif_female", "bath_mural_place_female", "bath_anteroom_male", "bath_mural_male", "bath_mural_type_male", "bath_mural_motif_male", "bath_mural_place_male", "bath_chair_female", "bath_chair_male", 
     "bath_event_detail_female", "bath_event_detail_male", "bath_event_female", "bath_event_male", 
     "bath_fees", "ticket_fees", "disability_fees", "disability_fee_note", "member_benefits", "special_coupons", "discount_supplementary_note", "bath_function_female", "bath_function_male", "bath_handrail_female", 
     "bath_handrail_male", "bath_location_female", "bath_location_male", "bath_note_female", 
-    "bath_note_male", "bath_shape_female", "bath_shape_male", "bath_toys_detail_female", 
+    "bath_note_male", "bath_shape_female", "bath_shape_male", "bath_mural_type_male", "bath_mural_motif_male", "bath_mural_place_male", "bath_mural_type_female", "bath_mural_motif_female", "bath_mural_place_female", "bath_toys_detail_female", 
     "bath_toys_detail_male", "bath_toys_female", "bath_toys_male", "bath_trash_bin_female", 
     "bath_trash_bin_male", "bench_count_female", "bench_count_male", "bench_female", "bench_male", 
     "bicycle_parking", "blood_pressure_monitor_female", "blood_pressure_monitor_male", 
@@ -3509,7 +3545,7 @@
     "purchase_method",
     "overnight_days", "morning_bath_days", "other_hours_days",
     "bath_function_female", "bath_function_male", "bath_location_female", "bath_location_male", 
-    "bath_shape_female", "bath_shape_male", "child_info_source", "closed_days", 
+    "bath_shape_female", "bath_shape_male", "bath_mural_type_male", "bath_mural_motif_male", "bath_mural_place_male", "bath_mural_type_female", "bath_mural_motif_female", "bath_mural_place_female", "child_info_source", "closed_days", 
     "cold_bath_cooling_female", "cold_bath_cooling_male", "cold_bath_flow_female", 
     "cold_bath_flow_male", "cold_bath_location_female", "cold_bath_location_male", 
     "cold_bath_shape_female", "cold_bath_shape_male", "cold_bath_source_female", 
@@ -4990,6 +5026,18 @@
           ${detailSubhead("🪣 洗面用具置き")}
           <p class="detail-note-tight">${escapeHtml(item.toiletry_shelf_male || "不明")}</p>
 
+          ${detailSubhead("🌊 浴室内の壁画・装飾")}
+          <p class="detail-note-tight">${escapeHtml(item.bath_mural_male || "不明")}</p>
+          ${item.bath_mural_male === "あり" ? `
+          <details class="fold-detail"><summary>🌊 壁画・装飾の詳細</summary>
+            <p class="field-title">→ 装飾の種類</p>
+            ${detailTags(item.bath_mural_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+            <p class="field-title">→ 絵柄・モチーフ</p>
+            ${detailTags(item.bath_mural_motif_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+            <p class="field-title">→ 設置場所</p>
+            ${detailTags(item.bath_mural_place_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          </details>` : ""}
+
           ${detailSubhead("♨️ 浴場前室")}
           <p class="detail-note-tight">${escapeHtml(item.bath_anteroom_male || "不明")}</p>
 
@@ -5036,6 +5084,18 @@
 
           ${detailSubhead("🪣 洗面用具置き")}
           <p class="detail-note-tight">${escapeHtml(item.toiletry_shelf_female || "不明")}</p>
+
+          ${detailSubhead("🌊 浴室内の壁画・装飾")}
+          <p class="detail-note-tight">${escapeHtml(item.bath_mural_female || "不明")}</p>
+          ${item.bath_mural_female === "あり" ? `
+          <details class="fold-detail"><summary>🌊 壁画・装飾の詳細</summary>
+            <p class="field-title">→ 装飾の種類</p>
+            ${detailTags(item.bath_mural_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+            <p class="field-title">→ 絵柄・モチーフ</p>
+            ${detailTags(item.bath_mural_motif_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+            <p class="field-title">→ 設置場所</p>
+            ${detailTags(item.bath_mural_place_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          </details>` : ""}
 
           ${detailSubhead("♨️ 浴場前室")}
           <p class="detail-note-tight">${escapeHtml(item.bath_anteroom_female || "不明")}</p>
@@ -8182,7 +8242,13 @@
     $("maleSaunaStoveCountWrap")?.classList.add("hidden");
     $("femaleSaunaStoveCountWrap")?.classList.add("hidden");
     $("maleBathShapeOther")?.classList.add("hidden");
+    $("maleBathMuralTypeOther")?.classList.add("hidden");
+    $("maleBathMuralMotifOther")?.classList.add("hidden");
+    $("maleBathMuralPlaceOther")?.classList.add("hidden");
     $("femaleBathShapeOther")?.classList.add("hidden");
+    $("femaleBathMuralTypeOther")?.classList.add("hidden");
+    $("femaleBathMuralMotifOther")?.classList.add("hidden");
+    $("femaleBathMuralPlaceOther")?.classList.add("hidden");
     $("maleBathFunctionOther")?.classList.add("hidden");
     $("femaleBathFunctionOther")?.classList.add("hidden");
     $("maleBathLocationOther")?.classList.add("hidden");
@@ -8639,7 +8705,13 @@
       ["maleSaunaTypesOtherCheck", "maleSaunaTypesOther"],
       ["femaleSaunaTypesOtherCheck", "femaleSaunaTypesOther"],
       ["maleSaunaMatTypeOtherCheck", "maleSaunaMatTypeOther"],
+      ["maleBathMuralTypeOtherCheck", "maleBathMuralTypeOther"],
+      ["maleBathMuralMotifOtherCheck", "maleBathMuralMotifOther"],
+      ["maleBathMuralPlaceOtherCheck", "maleBathMuralPlaceOther"],
       ["femaleSaunaMatTypeOtherCheck", "femaleSaunaMatTypeOther"],
+      ["femaleBathMuralTypeOtherCheck", "femaleBathMuralTypeOther"],
+      ["femaleBathMuralMotifOtherCheck", "femaleBathMuralMotifOther"],
+      ["femaleBathMuralPlaceOtherCheck", "femaleBathMuralPlaceOther"],
       ["maleSaunaMatPlacementOtherCheck", "maleSaunaMatPlacementOther"],
       ["femaleSaunaMatPlacementOtherCheck", "femaleSaunaMatPlacementOther"],
       ["maleSaunaLoylyTypeOtherCheck", "maleSaunaLoylyTypeOther"],
