@@ -453,3 +453,20 @@ html[data-ui-scale] .site-footer{display:block}
 .wheel-item.is-selected{color:#221c17;font-weight:500}
 .wheel-foot{display:flex;justify-content:space-between;padding:10px 16px 0}
 .wheel-foot button{border:1px solid #e1dcd7;background:#f2efed;color:#403730;border-radius:99px;padding:9px 18px;font-size:.875rem;font-weight:700;cursor:pointer}
+
+/* 利用時の注意事項（4状態トグル） */
+.usage-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #eee5df;flex-wrap:wrap}
+.usage-row.usage-sub{padding-left:14px}
+.usage-label{flex:1 1 140px;font-weight:700;font-size:0.875rem;min-width:0}
+.usage-toggle{flex:none;min-width:132px;padding:9px 12px;border-radius:99px;border:1px solid #e1dcd7;background:#f2efed;color:#807972;font:inherit;font-size:0.8125rem;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.usage-toggle[data-state="1"]{background:#e3f0ff;color:#1f5fa8;border-color:#b9d6f5}
+.usage-toggle[data-state="2"]{background:#fff4cc;color:#8a6d1a;border-color:#f0dfa0}
+.usage-toggle[data-state="3"]{background:#fde8e6;color:#b5473c;border-color:#f0c9c5}
+.usage-age{display:flex;align-items:center;gap:6px;font-size:0.8125rem;font-weight:700}
+.usage-age.hidden{display:none}
+.dialog .usage-age input{width:80px;margin:0;padding:8px}
+.usage-detail-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #eee5df;font-size:0.875rem}
+.usage-chip{flex:none;padding:4px 11px;border-radius:99px;font-size:0.75rem;font-weight:800;border:1px solid #e1dcd7}
+.usage-chip.u-free{background:#e3f0ff;color:#1f5fa8;border-color:#b9d6f5}
+.usage-chip.u-cond{background:#fff4cc;color:#8a6d1a;border-color:#f0dfa0}
+.usage-chip.u-ban{background:#fde8e6;color:#b5473c;border-color:#f0c9c5}

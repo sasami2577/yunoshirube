@@ -1252,6 +1252,9 @@
       child_boy_age_limit: numberValue("childBoyAgeLimit"),
       child_girl_age_limit: numberValue("childGirlAgeLimit"),
       child_boy_grade_limit: numberValue("childBoyGradeLimit"),
+      usage_notice: collectUsageNotice(),
+      usage_age_limit: numberValue("usageAgeLimit"),
+      usage_notice_note: value("usageNoticeNote"),
       child_girl_grade_limit: numberValue("childGirlGradeLimit"),
       child_mixed_bathing_note: value("childMixedBathingNote"),
       child_info_source: [
@@ -2521,6 +2524,7 @@
     setValue("childBoyAgeLimit", item.child_boy_age_limit);
     setValue("childGirlAgeLimit", item.child_girl_age_limit);
     setValue("childBoyGradeLimit", item.child_boy_grade_limit);
+    populateUsageNotice(item);
     setValue("childGirlGradeLimit", item.child_girl_grade_limit);
     setValue("childMixedBathingNote", item.child_mixed_bathing_note);
     setCheckboxGroup(
@@ -3407,7 +3411,7 @@
     "body_soap_female", "body_soap_male", "business_type", "charging_fee_minutes", 
     "charging_fee_price", "charging_spot", "child_age_limit", "child_boy_age_limit", 
     "child_gender_limit", "child_girl_age_limit", "child_info_check_date", "child_info_source",
-    "child_boy_grade_limit", "child_girl_grade_limit", 
+    "child_boy_grade_limit", "child_girl_grade_limit", "usage_notice", "usage_age_limit", "usage_notice_note", 
     "child_mixed_bathing", "child_mixed_bathing_note", "cleansing_female", "cleansing_male", 
     "close_time", "closed_days", "closed_days_note", "coin_laundry_status", 
     "cold_bath_availability_female", "cold_bath_availability_male", "cold_bath_capacity_female", 
@@ -5181,6 +5185,8 @@
           ${detailTags(item.child_info_source) || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-gap"></div>
           <div class="detail-grid">${detailField("👀 情報確認日", item.child_info_check_date)}</div>
+
+          ${usageNoticeDetailHTML(item)}
         </section>
 
 
@@ -6232,6 +6238,86 @@
     // 念のため、タブバーが画面上で動いていないかを確認して補正
     const drift = bar ? bar.getBoundingClientRect().top - beforeBarTop : 0;
     if (Math.abs(drift) > 0.5) window.scrollBy(0, drift);
+  }
+
+
+  // ---------------------------------------------------------
+  // ⚠️ 利用時の注意事項（4状態を順番に切り替えるボタン）
+  // ---------------------------------------------------------
+  const USAGE_STATES = [
+    { value: "不明", label: "不明" },
+    { value: "制限なし", label: "🙆🏻‍♀️ 制限なし" },
+    { value: "条件付き可", label: "⚠️ 条件付き可" },
+    { value: "禁止・不可", label: "🚫 禁止・不可" }
+  ];
+  const USAGE_ITEMS_ENTRY = [["age", "年齢制限"], ["tattoo", "タトゥー・刺青"], ["tattoo_sticker", "→ シールペイント・タトゥーシールも対象"], ["pet", "ペット同伴"], ["sick", "体調不良者"], ["period", "生理中"], ["pregnant", "妊娠中"], ["chronic", "持病"], ["diaper", "おむつ着用者"], ["drunk", "泥酔者"], ["yakuza", "暴力団関係者"]];
+  const USAGE_ITEMS_INSIDE = [["photo", "写真撮影"], ["video", "動画撮影"], ["smartphone", "スマートフォン使用"], ["smartwatch", "スマートウォッチ着用"], ["food", "飲食物持ち込み"], ["alcohol", "酒類持ち込み"], ["bath_goods", "浴室用品の持ち込み"], ["toys", "浮き輪・おもちゃ持ち込み"], ["swimsuit", "水着着用"], ["smoking", "館内喫煙"], ["reentry", "再入館"]];
+
+  function setUsageToggle(btn, value) {
+    let idx = USAGE_STATES.findIndex((s) => s.value === value);
+    if (idx < 0) idx = 0;
+    btn.dataset.state = String(idx);
+    btn.textContent = USAGE_STATES[idx].label;
+  }
+
+  function refreshUsageAge() {
+    const btn = document.querySelector('.usage-toggle[data-usage-key="age"]');
+    const wrap = $("usageAgeWrap");
+    if (!btn || !wrap) return;
+    wrap.classList.toggle("hidden", !["2", "3"].includes(btn.dataset.state));
+  }
+
+  function resetUsageToggles() {
+    document.querySelectorAll(".usage-toggle").forEach((btn) => setUsageToggle(btn, "不明"));
+    refreshUsageAge();
+  }
+
+  function collectUsageNotice() {
+    const out = {};
+    document.querySelectorAll(".usage-toggle").forEach((btn) => {
+      const v = USAGE_STATES[Number(btn.dataset.state) || 0].value;
+      if (v !== "不明") out[btn.dataset.usageKey] = v;
+    });
+    return out;
+  }
+
+  function populateUsageNotice(item) {
+    const data = item && item.usage_notice && typeof item.usage_notice === "object" ? item.usage_notice : {};
+    document.querySelectorAll(".usage-toggle").forEach((btn) => setUsageToggle(btn, data[btn.dataset.usageKey] || "不明"));
+    setValue("usageAgeLimit", item ? item.usage_age_limit : "");
+    setValue("usageNoticeNote", item ? item.usage_notice_note : "");
+    refreshUsageAge();
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest(".usage-toggle");
+    if (!btn) return;
+    setUsageToggle(btn, USAGE_STATES[((Number(btn.dataset.state) || 0) + 1) % USAGE_STATES.length].value);
+    refreshUsageAge();
+    btn.dispatchEvent(new Event("input", { bubbles: true })); // 下書き保存などに変更を知らせる
+  });
+
+  function usageNoticeDetailHTML(item) {
+    const data = item.usage_notice && typeof item.usage_notice === "object" ? item.usage_notice : {};
+    const cls = { "制限なし": "u-free", "条件付き可": "u-cond", "禁止・不可": "u-ban" };
+    const label = { "制限なし": "🙆🏻‍♀️ 制限なし", "条件付き可": "⚠️ 条件付き可", "禁止・不可": "🚫 禁止・不可" };
+    const rows = (list) => list
+      .filter(([k]) => data[k] && data[k] !== "不明")
+      .map(([k, l]) => {
+        const age = k === "age" && item.usage_age_limit != null && item.usage_age_limit !== "" && ["条件付き可", "禁止・不可"].includes(data[k])
+          ? `（${escapeHtml(String(item.usage_age_limit))}歳まで）` : "";
+        return `<div class="usage-detail-row"><span>${escapeHtml(l.replace(/^→ /, "→ "))}</span><span class="usage-chip ${cls[data[k]] || ""}">${label[data[k]] || escapeHtml(data[k])}${age}</span></div>`;
+      }).join("");
+    const entry = rows(USAGE_ITEMS_ENTRY);
+    const inside = rows(USAGE_ITEMS_INSIDE);
+    return `
+      ${detailSubhead("⚠️ 利用時の注意事項")}
+      <p class="field-subtitle">入館・利用制限</p>
+      ${entry || `<p class="detail-note-tight">情報がありません。</p>`}
+      <p class="field-subtitle">館内利用時</p>
+      ${inside || `<p class="detail-note-tight">情報がありません。</p>`}
+      ${item.usage_notice_note ? `<p class="detail-note">${escapeHtml(item.usage_notice_note)}</p>` : ""}
+    `;
   }
 
   function normalizeNameForMatch(str) {
@@ -8193,6 +8279,7 @@
     if (!form) return;
 
     form.reset();
+    resetUsageToggles();
 
     if ($("genderCommonModeToggle")) $("genderCommonModeToggle").checked = true;
     applyGenderCommonModeUI();

@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261129p">
+<link rel="stylesheet" href="styles.css?v=20261129q">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -1266,6 +1266,35 @@
 <button type="button" class="secondary" data-quickdate-prefix="childInfoCheck" data-quickdate-offset="-1">昨日</button>
 <button type="button" class="secondary" data-quickdate-prefix="childInfoCheck" data-quickdate-offset="-2">一昨日</button>
 </div>
+</fieldset>
+
+<fieldset class="full compact-top usage-notice"><legend>⚠️ 利用時の注意事項</legend>
+<p class="note-inline">※ボタンを押すたびに「不明 → 制限なし → 条件付き可 → 禁止・不可」と切り替わります</p>
+<p class="field-title">入館・利用制限</p>
+<div class="usage-row"><span class="usage-label">年齢制限</span><button type="button" class="usage-toggle" data-usage-key="age" data-state="0">不明</button><span class="usage-age hidden" id="usageAgeWrap"><input type="number" id="usageAgeLimit" min="0" max="120" inputmode="numeric" placeholder="例：3"><span>歳まで</span></span></div>
+<div class="usage-row"><span class="usage-label">タトゥー・刺青</span><button type="button" class="usage-toggle" data-usage-key="tattoo" data-state="0">不明</button></div>
+<div class="usage-row usage-sub"><span class="usage-label">→ シールペイント・タトゥーシールも対象</span><button type="button" class="usage-toggle" data-usage-key="tattoo_sticker" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">ペット同伴</span><button type="button" class="usage-toggle" data-usage-key="pet" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">体調不良者</span><button type="button" class="usage-toggle" data-usage-key="sick" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">生理中</span><button type="button" class="usage-toggle" data-usage-key="period" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">妊娠中</span><button type="button" class="usage-toggle" data-usage-key="pregnant" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">持病</span><button type="button" class="usage-toggle" data-usage-key="chronic" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">おむつ着用者</span><button type="button" class="usage-toggle" data-usage-key="diaper" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">泥酔者</span><button type="button" class="usage-toggle" data-usage-key="drunk" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">暴力団関係者</span><button type="button" class="usage-toggle" data-usage-key="yakuza" data-state="0">不明</button></div>
+<p class="field-title">館内利用時</p>
+<div class="usage-row"><span class="usage-label">写真撮影</span><button type="button" class="usage-toggle" data-usage-key="photo" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">動画撮影</span><button type="button" class="usage-toggle" data-usage-key="video" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">スマートフォン使用</span><button type="button" class="usage-toggle" data-usage-key="smartphone" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">スマートウォッチ着用</span><button type="button" class="usage-toggle" data-usage-key="smartwatch" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">飲食物持ち込み</span><button type="button" class="usage-toggle" data-usage-key="food" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">酒類持ち込み</span><button type="button" class="usage-toggle" data-usage-key="alcohol" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">浴室用品の持ち込み</span><button type="button" class="usage-toggle" data-usage-key="bath_goods" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">浮き輪・おもちゃ持ち込み</span><button type="button" class="usage-toggle" data-usage-key="toys" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">水着着用</span><button type="button" class="usage-toggle" data-usage-key="swimsuit" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">館内喫煙</span><button type="button" class="usage-toggle" data-usage-key="smoking" data-state="0">不明</button></div>
+<div class="usage-row"><span class="usage-label">再入館</span><button type="button" class="usage-toggle" data-usage-key="reentry" data-state="0">不明</button></div>
+<label class="full compact-top">補足（条件の内容など）<textarea id="usageNoticeNote" rows="3" placeholder="例：タトゥーは小さいものならシールで隠せば可"></textarea></label>
 </fieldset>
 
 </section>
@@ -3941,7 +3970,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261129p"></script>
+<script src="app.js?v=20261129q"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
