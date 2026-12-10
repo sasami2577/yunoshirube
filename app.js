@@ -7431,50 +7431,74 @@
   }
 
   // 1つの列（スクロールして中央の行を選ぶ）
+  // ※ スクロール中の処理を最小限にして、カクつきや固まりを防ぐ
   function wheelMakeColumn(host, onSettle) {
     const col = document.createElement("div");
     col.className = "wheel-col";
     col.tabIndex = 0;
     col.setAttribute("role", "listbox");
     host.appendChild(col);
-    const state = { col, values: [], index: 0, timer: null };
-    const indexFromScroll = () => Math.max(0, Math.min(state.values.length - 1, Math.round(col.scrollTop / WHEEL_ITEM_H)));
-    const mark = () => {
-      col.querySelectorAll(".wheel-item").forEach((el, i) => {
-        const on = i === state.index;
-        el.classList.toggle("is-selected", on);
-        el.setAttribute("aria-selected", on ? "true" : "false");
+    const state = { col, values: [], index: 0, timer: null, raf: 0, items: [] };
+    const clampIndex = (i) => Math.max(0, Math.min(state.values.length - 1, i));
+    const select = (i) => {
+      if (i === state.index && state.items[i] && state.items[i].classList.contains("is-selected")) return;
+      state.items.forEach((el, k) => {
+        if (el.classList.contains("is-selected") && k !== i) { el.classList.remove("is-selected"); el.setAttribute("aria-selected", "false"); }
       });
-    };
-    state.mark = mark;
-    state.scrollTo = (index, smooth) => {
-      const i = Math.max(0, Math.min(state.values.length - 1, index));
       state.index = i;
-      mark();
+      const el = state.items[i];
+      if (el) { el.classList.add("is-selected"); el.setAttribute("aria-selected", "true"); }
+    };
+    const makeItem = (v, i) => {
+      const it = document.createElement("div");
+      it.className = "wheel-item";
+      it.dataset.index = String(i);
+      it.setAttribute("role", "option");
+      it.textContent = v.label;
+      return it;
+    };
+    state.scrollTo = (index, smooth) => {
+      const i = clampIndex(index);
+      select(i);
       col.scrollTo({ top: i * WHEEL_ITEM_H, behavior: smooth ? "smooth" : "auto" });
     };
     state.setValues = (values, index) => {
       state.values = values;
-      col.innerHTML = "";
+      col.textContent = "";
+      const frag = document.createDocumentFragment();
       const pad = () => { const d = document.createElement("div"); d.className = "wheel-pad"; return d; };
-      col.appendChild(pad());
-      values.forEach((v, i) => {
-        const it = document.createElement("div");
-        it.className = "wheel-item";
-        it.dataset.index = String(i);
-        it.setAttribute("role", "option");
-        it.textContent = v.label;
-        col.appendChild(it);
-      });
-      col.appendChild(pad());
+      frag.appendChild(pad());
+      state.items = values.map((v, i) => { const it = makeItem(v, i); frag.appendChild(it); return it; });
+      frag.appendChild(pad());
+      col.appendChild(frag);
       state.scrollTo(index, false);
     };
+    // 日の列：月が変わって日数だけ変わる時、スクロール位置を保ったまま末尾を増減する（作り直さない）
+    state.resize = (values) => {
+      const old = state.values.length;
+      state.values = values;
+      if (values.length > old) {
+        const lastPad = col.lastElementChild;
+        for (let i = old; i < values.length; i++) {
+          const it = makeItem(values[i], i);
+          col.insertBefore(it, lastPad);
+          state.items.push(it);
+        }
+      } else if (values.length < old) {
+        for (let i = old - 1; i >= values.length; i--) { state.items[i].remove(); state.items.pop(); }
+        if (state.index > values.length - 1) state.scrollTo(values.length - 1, false);
+      }
+    };
     col.addEventListener("scroll", () => {
-      const idx = indexFromScroll();
-      if (idx !== state.index) { state.index = idx; mark(); }
+      if (state.raf) return;
+      state.raf = requestAnimationFrame(() => {
+        state.raf = 0;
+        const i = clampIndex(Math.round(col.scrollTop / WHEEL_ITEM_H));
+        if (i !== state.index) select(i);
+      });
       clearTimeout(state.timer);
-      state.timer = setTimeout(() => onSettle && onSettle(state.index), 120);
-    });
+      state.timer = setTimeout(() => onSettle && onSettle(state.index), 160);
+    }, { passive: true });
     col.addEventListener("click", (e) => {
       const it = e.target.closest(".wheel-item");
       if (it) state.scrollTo(Number(it.dataset.index), true);
@@ -7530,7 +7554,7 @@
     const months = wheelRange(1, 12).map((v) => ({ value: v, label: `${v}月` }));
     const daysFor = (y, m) => wheelRange(1, wheelDaysInMonth(y, m)).map((v) => ({ value: v, label: `${v}日` }));
 
-    const host = openWheelSheet({ title: field.dataset.dateTitle || "日付を選択", showToday: true });
+    const host = openWheelSheet({ title: field.dataset.dateTitle || "日付を選択", showToday: !["springAnalysis", "legionella"].includes(prefix) });
     const yCol = wheelMakeColumn(host, () => rebuildDays());
     const mCol = wheelMakeColumn(host, () => rebuildDays());
     const dCol = wheelMakeColumn(host, null);
@@ -7538,8 +7562,7 @@
     function rebuildDays() {
       const y = yCol.value(), m = mCol.value();
       const list = daysFor(y, m);
-      const keep = Math.min(dCol.value() || day, list.length); // 31日→30日の月に変えた時などは、末日に合わせる
-      if (list.length !== dCol.values.length) dCol.setValues(list, keep - 1);
+      if (list.length !== dCol.values.length) dCol.resize(list);
     }
     yCol.setValues(years, years.findIndex((v) => v.value === year));
     mCol.setValues(months, month - 1);
@@ -7563,7 +7586,7 @@
       const yi = years.findIndex((v) => v.value === t.getFullYear());
       if (yi >= 0) yCol.scrollTo(yi, true);
       mCol.scrollTo(t.getMonth(), true);
-      setTimeout(() => { dCol.setValues(daysFor(t.getFullYear(), t.getMonth() + 1), t.getDate() - 1); }, 260);
+      setTimeout(() => { dCol.resize(daysFor(t.getFullYear(), t.getMonth() + 1)); dCol.scrollTo(t.getDate() - 1, true); }, 260);
     };
     yCol.col.focus({ preventScroll: true });
   }
