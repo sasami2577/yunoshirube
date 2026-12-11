@@ -551,3 +551,22 @@ html[data-ui-scale] .site-footer{display:block}
 .detail-item.tri-row dt{flex:1 1 auto;min-width:0;font-size:0.875rem;color:#221c17;font-weight:400}
 .detail-item.tri-row dd{flex:none;margin:0}
 .usage-detail-row>span:first-child{flex:1 1 auto;min-width:0}
+
+/* 見出しの下線：基本は黄色、男性は青、女性はピンク */
+.detail-section{--hl:#f2c94c}
+.detail-section[data-tab$="-male"]{--hl:#6bb8e6}
+.detail-section[data-tab$="-female"]{--hl:#f2a1c0}
+.detail-section h3{padding-bottom:8px;border-bottom:3px solid var(--hl)}
+.detail-section .detail-subhead{padding-bottom:5px;border-bottom:2px solid var(--hl)}
+.detail-section .field-subtitle{padding-bottom:4px;border-bottom:2px solid var(--hl)}
+/* 基本情報などの「項目名／値」1行表示 */
+.detail-info-row{align-items:center}
+.detail-info-row .dir-label{flex:0 0 auto;max-width:48%;font-size:0.875rem}
+.detail-info-row .dir-value{flex:1 1 auto;min-width:0;text-align:right;font-weight:600;font-size:0.875rem;line-height:1.5;word-break:break-word}
+.detail-info-row .dir-value .detail-tags{justify-content:flex-end;margin:0}
+.detail-info-row .dir-value .badge,.detail-info-row .dir-value .business-badge{vertical-align:middle}
+.detail-info-row .dir-value a{font-weight:700}
+.detail-info-row .dir-label{white-space:nowrap;max-width:none}
+.detail-info-row .dir-label+.dir-value{padding-left:10px}
+.detail-section .detail-info-row + .detail-subhead,.detail-section .detail-info-row + .detail-gap + .detail-subhead{margin-top:20px}
+.detail-section .usage-detail-row.detail-info-row:last-child{border-bottom:0}

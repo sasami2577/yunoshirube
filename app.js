@@ -4402,6 +4402,18 @@
     `;
   }
 
+  // 「左：項目名／右：値」の1行表示（利用時の注意事項・不明/あり/なしと同じ見た目）
+  const DETAIL_UNKNOWN_CHIP = `<span class="usage-chip u-unknown">🤷🏻‍♀️ 不明</span>`;
+  function detailRow(label, valueHtml) {
+    return `<div class="usage-detail-row detail-info-row"><span class="dir-label">${label}</span><span class="dir-value">${valueHtml || DETAIL_UNKNOWN_CHIP}</span></div>`;
+  }
+  // 「ラベル：値」の形の文字列(HTML)を1行表示に変える
+  function detailRowFromText(html) {
+    const i = html.indexOf("：");
+    if (i < 0) return detailRow(html, "");
+    return detailRow(html.slice(0, i), html.slice(i + 1));
+  }
+
   function detailTags(list) {
     if (!Array.isArray(list) || !list.length) return "";
     return `
@@ -4840,13 +4852,8 @@
         <section class="detail-section" data-tab="basic">
           <h3>🏷️ 基本情報</h3>
 
-          ${detailSubhead("🏢 施設業態")}
-          ${renderBusinessTypeBadge(item.business_type)}
-
-          <div class="detail-gap"></div>
-
-          ${detailSubhead("📝 利用条件")}
-          ${detailTags(item.usage) || `<p class="detail-note">情報がありません。</p>`}
+          ${detailRow("🏢 施設業態", item.business_type ? renderBusinessTypeBadge(item.business_type) : "")}
+          ${detailRow("📝 利用条件", detailTags(item.usage))}
 
           ${detailSubhead("📍 住所")}
           <p class="detail-note">${item.address ? escapeHtml(item.address) : "情報がありません。"}</p>
@@ -4865,36 +4872,27 @@
                 : ""
           }
 
+          ${detailRow("🚉 最寄り駅", item.nearest_station ? escapeHtml(item.nearest_station) : "")}
+
           ${detailSubhead("🚶‍♀️ アクセス方法")}
-          ${
-            item.nearest_station
-              ? `${detailSubhead("🚉 最寄り駅")}<p class="detail-note">${escapeHtml(item.nearest_station)}</p>`
-              : ""
-          }
           <p class="detail-note">${item.access_method ? escapeHtml(item.access_method) : "情報がありません。"}</p>
 
-          ${detailSubhead("📞 電話番号")}
-          <p class="detail-note">${
-            item.phone
-              ? `<a class="detail-phone" href="tel:${escapeHtml(item.phone.replace(/[^0-9+]/g, ""))}">${escapeHtml(item.phone)}</a>`
-              : "情報がありません。"
-          }</p>
+          ${detailRow("📞 電話番号", item.phone ? `<a class="detail-phone" href="tel:${escapeHtml(item.phone.replace(/[^0-9+]/g, ""))}">${escapeHtml(item.phone)}</a>` : "")}
 
           <div class="detail-gap"></div>
 
           ${detailSubhead("🕒 営業時間")}
-          <div class="detail-grid">
-            ${detailField("営業時間", hours)}
-            ${detailField("最終受付", ft(item.last_entry))}
-          </div>
+          ${detailRow("営業時間", hours ? escapeHtml(hours) : "")}
+          ${detailRow("最終受付", ft(item.last_entry) ? escapeHtml(ft(item.last_entry)) : "")}
           ${
             hoursSectionEnabled(item, "weekday") && item.weekday_hours_overrides && Object.keys(item.weekday_hours_overrides).length
-              ? `<p class="detail-note">🗓 ${Object.entries(item.weekday_hours_overrides)
-                  .map(([day, t]) => `${escapeHtml(day === "祝" ? "祝日" : `${day}曜`)}：${escapeHtml(ft(t.open) || "?")}〜${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
-                  .join("　")}</p>`
+              ? `${Object.entries(item.weekday_hours_overrides)
+                  .map(([day, t]) => `🗓 ${escapeHtml(day === "祝" ? "祝日" : `${day}曜`)}：${escapeHtml(ft(t.open) || "?")}〜${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
+                  .map(detailRowFromText)
+                  .join("")}`
               : ""
           }
-          ${pauseRangeText(item.pause_start_time, item.pause_end_time) ? `<p class="detail-note">⏸ 休止時間：${escapeHtml(pauseRangeText(item.pause_start_time, item.pause_end_time))}</p>` : ""}
+          ${pauseRangeText(item.pause_start_time, item.pause_end_time) ? detailRow("⏸ 休止時間", escapeHtml(pauseRangeText(item.pause_start_time, item.pause_end_time))) : ""}
           ${item.hours_note ? `<p class="detail-note">${escapeHtml(item.hours_note)}</p>` : ""}
           ${(() => {
             const daysSuffix = (days) =>
@@ -4939,21 +4937,18 @@
               ] : [])
             ].filter(Boolean);
 
-            return rows.map((r) => `<p class="detail-note">${r}</p>`).join("");
+            return rows.map(detailRowFromText).join("");
           })()}
 
           ${detailSubhead("🗓 定休日")}
           ${(() => {
             const closedTags = getClosedDayTags(item);
-
-            return closedTags.length
-              ? detailTags(closedTags)
-              : `<p class="detail-note">情報がありません。</p>`;
+            return detailRow("定休日", closedTags.length ? detailTags(closedTags) : "");
           })()}
-          ${item.closed_days_note ? `<p class="detail-note">${escapeHtml(item.closed_days_note)}</p>` : ""}
-          ${item.closed_holiday_rule ? `<p class="detail-note">🎌 ${escapeHtml(item.closed_holiday_rule)}</p>` : ""}
-          ${item.closed_day_pattern_note ? `<p class="detail-note">${escapeHtml(item.closed_day_pattern_note)}</p>` : ""}
-          ${item.is_temp_closed && item.temp_closed_detail ? `<p class="detail-note">${escapeHtml(item.temp_closed_detail)}</p>` : ""}
+          ${item.closed_days_note ? detailRow("📝 補足", escapeHtml(item.closed_days_note)) : ""}
+          ${item.closed_holiday_rule ? detailRow("🎌 祝日", escapeHtml(item.closed_holiday_rule)) : ""}
+          ${item.closed_day_pattern_note ? detailRow("🔁 定休日のパターン", escapeHtml(item.closed_day_pattern_note)) : ""}
+          ${item.is_temp_closed && item.temp_closed_detail ? detailRow("🚧 臨時休業", escapeHtml(item.temp_closed_detail)) : ""}
 
           ${
             item.notice_info || item.event_info
