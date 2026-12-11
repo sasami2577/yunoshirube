@@ -491,3 +491,22 @@ html[data-ui-scale] .site-footer{display:block}
 .photo-badge.ok{background:#e3f0ff;color:#1f5fa8}
 .photo-badge.ng{background:#fde8e6;color:#b5473c}
 .photo-del{display:block;margin-top:4px;padding:3px 8px;border:1px solid #e1dcd7;background:#fff;border-radius:8px;font-size:0.6875rem;cursor:pointer}
+
+/* 削除ボタンの文字が見えなかった問題の修正 */
+.photo-del{color:#403730;font-weight:700;font-family:inherit;line-height:1.4;width:100%;padding:6px 8px;font-size:0.75rem}
+.my-photo{width:112px}.my-photo img{width:112px;height:84px}
+/* 詳細：ジャンプボタン・ギャラリー */
+.detail-jump{margin:18px 0 6px}
+.detail-jump button,.more-photos-button{width:100%;padding:13px 14px;border-radius:12px;font:inherit;font-weight:800;font-size:0.875rem;cursor:pointer}
+#morePhotosWrap{margin-top:14px}#morePhotosWrap.hidden{display:none}
+.photo-gallery{position:fixed;inset:0;z-index:5000;background:rgba(20,15,10,.6);display:flex;align-items:flex-end;justify-content:center}
+.photo-gallery-sheet{background:#fff;width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px;-webkit-overflow-scrolling:touch}
+.photo-gallery-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.photo-gallery-close{background:none;border:0;font-size:1.25rem;color:#403730;cursor:pointer;padding:6px 10px}
+.photo-gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.photo-gallery-item{padding:0;border:0;background:#efe8e2;border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:4/3}
+.photo-gallery-item img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-gallery-note{margin:12px 0 0;font-size:0.75rem;color:#807972}
+.photo-lightbox{position:fixed;inset:0;z-index:5100;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:12px}
+.photo-lightbox.hidden{display:none}
+.photo-lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}

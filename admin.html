@@ -358,6 +358,12 @@
   function showDashboard() {
     $("loginScreen").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
+    // 前回開いていたタブを復元（更新しても「承認待ち」に戻らない）
+    try {
+      const saved = localStorage.getItem("adminActivePanel");
+      const savedBtn = saved && document.querySelector(`.tab-btn[data-panel="${saved}"]`);
+      if (savedBtn && !savedBtn.classList.contains("active")) savedBtn.click();
+    } catch (e) {}
     loadPending();
     loadHistory();
     loadReports();
@@ -655,6 +661,7 @@
       document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
       $(btn.dataset.panel).classList.add("active");
+      try { localStorage.setItem("adminActivePanel", btn.dataset.panel); } catch (e) {}
       if (btn.dataset.panel === "analyticsPanel") loadAnalytics();
     });
   });

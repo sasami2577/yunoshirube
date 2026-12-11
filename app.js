@@ -4930,6 +4930,10 @@
               : ""
           }
 
+          <div class="detail-jump">
+            <button type="button" class="secondary" data-jump-tab="user">⭐️ ユーザー評価・投稿写真はこちら</button>
+          </div>
+
           ${
             item.note
               ? `
@@ -6165,6 +6169,9 @@
           })()}
           <p class="field-title">📝 みんなの感想</p>
           <div id="onsenReviewsList" class="reviews-list"><p class="detail-note-tight">読み込んでいます…</p></div>
+          <div id="morePhotosWrap" class="hidden">
+            <button type="button" id="morePhotosButton" class="secondary more-photos-button">📷 投稿された他の写真も見る</button>
+          </div>
         </section>
 
         <!-- 地図情報 -->
@@ -6472,6 +6479,34 @@
     }
   }
 
+
+  // 投稿された写真の一覧（ギャラリー）
+  function openPhotoGallery() {
+    const urls = window.__detailPhotos || [];
+    if (!urls.length) return;
+    document.getElementById("photoGallery")?.remove();
+    const root = document.createElement("div");
+    root.id = "photoGallery";
+    root.className = "photo-gallery";
+    root.innerHTML = `
+      <div class="photo-gallery-sheet" role="dialog" aria-label="投稿された写真">
+        <div class="photo-gallery-head"><strong>📷 投稿された写真（${urls.length}枚）</strong><button type="button" class="photo-gallery-close" aria-label="閉じる">✕</button></div>
+        <div class="photo-gallery-grid">${urls.map((u) => `<button type="button" class="photo-gallery-item" data-url="${escapeHtml(u)}"><img src="${escapeHtml(u)}" alt="投稿写真" loading="lazy"></button>`).join("")}</div>
+        <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。</p>
+      </div>
+      <div class="photo-lightbox hidden"><img alt="拡大した写真"></div>`;
+    document.body.appendChild(root);
+    document.body.classList.add("modal-open");
+    const close = () => { root.remove(); document.body.classList.remove("modal-open"); };
+    const box = root.querySelector(".photo-lightbox");
+    root.addEventListener("click", (e) => {
+      if (e.target === root || e.target.closest(".photo-gallery-close")) { close(); return; }
+      const item = e.target.closest(".photo-gallery-item");
+      if (item) { box.querySelector("img").src = item.dataset.url; box.classList.remove("hidden"); return; }
+      if (e.target.closest(".photo-lightbox")) box.classList.add("hidden");
+    });
+  }
+
   // 詳細画面の一番上に、掲載中の写真を1枚表示する
   async function loadDetailHeroPhoto(onsenId) {
     const box = $("detailHeroPhoto");
@@ -6483,8 +6518,10 @@
         .eq("onsen_id", String(onsenId))
         .eq("status", "approved")
         .order("approved_at", { ascending: false, nullsFirst: false })
-        .limit(1);
+        .limit(60);
       if (error || !data || !data.length) return;
+      window.__detailPhotos = data.map((p) => photoPublicUrl(p.storage_path)).filter(Boolean);
+      if (data.length >= 2) $("morePhotosWrap")?.classList.remove("hidden");
       const url = photoPublicUrl(data[0].storage_path);
       if (!url) return;
       const img = new Image();
@@ -6590,14 +6627,23 @@
       return;
     }
 
+    window.__detailPhotos = [];
     detailView.innerHTML = renderDetailHTML(item);
     loadOnsenReviews(item.id);
     loadDetailHeroPhoto(item.id);
+    $("morePhotosButton")?.addEventListener("click", openPhotoGallery);
 
     document.querySelectorAll("#detailTabBar .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchDetailTab(btn.dataset.tabTarget, { keepPosition: true }));
     });
     switchDetailTab("basic");
+    detailView.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchDetailTab(btn.dataset.jumpTab);
+        const bar = $("detailTabBar");
+        if (bar) window.scrollTo({ top: Math.max(0, bar.getBoundingClientRect().top + window.scrollY - 8), behavior: "smooth" });
+      });
+    });
 
     $("detailBack")?.addEventListener("click", () => {
       location.hash = "";
