@@ -2025,6 +2025,7 @@
     document.querySelectorAll(`input[name="${name}"]`).forEach((el) => {
       el.checked = el.value === val;
     });
+    refreshTriToggles();
   }
 
   function setCheckboxGroup(name, knownValues, values, otherCheckId, otherInputId) {
@@ -2208,6 +2209,7 @@
 
   function updateConditionalGroups() {
     refreshWheelFields();
+    refreshTriToggles();
     updateSpringPhNatureUI(null);
     Object.values(HOURS_SECTIONS).forEach((s) => {
       $(s.wrap)?.classList.toggle("hidden", !checkedBool(s.check));
@@ -6639,6 +6641,69 @@
     } catch (e) { /* 写真が出せなくても詳細画面はそのまま表示 */ }
   }
 
+
+  // ---------------------------------------------------------
+  // 「不明／あり／なし」の3択を、押すたびに切り替わるトグルボタンにする
+  //   （料金・決済方法 〜 駐車場 タブ）。中身は元のラジオボタンのままなので、
+  //   保存・読み込み・男女共通入力・条件表示は今まで通り動きます。
+  // ---------------------------------------------------------
+  const TRI_STATES = [
+    { value: "不明", label: "❔ 不明" },
+    { value: "あり", label: "🙆🏻‍♀️ あり" },
+    { value: "なし", label: "🙅🏻‍♀️ なし" }
+  ];
+  const TRI_TAB_ORDER = ["price", "onsen", "facility-male", "facility-female", "sauna-male", "sauna-female",
+    "amenity-male", "amenity-female", "locker-male", "locker-female", "toilet", "dining", "rest-massage", "rental-misc", "parking"];
+
+  function refreshTriToggles() {
+    document.querySelectorAll(".tri-toggle").forEach((btn) => {
+      const checked = document.querySelector(`input[type="radio"][name="${btn.dataset.triName}"]:checked`);
+      let idx = checked ? TRI_STATES.findIndex((s) => s.value === checked.value) : 0;
+      if (idx < 0) idx = 0;
+      if (btn.dataset.state !== String(idx)) btn.dataset.state = String(idx);
+      if (btn.textContent !== TRI_STATES[idx].label) btn.textContent = TRI_STATES[idx].label;
+    });
+  }
+
+  function initTriToggles() {
+    TRI_TAB_ORDER.forEach((tab) => {
+      document.querySelectorAll(`section[data-tab="${tab}"]`).forEach((section) => {
+        const names = [...new Set([...section.querySelectorAll('input[type="radio"]')].map((r) => r.name))];
+        names.forEach((name) => {
+          const radios = [...section.querySelectorAll(`input[type="radio"][name="${name}"]`)];
+          if (radios.length !== 3 || radios.map((r) => r.value).join("|") !== "不明|あり|なし") return;
+          const box = radios[0].closest(".checks");
+          if (!box || box.querySelectorAll('input[type="radio"]').length !== 3 || box.dataset.triDone) return;
+          box.dataset.triDone = "1";
+          box.classList.add("tri-source");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tri-toggle";
+          btn.dataset.triName = name;
+          btn.dataset.state = "0";
+          btn.textContent = TRI_STATES[0].label;
+          box.after(btn);
+        });
+      });
+    });
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest && e.target.closest(".tri-toggle");
+      if (!btn) return;
+      const checked = document.querySelector(`input[type="radio"][name="${btn.dataset.triName}"]:checked`);
+      const cur = checked ? Math.max(0, TRI_STATES.findIndex((s) => s.value === checked.value)) : 0;
+      const next = TRI_STATES[(cur + 1) % TRI_STATES.length].value;
+      const target = [...document.querySelectorAll(`input[type="radio"][name="${btn.dataset.triName}"]`)].find((r) => r.value === next);
+      if (!target) return;
+      target.checked = true;
+      target.dispatchEvent(new Event("input", { bubbles: true }));
+      target.dispatchEvent(new Event("change", { bubbles: true })); // 男女共通入力・条件表示・下書き保存に知らせる
+      refreshTriToggles();
+    });
+    // 元のラジオが画面操作以外（読み込み・リセット・共通入力）で変わった時も表示を合わせる
+    document.addEventListener("change", (e) => { if (e.target && e.target.type === "radio") refreshTriToggles(); });
+    refreshTriToggles();
+  }
+
   function normalizeNameForMatch(str) {
     return String(str || "")
       .toLowerCase()
@@ -9338,6 +9403,7 @@
       });
     });
 
+    initTriToggles();
     ["photoAgreeFacility", "photoAgreeOwn", "photoAgreePrivacy"].forEach((id) => $(id)?.addEventListener("change", updatePhotoSubmitState));
     $("photoFile")?.addEventListener("change", () => {
       addPhotoFiles($("photoFile").files);
