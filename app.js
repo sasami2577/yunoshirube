@@ -8328,6 +8328,19 @@
     // 入力エラーがあれば、メッセージと修正箇所を表示して止める
     if (validateFormUI({ jump: true }).length) return;
 
+    // 写真が選ばれたまま「登録する／更新する」を押した場合：写真は別ボタンで送る仕組みなので、取りこぼさないよう確認する
+    const pendingPhoto = ($("photoFile")?.files || [])[0];
+    if (pendingPhoto && supabaseClient && currentUser && editingId) {
+      const agreed = $("photoAgreeFacility")?.checked && $("photoAgreeOwn")?.checked && $("photoAgreePrivacy")?.checked;
+      if (agreed) {
+        if (confirm("選んだ写真がまだ投稿されていません。\n施設情報の保存と一緒に、写真も投稿しますか？\n\nOK：写真も投稿する\nキャンセル：写真は投稿せず、保存だけ続ける")) {
+          await submitFacilityPhoto();
+        }
+      } else if (!confirm("写真が選ばれていますが、確認事項の3つのチェックが済んでいないため、写真は投稿されません。\nこのまま施設情報の保存を続けますか？")) {
+        return;
+      }
+    }
+
     let item;
     try {
       item = collectFormData();
