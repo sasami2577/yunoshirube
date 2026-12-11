@@ -4783,7 +4783,7 @@
         <button type="button" class="tab-btn" data-tab-target="rest-massage">休憩スペース・マッサージ</button>
         <button type="button" class="tab-btn" data-tab-target="rental-misc">レンタルスペース・その他の施設</button>
         <button type="button" class="tab-btn" data-tab-target="parking">駐車場</button>
-        <button type="button" class="tab-btn" data-tab-target="user">ユーザー情報・地図情報</button>
+        <button type="button" class="tab-btn" data-tab-target="user">ユーザー情報</button>
       </div>
       <div class="detail-body">
 
@@ -4806,12 +4806,14 @@
               ? `
                 <div class="detail-mini-map">
                   <iframe src="https://www.google.com/maps?q=${encodeURIComponent(`${item.lat},${item.lng}`)}&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="${escapeHtml(item.name || "地図")}"></iframe>
-                  <a class="detail-mini-map-overlay" href="https://www.google.com/maps?q=${encodeURIComponent(`${item.lat},${item.lng}`)}" target="_blank" rel="noopener" aria-label="地図を全画面で開く">
-                    <span class="detail-mini-map-hint">🗺 タップで全画面の地図を開く</span>
+                  <a class="detail-mini-map-overlay" href="${item.google_maps_url ? escapeHtml(item.google_maps_url) : `https://www.google.com/maps?q=${encodeURIComponent(`${item.lat},${item.lng}`)}`}" target="_blank" rel="noopener" aria-label="Googleマップを開く">
+                    <span class="detail-mini-map-hint">🗺 タップでGoogleマップを開く</span>
                   </a>
                 </div>
               `
-              : ""
+              : item.google_maps_url
+                ? `<p class="detail-links"><a href="${escapeHtml(item.google_maps_url)}" target="_blank" rel="noopener">🗺 タップでGoogleマップを開く</a></p>`
+                : ""
           }
 
           ${detailSubhead("🚶‍♀️ アクセス方法")}
@@ -6170,35 +6172,9 @@
           <p class="field-title">📝 みんなの感想</p>
           <div id="onsenReviewsList" class="reviews-list"><p class="detail-note-tight">読み込んでいます…</p></div>
           <div id="morePhotosWrap" class="hidden">
-            <button type="button" id="morePhotosButton" class="secondary more-photos-button">📷 投稿された他の写真も見る</button>
+            <button type="button" id="morePhotosButton" class="secondary more-photos-button">📷 投稿された写真を見る</button>
           </div>
         </section>
-
-        <!-- 地図情報 -->
-        ${
-          item.lat != null || item.lng != null || item.google_maps_url
-            ? `
-              <section class="detail-section" data-tab="user">
-                <h3>地図情報</h3>
-                <div class="detail-grid">
-                  ${detailField("緯度", item.lat)}
-                  ${detailField("経度", item.lng)}
-                </div>
-                <p class="detail-links">
-                  ${
-                    item.google_maps_url || (item.lat != null && item.lng != null)
-                      ? `<a href="${
-                          item.google_maps_url
-                            ? escapeHtml(item.google_maps_url)
-                            : `https://www.google.com/maps?q=${escapeHtml(item.lat)},${escapeHtml(item.lng)}`
-                        }" target="_blank" rel="noopener">Googleマップで見る</a>`
-                      : ""
-                  }
-                </p>
-              </section>
-            `
-            : ""
-        }
 
       </div>
     `;
@@ -6339,6 +6315,8 @@
   const PHOTO_BUCKET = "facility-photos";
   const PHOTO_MAX_SIDE = 1600;
   const PHOTO_MAX_BYTES = 20 * 1024 * 1024;
+  const PHOTO_MAX_BATCH = 10;
+  let photoSelection = []; // 投稿前に選んだ写真 [{ file, url }]
 
   function photoPublicUrl(path) {
     if (!supabaseClient || !path) return "";
@@ -6412,7 +6390,7 @@
     if (!btn) return;
     const ready = !!(supabaseClient && currentUser && editingId) &&
       $("photoAgreeFacility")?.checked && $("photoAgreeOwn")?.checked && $("photoAgreePrivacy")?.checked &&
-      ($("photoFile")?.files || []).length > 0;
+      photoSelection.length > 0;
     btn.disabled = !ready || btn.dataset.busy === "1";
   }
 
@@ -6427,72 +6405,160 @@
     loadMyFacilityPhotos();
   }
 
+  function renderPhotoPreviews() {
+    const box = $("photoPreviewList");
+    if (box) {
+      box.innerHTML = photoSelection.map((p, i) => `
+        <div class="photo-preview-item">
+          <img src="${p.url}" alt="選んだ写真 ${i + 1}">
+          <button type="button" class="photo-preview-remove" data-photo-remove="${i}" aria-label="この写真を外す">✕</button>
+        </div>`).join("");
+    }
+    const btn = $("photoSubmitButton");
+    if (btn) btn.textContent = photoSelection.length > 1 ? `📤 選んだ ${photoSelection.length} 枚の写真を投稿する` : "📤 選んだ写真を投稿する";
+    updatePhotoSubmitState();
+  }
+
+  function addPhotoFiles(fileList) {
+    const msg = $("photoPostMessage");
+    let skipped = 0, tooMany = false;
+    Array.from(fileList || []).forEach((f) => {
+      if (!/^image\//.test(f.type)) { skipped++; return; }
+      if (f.size > PHOTO_MAX_BYTES) { skipped++; return; }
+      if (photoSelection.some((p) => p.file.name === f.name && p.file.size === f.size && p.file.lastModified === f.lastModified)) return;
+      if (photoSelection.length >= PHOTO_MAX_BATCH) { tooMany = true; return; }
+      photoSelection.push({ file: f, url: URL.createObjectURL(f) });
+    });
+    if (msg) {
+      msg.textContent = tooMany ? `1回に投稿できるのは${PHOTO_MAX_BATCH}枚までです。` : skipped ? "画像ではないファイル、または大きすぎるファイル（20MB超）は除きました。" : "";
+    }
+    renderPhotoPreviews();
+  }
+
   function clearPhotoPostInputs() {
     ["photoAgreeFacility", "photoAgreeOwn", "photoAgreePrivacy"].forEach((id) => { if ($(id)) $(id).checked = false; });
     if ($("photoFile")) $("photoFile").value = "";
-    const pv = $("photoPreview");
-    if (pv) { if (pv.dataset.url) URL.revokeObjectURL(pv.dataset.url); pv.removeAttribute("src"); pv.dataset.url = ""; pv.classList.add("hidden"); }
-    updatePhotoSubmitState();
+    photoSelection.forEach((p) => URL.revokeObjectURL(p.url));
+    photoSelection = [];
+    renderPhotoPreviews();
   }
 
   async function submitFacilityPhoto() {
     const btn = $("photoSubmitButton");
     const msg = $("photoPostMessage");
     const setMsg = (t) => { if (msg) msg.textContent = t; };
-    const file = ($("photoFile")?.files || [])[0];
-    if (!supabaseClient || !currentUser || !editingId || !file) return;
+    if (!supabaseClient || !currentUser || !editingId || !photoSelection.length) return;
     if (!$("photoAgreeFacility").checked || !$("photoAgreeOwn").checked || !$("photoAgreePrivacy").checked) {
       setMsg("3つの確認事項すべてにチェックしてください。");
       return;
     }
-    if (!/^image\//.test(file.type)) { setMsg("画像ファイルを選んでください。"); return; }
-    if (file.size > PHOTO_MAX_BYTES) { setMsg("ファイルが大きすぎます（20MBまで）。"); return; }
 
     btn.dataset.busy = "1";
     btn.disabled = true;
-    setMsg("アップロード中です…");
-    let path = "";
-    try {
-      const blob = await compressImageFile(file);
-      const uid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-      path = `${currentUser.id}/${uid}.jpg`;
-      const up = await supabaseClient.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
-      if (up.error) throw up.error;
-      const ins = await supabaseClient.from("onsen_photos").insert({
-        onsen_id: String(editingId),
-        user_id: currentUser.id,
-        storage_path: path,
-        status: "pending"
-      });
-      if (ins.error) {
-        await supabaseClient.storage.from(PHOTO_BUCKET).remove([path]);
-        throw ins.error;
+    const targets = photoSelection.slice();
+    let done = 0;
+    let lastError = "";
+    for (let i = 0; i < targets.length; i++) {
+      setMsg(`アップロード中です…（${i + 1} / ${targets.length}）`);
+      const target = targets[i];
+      let path = "";
+      try {
+        const blob = await compressImageFile(target.file);
+        const uid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+        path = `${currentUser.id}/${uid}.jpg`;
+        const up = await supabaseClient.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+        if (up.error) throw up.error;
+        const ins = await supabaseClient.from("onsen_photos").insert({
+          onsen_id: String(editingId),
+          user_id: currentUser.id,
+          storage_path: path,
+          status: "pending"
+        });
+        if (ins.error) {
+          await supabaseClient.storage.from(PHOTO_BUCKET).remove([path]);
+          throw ins.error;
+        }
+        done++;
+        // 投稿できた写真は、選択中の一覧から外す
+        const idx = photoSelection.indexOf(target);
+        if (idx >= 0) { URL.revokeObjectURL(target.url); photoSelection.splice(idx, 1); }
+      } catch (error) {
+        const m = String(error && error.message || "");
+        lastError = /row-level security|policy/i.test(m)
+          ? "審査待ちの写真がたまっているため、これ以上は投稿できません（審査待ちは10枚までです）。"
+          : (m || "不明なエラー");
+        break;
       }
-      setMsg("投稿しました。管理者が確認したあとに掲載されます。ありがとうございます！");
-      clearPhotoPostInputs();
-      loadMyFacilityPhotos();
-    } catch (error) {
-      setMsg(`投稿できませんでした：${error.message || "不明なエラー"}`);
-    } finally {
-      btn.dataset.busy = "0";
-      updatePhotoSubmitState();
     }
+    renderPhotoPreviews();
+    if (lastError) {
+      setMsg(`${done}枚投稿しました。残りは投稿できませんでした：${lastError}`);
+    } else {
+      setMsg(`${done}枚の写真を投稿しました。管理者が確認したあとに掲載されます。ありがとうございます！`);
+      ["photoAgreeFacility", "photoAgreeOwn", "photoAgreePrivacy"].forEach((id) => { if ($(id)) $(id).checked = false; });
+    }
+    if (done) loadMyFacilityPhotos();
+    btn.dataset.busy = "0";
+    updatePhotoSubmitState();
   }
 
+  // 投稿された写真の一覧（ギャラリー）＋ いいね
+  const likeLabel = (n) => `👍🏻 ${Number(n) || 0} いいね`;
 
-  // 投稿された写真の一覧（ギャラリー）
-  function openPhotoGallery() {
-    const urls = window.__detailPhotos || [];
-    if (!urls.length) return;
+  async function togglePhotoLike(btn) {
+    const id = btn.dataset.likeId;
+    if (!supabaseClient || !id) return;
+    if (!currentUser) {
+      alert("いいねするにはログインが必要です。");
+      openAuthModal();
+      return;
+    }
+    if (btn.dataset.busy === "1") return;
+    btn.dataset.busy = "1";
+    const photo = (window.__detailPhotos || []).find((p) => String(p.id) === String(id));
+    const wasLiked = btn.classList.contains("liked");
+    const apply = (liked) => {
+      btn.classList.toggle("liked", liked);
+      if (photo) { photo.liked = liked; photo.likes = Math.max(0, (photo.likes || 0) + (liked === wasLiked ? 0 : liked ? 1 : -1)); }
+      btn.textContent = likeLabel(photo ? photo.likes : 0);
+    };
+    apply(!wasLiked);
+    const res = wasLiked
+      ? await supabaseClient.from("onsen_photo_likes").delete().eq("photo_id", id).eq("user_id", currentUser.id)
+      : await supabaseClient.from("onsen_photo_likes").insert({ photo_id: id, user_id: currentUser.id });
+    if (res.error) {
+      apply(wasLiked);
+      alert(`いいねできませんでした：${res.error.message || "不明なエラー"}`);
+    }
+    btn.dataset.busy = "0";
+  }
+
+  async function openPhotoGallery() {
+    const photos = window.__detailPhotos || [];
+    if (!photos.length) return;
+    // 自分がいいね済みの写真を調べる
+    if (supabaseClient && currentUser) {
+      try {
+        const { data } = await supabaseClient.from("onsen_photo_likes").select("photo_id").eq("user_id", currentUser.id).in("photo_id", photos.map((p) => p.id));
+        const mine = new Set((data || []).map((r) => String(r.photo_id)));
+        photos.forEach((p) => { p.liked = mine.has(String(p.id)); });
+      } catch (e) { /* いいね済み表示ができなくても一覧は見られる */ }
+    } else {
+      photos.forEach((p) => { p.liked = false; });
+    }
     document.getElementById("photoGallery")?.remove();
     const root = document.createElement("div");
     root.id = "photoGallery";
     root.className = "photo-gallery";
     root.innerHTML = `
       <div class="photo-gallery-sheet" role="dialog" aria-label="投稿された写真">
-        <div class="photo-gallery-head"><strong>📷 投稿された写真（${urls.length}枚）</strong><button type="button" class="photo-gallery-close" aria-label="閉じる">✕</button></div>
-        <div class="photo-gallery-grid">${urls.map((u) => `<button type="button" class="photo-gallery-item" data-url="${escapeHtml(u)}"><img src="${escapeHtml(u)}" alt="投稿写真" loading="lazy"></button>`).join("")}</div>
-        <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。</p>
+        <div class="photo-gallery-head"><strong>📷 投稿された写真（${photos.length}枚）</strong><button type="button" class="photo-gallery-close" aria-label="閉じる">✕</button></div>
+        <div class="photo-gallery-grid">${photos.map((p) => `
+          <div class="photo-gallery-cell">
+            <button type="button" class="photo-gallery-item" data-url="${escapeHtml(p.url)}"><img src="${escapeHtml(p.url)}" alt="投稿写真" loading="lazy"></button>
+            <button type="button" class="photo-like${p.liked ? " liked" : ""}" data-like-id="${escapeHtml(String(p.id))}">${likeLabel(p.likes)}</button>
+          </div>`).join("")}</div>
+        <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。気に入った写真には「いいね」を押せます（ログインが必要です）。</p>
       </div>
       <div class="photo-lightbox hidden"><img alt="拡大した写真"></div>`;
     document.body.appendChild(root);
@@ -6500,6 +6566,8 @@
     const close = () => { root.remove(); document.body.classList.remove("modal-open"); };
     const box = root.querySelector(".photo-lightbox");
     root.addEventListener("click", (e) => {
+      const like = e.target.closest(".photo-like");
+      if (like) { togglePhotoLike(like); return; }
       if (e.target === root || e.target.closest(".photo-gallery-close")) { close(); return; }
       const item = e.target.closest(".photo-gallery-item");
       if (item) { box.querySelector("img").src = item.dataset.url; box.classList.remove("hidden"); return; }
@@ -6512,16 +6580,20 @@
     const box = $("detailHeroPhoto");
     if (!box || !supabaseClient || onsenId == null) return;
     try {
-      const { data, error } = await supabaseClient
+      const fetchPhotos = (cols) => supabaseClient
         .from("onsen_photos")
-        .select("storage_path")
+        .select(cols)
         .eq("onsen_id", String(onsenId))
         .eq("status", "approved")
         .order("approved_at", { ascending: false, nullsFirst: false })
         .limit(60);
+      let { data, error } = await fetchPhotos("id, storage_path, like_count");
+      if (error) ({ data, error } = await fetchPhotos("id, storage_path")); // いいね用の列がまだ無い場合
       if (error || !data || !data.length) return;
-      window.__detailPhotos = data.map((p) => photoPublicUrl(p.storage_path)).filter(Boolean);
-      if (data.length >= 2) $("morePhotosWrap")?.classList.remove("hidden");
+      window.__detailPhotos = data
+        .map((p) => ({ id: p.id, url: photoPublicUrl(p.storage_path), likes: p.like_count || 0, liked: false }))
+        .filter((p) => p.url);
+      $("morePhotosWrap")?.classList.remove("hidden");
       const url = photoPublicUrl(data[0].storage_path);
       if (!url) return;
       const img = new Image();
@@ -8375,7 +8447,7 @@
     if (validateFormUI({ jump: true }).length) return;
 
     // 写真が選ばれたまま「登録する／更新する」を押した場合：写真は別ボタンで送る仕組みなので、取りこぼさないよう確認する
-    const pendingPhoto = ($("photoFile")?.files || [])[0];
+    const pendingPhoto = photoSelection.length > 0;
     if (pendingPhoto && supabaseClient && currentUser && editingId) {
       const agreed = $("photoAgreeFacility")?.checked && $("photoAgreeOwn")?.checked && $("photoAgreePrivacy")?.checked;
       if (agreed) {
@@ -9243,15 +9315,17 @@
 
     ["photoAgreeFacility", "photoAgreeOwn", "photoAgreePrivacy"].forEach((id) => $(id)?.addEventListener("change", updatePhotoSubmitState));
     $("photoFile")?.addEventListener("change", () => {
-      const f = ($("photoFile").files || [])[0];
-      const pv = $("photoPreview");
-      if (pv) {
-        if (pv.dataset.url) URL.revokeObjectURL(pv.dataset.url);
-        if (f) { const u = URL.createObjectURL(f); pv.dataset.url = u; pv.src = u; pv.classList.remove("hidden"); }
-        else { pv.removeAttribute("src"); pv.dataset.url = ""; pv.classList.add("hidden"); }
-      }
+      addPhotoFiles($("photoFile").files);
+      $("photoFile").value = ""; // 同じ写真をもう一度選べるように、選択欄は空に戻す
+    });
+    $("photoPreviewList")?.addEventListener("click", (e) => {
+      const rm = e.target.closest("[data-photo-remove]");
+      if (!rm) return;
+      const i = Number(rm.dataset.photoRemove);
+      const [removed] = photoSelection.splice(i, 1);
+      if (removed) URL.revokeObjectURL(removed.url);
       if ($("photoPostMessage")) $("photoPostMessage").textContent = "";
-      updatePhotoSubmitState();
+      renderPhotoPreviews();
     });
     $("photoSubmitButton")?.addEventListener("click", submitFacilityPhoto);
     $("myPhotoList")?.addEventListener("click", async (e) => {
