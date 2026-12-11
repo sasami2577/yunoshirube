@@ -520,3 +520,18 @@ html[data-ui-scale] .site-footer{display:block}
 .photo-gallery-cell{display:flex;flex-direction:column;gap:6px}
 .photo-like{width:100%;padding:8px 6px;border-radius:99px;border:1px solid #e1dcd7;background:#f2efed;color:#403730;font:inherit;font-size:0.8125rem;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .photo-like.liked{background:#fff1e0;border-color:#f0c48a;color:#8a4a0f}
+
+/* 編集画面の固定ヘッダー（薄い水色・白文字・1列） */
+.editing-bar-wrap{position:sticky;top:-20px;height:0;z-index:45}
+.editing-bar{position:absolute;left:-24px;right:-24px;top:0;display:none;align-items:center;padding:9px 16px;background:#6bb8e6;color:#fff;font-weight:800;font-size:0.875rem;text-shadow:0 1px 2px rgba(0,60,100,.35);box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap;overflow:hidden}
+.editing-bar.show{display:flex}
+.editing-bar span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.editing-bar[data-len="2"]{font-size:0.8125rem}.editing-bar[data-len="3"]{font-size:0.75rem}
+@media(max-width:600px){.editing-bar{left:-16px;right:-16px}}
+/* 詳細画面の固定ヘッダー（薄い黄色・白文字・1列、施設名のみ2行まで） */
+.detail-sticky-bar{position:fixed;left:0;right:0;top:0;z-index:900;display:none;align-items:center;gap:8px;padding:7px 12px;background:#e9bb45;color:#fff;font-weight:800;text-shadow:0 1px 2px rgba(90,60,0,.4);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.detail-sticky-bar.show{display:flex}
+.dsb-place{flex:none;font-size:0.6875rem;white-space:nowrap}
+.dsb-name{flex:1 1 auto;min-width:0;font-size:0.875rem;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-align:center}
+.dsb-name[data-len="2"]{font-size:0.8125rem}.dsb-name[data-len="3"]{font-size:0.75rem}
+.detail-sticky-bar .status-badge{flex:none;margin:0;padding:3px 9px;font-size:0.6875rem;text-shadow:none;white-space:nowrap}

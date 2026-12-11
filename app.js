@@ -4755,6 +4755,11 @@
           }
         </div>
       </div>
+      <div class="detail-sticky-bar" id="detailStickyBar" aria-hidden="true">
+        ${place ? `<span class="dsb-place">📍${escapeHtml(place)}</span>` : ""}
+        <span class="dsb-name" data-len="${(item.name || "名称未設定").length > 18 ? 3 : (item.name || "名称未設定").length > 12 ? 2 : 1}">${escapeHtml(item.name || "名称未設定")}</span>
+        ${status ? `<span class="status-badge ${status.className}">${escapeHtml(status.label)}</span>` : ""}
+      </div>
       <div class="detail-hero-photo hidden" id="detailHeroPhoto"></div>
       <div class="detail-heading-block">
         ${place ? `<p class="detail-location">📍 ${escapeHtml(place)}</p>` : ""}
@@ -6179,6 +6184,26 @@
       </div>
     `;
   }
+
+  // 詳細画面：施設名の見出しが画面から出たら、上部に「📍地域 施設名 営業状態」を固定表示
+  function updateDetailStickyBar() {
+    const bar = $("detailStickyBar");
+    const view = $("detailView");
+    if (!bar) return;
+    if (!view || view.classList.contains("hidden")) { bar.classList.remove("show"); return; }
+    const head = document.querySelector("#detailView .detail-heading-block");
+    const siteHeader = document.querySelector("body > header, header");
+    const headerBottom = siteHeader ? Math.max(0, siteHeader.getBoundingClientRect().bottom) : 0;
+    bar.style.top = `${headerBottom}px`;
+    const passed = head ? head.getBoundingClientRect().bottom < headerBottom + 4 : false;
+    bar.classList.toggle("show", passed);
+  }
+  let detailStickyTick = false;
+  window.addEventListener("scroll", () => {
+    if (detailStickyTick) return;
+    detailStickyTick = true;
+    requestAnimationFrame(() => { detailStickyTick = false; updateDetailStickyBar(); });
+  }, { passive: true });
 
   function switchDetailTab(tabKey, { keepPosition = false } = {}) {
     const bar = $("detailTabBar");
@@ -9349,6 +9374,7 @@
 
     // 絞り込み検索モーダル
     // ご意見・アイデアフォーム
+    $("name")?.addEventListener("input", updateEditingBar);
     $("is24Hours")?.addEventListener("change", (event) => {
       setNormalHoursHidden(event.target.checked);
     });
@@ -9356,6 +9382,7 @@
     const dialogEl = document.querySelector("#modal .dialog");
     dialogEl?.addEventListener("scroll", () => {
       $("scrollToTopButton")?.classList.toggle("hidden", dialogEl.scrollTop < 400);
+      updateEditingBar();
     });
     $("scrollToTopButton")?.addEventListener("click", () => {
       dialogEl?.scrollTo({ top: 0, behavior: "smooth" });
@@ -9789,6 +9816,27 @@
     });
   });
 
+  // 編集画面：スクロールしたら上部に「現在 〇〇 編集中…」を固定表示
+  function updateEditingBar() {
+    const dlg = document.querySelector("#modal .dialog");
+    const bar = $("editingBar");
+    const text = $("editingBarText");
+    if (!dlg || !bar || !text) return;
+    const show = dlg.scrollTop > 120;
+    bar.classList.toggle("show", show);
+    if (!show) return;
+    // ダイアログの余白に合わせて、画面の端いっぱいに広げる
+    const cs = getComputedStyle(dlg);
+    const wrap = bar.parentElement;
+    if (wrap) wrap.style.top = `-${cs.paddingTop}`;
+    bar.style.left = `-${cs.paddingLeft}`;
+    bar.style.right = `-${cs.paddingRight}`;
+    const name = (($("name") && $("name").value) || "").trim() || "新しい施設";
+    const label = `現在　${name}　編集中…✍🏻️`;
+    if (text.textContent !== label) text.textContent = label;
+    bar.dataset.len = String(name.length > 18 ? 3 : name.length > 12 ? 2 : 1);
+  }
+
   function closeModal() {
     const modal = $("modal");
     if (!modal) return;
@@ -9798,6 +9846,7 @@
     document.body.classList.remove("modal-open");
     document.querySelector("#modal .dialog")?.scrollTo(0, 0);
     $("scrollToTopButton")?.classList.add("hidden");
+    $("editingBar")?.classList.remove("show");
 
     // 編集状態やフォームの内容が残らないよう、閉じるたびに初期状態へ戻す
     editingId = null;
