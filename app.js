@@ -4356,15 +4356,37 @@
       "あり": { cls: "u-free", label: "🙆🏻‍♀️ あり" },
       "なし": { cls: "u-ban", label: "🙅🏻‍♀️ なし" }
     };
-    root.querySelectorAll(".detail-item dd, .detail-note-tight, .detail-note").forEach((el) => {
-      if (el.children.length) return;
-      const m = map[(el.textContent || "").trim()];
-      if (!m) return;
-      el.textContent = "";
+    const makeChip = (text) => {
       const chip = document.createElement("span");
-      chip.className = `usage-chip ${m.cls}`;
-      chip.textContent = m.label;
-      el.appendChild(chip);
+      chip.className = `usage-chip ${map[text].cls}`;
+      chip.textContent = map[text].label;
+      return chip;
+    };
+    // ① 「項目名：値」の並び → 左に項目名・右にラベル（利用時の注意事項と同じ行表示）
+    root.querySelectorAll(".detail-item").forEach((item) => {
+      const dt = item.querySelector("dt");
+      const dd = item.querySelector("dd");
+      if (!dt || !dd || dd.children.length) return;
+      const text = (dd.textContent || "").trim();
+      if (!map[text]) return;
+      dd.textContent = "";
+      dd.appendChild(makeChip(text));
+      item.classList.add("tri-row");
+    });
+    // ② 「小見出し＋値だけの1行」の並び → 同じく1行表示にまとめる
+    root.querySelectorAll("h4.detail-subhead").forEach((head) => {
+      const next = head.nextElementSibling;
+      if (!next || !/(^|\s)detail-note(-tight)?(\s|$)/.test(next.className) || next.children.length) return;
+      const text = (next.textContent || "").trim();
+      if (!map[text]) return;
+      const row = document.createElement("div");
+      row.className = "usage-detail-row";
+      const label = document.createElement("span");
+      label.textContent = head.textContent;
+      row.appendChild(label);
+      row.appendChild(makeChip(text));
+      head.replaceWith(row);
+      next.remove();
     });
   }
 

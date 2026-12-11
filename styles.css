@@ -545,3 +545,9 @@ html[data-ui-scale] .site-footer{display:block}
 
 .usage-chip.u-unknown{background:#f2efed;color:#807972;border-color:#e1dcd7}
 .detail-item dd .usage-chip{display:inline-block}
+
+/* 詳細画面：不明／あり／なし を「利用時の注意事項」と同じ行表示にそろえる */
+.detail-grid .detail-item.tri-row,.detail-item.tri-row{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #eee5df}
+.detail-item.tri-row dt{flex:1 1 auto;min-width:0;font-size:0.875rem;color:#221c17;font-weight:400}
+.detail-item.tri-row dd{flex:none;margin:0}
+.usage-detail-row>span:first-child{flex:1 1 auto;min-width:0}
