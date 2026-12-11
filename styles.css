@@ -542,3 +542,6 @@ html[data-ui-scale] .site-footer{display:block}
 .tri-toggle[data-state="1"]{background:#e3f0ff;color:#1f5fa8;border-color:#b9d6f5}
 .tri-toggle[data-state="2"]{background:#fde8e6;color:#b5473c;border-color:#f0c9c5}
 .dialog form .tri-toggle{width:auto;min-width:132px;margin-top:2px}
+
+.usage-chip.u-unknown{background:#f2efed;color:#807972;border-color:#e1dcd7}
+.detail-item dd .usage-chip{display:inline-block}

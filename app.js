@@ -4348,6 +4348,26 @@
     `;
   }
 
+  // 詳細画面：値がちょうど「不明／あり／なし」の項目を、絵文字・色付きのラベルにする
+  function decorateTriValues(root) {
+    if (!root) return;
+    const map = {
+      "不明": { cls: "u-unknown", label: "🤷🏻‍♀️ 不明" },
+      "あり": { cls: "u-free", label: "🙆🏻‍♀️ あり" },
+      "なし": { cls: "u-ban", label: "🙅🏻‍♀️ なし" }
+    };
+    root.querySelectorAll(".detail-item dd, .detail-note-tight, .detail-note").forEach((el) => {
+      if (el.children.length) return;
+      const m = map[(el.textContent || "").trim()];
+      if (!m) return;
+      el.textContent = "";
+      const chip = document.createElement("span");
+      chip.className = `usage-chip ${m.cls}`;
+      chip.textContent = m.label;
+      el.appendChild(chip);
+    });
+  }
+
   function detailPhoneField(label, phone) {
     if (!phone) return "";
 
@@ -6648,7 +6668,7 @@
   //   保存・読み込み・男女共通入力・条件表示は今まで通り動きます。
   // ---------------------------------------------------------
   const TRI_STATES = [
-    { value: "不明", label: "❔ 不明" },
+    { value: "不明", label: "🤷🏻‍♀️ 不明" },
     { value: "あり", label: "🙆🏻‍♀️ あり" },
     { value: "なし", label: "🙅🏻‍♀️ なし" }
   ];
@@ -6791,6 +6811,7 @@
 
     window.__detailPhotos = [];
     detailView.innerHTML = renderDetailHTML(item);
+    decorateTriValues(detailView);
     loadOnsenReviews(item.id);
     loadDetailHeroPhoto(item.id);
     $("morePhotosButton")?.addEventListener("click", openPhotoGallery);
