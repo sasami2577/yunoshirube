@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261212c">
+<link rel="stylesheet" href="styles.css?v=20261213a">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -1595,8 +1595,6 @@
 
 <div class="hidden" id="maleColdBathDetailWrap">
 
-<label class="full">💧 水風呂の個数<input id="maleColdBathCount" type="number" min="0" placeholder="例：2"></label>
-
 <fieldset class="full compact-top"><legend>💧 水風呂の形状</legend><div class="checks">
 <label><input type="checkbox" name="maleColdBathShape" value="一般的タイプ">一般的タイプ</label>
 <label><input type="checkbox" name="maleColdBathShape" value="浅めタイプ">浅めタイプ</label>
@@ -1607,12 +1605,21 @@
 </div>
 </fieldset>
 
+<label class="full">💧 水風呂の個数<input id="maleColdBathCount" type="number" min="0" placeholder="例：2"></label>
+
 <fieldset class="full compact-top"><legend>💧 水風呂の設置場所</legend><div class="checks">
 <label><input type="checkbox" name="maleColdBathLocation" value="屋内">屋内</label>
 <label><input type="checkbox" name="maleColdBathLocation" value="屋外">屋外</label>
 <label><input type="checkbox" name="maleColdBathLocation" value="両方設置">両方設置</label>
 </div>
 </fieldset>
+
+<div class="grid two compact-top">
+<label>🌡 水風呂の温度（℃・下限）<input id="maleColdBathTempMin" type="number" step="0.1"></label>
+<label>🌡 水風呂の温度（℃・上限）<input id="maleColdBathTempMax" type="number" step="0.1"></label>
+<label>👤 水風呂の定員（人）<input id="maleColdBathCapacity" type="number" min="0"></label>
+<label>💧 水風呂の深さ（およそ cm）<input id="maleColdBathDepth" type="number" min="0"></label>
+</div>
 
 <fieldset class="full compact-top"><legend>💧 水風呂の水源</legend><div class="checks">
 <label><input type="checkbox" name="maleColdBathSource" value="水道水">水道水</label>
@@ -1643,13 +1650,6 @@
 </div>
 <input type="text" id="maleColdBathFlowOther" class="hidden compact-top" placeholder="その他の内容を入力">
 </fieldset>
-
-<div class="grid two compact-top">
-<label>🌡 水風呂の温度（℃・下限）<input id="maleColdBathTempMin" type="number" step="0.1"></label>
-<label>🌡 水風呂の温度（℃・上限）<input id="maleColdBathTempMax" type="number" step="0.1"></label>
-<label>👤 水風呂の定員（人）<input id="maleColdBathCapacity" type="number" min="0"></label>
-<label>💧 水風呂の深さ（およそ cm）<input id="maleColdBathDepth" type="number" min="0"></label>
-</div>
 
 <fieldset class="full compact-top"><legend>🚿 冷水シャワー</legend>
 <div class="checks">
@@ -2121,8 +2121,6 @@
 
 <div class="hidden" id="femaleColdBathDetailWrap">
 
-<label class="full">💧 水風呂の個数<input id="femaleColdBathCount" type="number" min="0" placeholder="例：2"></label>
-
 <fieldset class="full compact-top"><legend>💧 水風呂の形状</legend><div class="checks">
 <label><input type="checkbox" name="femaleColdBathShape" value="一般的タイプ">一般的タイプ</label>
 <label><input type="checkbox" name="femaleColdBathShape" value="浅めタイプ">浅めタイプ</label>
@@ -2133,12 +2131,21 @@
 </div>
 </fieldset>
 
+<label class="full">💧 水風呂の個数<input id="femaleColdBathCount" type="number" min="0" placeholder="例：2"></label>
+
 <fieldset class="full compact-top"><legend>💧 水風呂の設置場所</legend><div class="checks">
 <label><input type="checkbox" name="femaleColdBathLocation" value="屋内">屋内</label>
 <label><input type="checkbox" name="femaleColdBathLocation" value="屋外">屋外</label>
 <label><input type="checkbox" name="femaleColdBathLocation" value="両方設置">両方設置</label>
 </div>
 </fieldset>
+
+<div class="grid two compact-top">
+<label>🌡 水風呂の温度（℃・下限）<input id="femaleColdBathTempMin" type="number" step="0.1"></label>
+<label>🌡 水風呂の温度（℃・上限）<input id="femaleColdBathTempMax" type="number" step="0.1"></label>
+<label>👤 水風呂の定員（人）<input id="femaleColdBathCapacity" type="number" min="0"></label>
+<label>💧 水風呂の深さ（およそ cm）<input id="femaleColdBathDepth" type="number" min="0"></label>
+</div>
 
 <fieldset class="full compact-top"><legend>💧 水風呂の水源</legend><div class="checks">
 <label><input type="checkbox" name="femaleColdBathSource" value="水道水">水道水</label>
@@ -2169,13 +2176,6 @@
 </div>
 <input type="text" id="femaleColdBathFlowOther" class="hidden compact-top" placeholder="その他の内容を入力">
 </fieldset>
-
-<div class="grid two compact-top">
-<label>🌡 水風呂の温度（℃・下限）<input id="femaleColdBathTempMin" type="number" step="0.1"></label>
-<label>🌡 水風呂の温度（℃・上限）<input id="femaleColdBathTempMax" type="number" step="0.1"></label>
-<label>👤 水風呂の定員（人）<input id="femaleColdBathCapacity" type="number" min="0"></label>
-<label>💧 水風呂の深さ（およそ cm）<input id="femaleColdBathDepth" type="number" min="0"></label>
-</div>
 
 <fieldset class="full compact-top"><legend>🚿 冷水シャワー</legend>
 <div class="checks">
@@ -4124,7 +4124,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261212c"></script>
+<script src="app.js?v=20261213a"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

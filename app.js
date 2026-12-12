@@ -5658,8 +5658,12 @@
             ${detailField("💧 水風呂", item.cold_bath_availability_male)}
           </div>
           ${item.cold_bath_availability_male === "あり" ? `
+          <p class="field-subtitle">💧 水風呂の形状</p>
+          ${detailTags(item.cold_bath_shape_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          <div class="detail-grid">${detailField("💧 水風呂の個数", item.cold_bath_count_male != null ? `${item.cold_bath_count_male}個` : "")}</div>
+          <p class="field-subtitle">💧 水風呂の設置場所</p>
+          ${detailTags(item.cold_bath_location_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-grid">
-            ${detailField("💧 水風呂の個数", item.cold_bath_count_male != null ? `${item.cold_bath_count_male}個` : "")}
             ${detailField(
               "🌡 水風呂の温度",
               item.cold_bath_temp_min_male != null || item.cold_bath_temp_max_male != null
@@ -5668,19 +5672,17 @@
             )}
             ${detailField("👤 水風呂の定員", item.cold_bath_capacity_male != null ? `${item.cold_bath_capacity_male}人` : "")}
             ${detailField("💧 水風呂の深さ", item.cold_bath_depth_male != null ? `およそ${item.cold_bath_depth_male}cm` : "")}
-            ${detailField("🚿 冷水シャワー", item.cold_shower_male)}
-            ${detailField("💦 打たせ水", item.cold_bath_falling_water_male)}
           </div>
-          <p class="field-subtitle">💧 水風呂の形状</p>
-          ${detailTags(item.cold_bath_shape_male) || `<p class="detail-note-tight">情報がありません。</p>`}
-          <p class="field-subtitle">💧 水風呂の設置場所</p>
-          ${detailTags(item.cold_bath_location_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💧 水風呂の水源</p>
           ${detailTags(item.cold_bath_source_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💧 水風呂の冷却方法</p>
           ${detailTags(item.cold_bath_cooling_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💧 水風呂の水流</p>
           ${detailTags(item.cold_bath_flow_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          <div class="detail-grid">
+            ${detailField("🚿 冷水シャワー", item.cold_shower_male)}
+            ${detailField("💦 打たせ水", item.cold_bath_falling_water_male)}
+          </div>
           ${item.cold_bath_note_male ? `<p class="detail-note">${escapeHtml(item.cold_bath_note_male)}</p>` : ""}
           ` : ""}
           </div>
@@ -5692,12 +5694,10 @@
           </div>
           ${item.tonoi_space_male === "あり" ? `
           ${detailSubhead("🌿 外気浴・内気浴")}
-          <div class="detail-grid">
-            ${detailField("🌿 外気浴", item.outdoor_male)}
-            ${detailField("🌿 内気浴", item.indoor_bathing_male)}
-          </div>
+          <div class="detail-grid">${detailField("🌿 外気浴", item.outdoor_male)}</div>
           ${item.outdoor_male === "あり" ? `<p class="field-subtitle">→ 外気浴の設置場所</p>` : ""}
           ${detailTags(item.outdoor_location_male)}
+          <div class="detail-grid">${detailField("🌿 内気浴", item.indoor_bathing_male)}</div>
           ${item.indoor_bathing_male === "あり" ? `<p class="field-subtitle">→ 内気浴の設置場所</p>` : ""}
           ${detailTags(item.indoor_location_male)}
 
@@ -5873,8 +5873,12 @@
             ${detailField("💧 水風呂", item.cold_bath_availability_female)}
           </div>
           ${item.cold_bath_availability_female === "あり" ? `
+          <p class="field-subtitle">💧 水風呂の形状</p>
+          ${detailTags(item.cold_bath_shape_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          <div class="detail-grid">${detailField("💧 水風呂の個数", item.cold_bath_count_female != null ? `${item.cold_bath_count_female}個` : "")}</div>
+          <p class="field-subtitle">💧 水風呂の設置場所</p>
+          ${detailTags(item.cold_bath_location_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-grid">
-            ${detailField("💧 水風呂の個数", item.cold_bath_count_female != null ? `${item.cold_bath_count_female}個` : "")}
             ${detailField(
               "🌡 水風呂の温度",
               item.cold_bath_temp_min_female != null || item.cold_bath_temp_max_female != null
@@ -5883,19 +5887,17 @@
             )}
             ${detailField("👤 水風呂の定員", item.cold_bath_capacity_female != null ? `${item.cold_bath_capacity_female}人` : "")}
             ${detailField("💧 水風呂の深さ", item.cold_bath_depth_female != null ? `およそ${item.cold_bath_depth_female}cm` : "")}
-            ${detailField("🚿 冷水シャワー", item.cold_shower_female)}
-            ${detailField("💦 打たせ水", item.cold_bath_falling_water_female)}
           </div>
-          <p class="field-subtitle">💧 水風呂の形状</p>
-          ${detailTags(item.cold_bath_shape_female) || `<p class="detail-note-tight">情報がありません。</p>`}
-          <p class="field-subtitle">💧 水風呂の設置場所</p>
-          ${detailTags(item.cold_bath_location_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💧 水風呂の水源</p>
           ${detailTags(item.cold_bath_source_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💧 水風呂の冷却方法</p>
           ${detailTags(item.cold_bath_cooling_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💧 水風呂の水流</p>
           ${detailTags(item.cold_bath_flow_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          <div class="detail-grid">
+            ${detailField("🚿 冷水シャワー", item.cold_shower_female)}
+            ${detailField("💦 打たせ水", item.cold_bath_falling_water_female)}
+          </div>
           ${item.cold_bath_note_female ? `<p class="detail-note">${escapeHtml(item.cold_bath_note_female)}</p>` : ""}
           ` : ""}
           </div>
@@ -5907,12 +5909,10 @@
           </div>
           ${item.tonoi_space_female === "あり" ? `
           ${detailSubhead("🌿 外気浴・内気浴")}
-          <div class="detail-grid">
-            ${detailField("🌿 外気浴", item.outdoor_female)}
-            ${detailField("🌿 内気浴", item.indoor_bathing_female)}
-          </div>
+          <div class="detail-grid">${detailField("🌿 外気浴", item.outdoor_female)}</div>
           ${item.outdoor_female === "あり" ? `<p class="field-subtitle">→ 外気浴の設置場所</p>` : ""}
           ${detailTags(item.outdoor_location_female)}
+          <div class="detail-grid">${detailField("🌿 内気浴", item.indoor_bathing_female)}</div>
           ${item.indoor_bathing_female === "あり" ? `<p class="field-subtitle">→ 内気浴の設置場所</p>` : ""}
           ${detailTags(item.indoor_location_female)}
 
