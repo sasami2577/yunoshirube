@@ -661,7 +661,7 @@
     );
   }
 
-  function collectFeeRows(containerId) {
+  function collectFeeRows(containerId, fallbackCategory = "料金") {
     const rows = $(containerId);
     if (!rows) return [];
 
@@ -674,7 +674,7 @@
       // 料金が未入力の行は保存しない（区分だけの空行を除外）
       if (!amount) return;
 
-      result.push({ category: category || "料金", amount: Number(amount) });
+      result.push({ category: category || fallbackCategory, amount: Number(amount) });
     });
 
     return result;
@@ -1078,6 +1078,19 @@
       bath_fees: collectFeeRows("bathFeeRows"),
       ticket_fees: collectTicketFeeRows("ticketFeeRows"),
       disability_fees: collectFeeRows("disabilityFeeRows"),
+      private_bath_fees: collectFeeRows("privateBathFeeRows", "家族・貸切風呂"),
+      private_bath_duration: numberValue("pbDuration"),
+      private_bath_count: (() => { const v = value("pbCount"); if (v === "") return null; return v === "0" ? "不明" : v === "11" ? "10以上" : v; })(),
+      private_bath_capacity_status: radioValue("pbCapacityStatus"),
+      private_bath_capacity: numberValue("pbCapacity"),
+      private_bath_types: collectPbTypes(),
+      private_bath_shower_type: [...checkedValues("pbShowerType"), ...(checkedBool("pbShowerTypeOtherCheck") ? [value("pbShowerTypeOther") || "その他"] : [])],
+      private_bath_faucet: radioValue("pbFaucet"),
+      private_bath_trash: radioValue("pbTrash"),
+      private_bath_handrail: radioValue("pbHandrail"),
+      private_bath_amenities: PB_AMENITIES.reduce((o, label, i) => { o[label] = radioValue(`pbAmenity${i}`) || "不明"; return o; }, {}),
+      private_bath_toilet: radioValue("pbToilet"),
+      private_bath_note: value("pbNote"),
       disability_fee_note: value("disabilityFeeNote"),
       member_benefits: collectBenefitRows("memberBenefitRows"),
       special_coupons: collectBenefitRows("specialCouponRows"),
@@ -1117,10 +1130,6 @@
           ? [value("maleBathFunctionOther") || "その他の機能・種類"]
           : [])
       ],
-      private_bath_duration_male: numberValue("malePrivateBathDuration"),
-      private_bath_capacity_status_male: radioValue("malePrivateBathCapacityStatus"),
-      private_bath_capacity_male: numberValue("malePrivateBathCapacity"),
-      private_bath_note_male: value("malePrivateBathNote"),
       bath_location_male: [
         ...checkedValues("maleBathLocation"),
         ...(checkedBool("maleBathLocationOtherCheck")
@@ -1161,10 +1170,6 @@
           ? [value("femaleBathFunctionOther") || "その他の機能・種類"]
           : [])
       ],
-      private_bath_duration_female: numberValue("femalePrivateBathDuration"),
-      private_bath_capacity_status_female: radioValue("femalePrivateBathCapacityStatus"),
-      private_bath_capacity_female: numberValue("femalePrivateBathCapacity"),
-      private_bath_note_female: value("femalePrivateBathNote"),
       bath_location_female: [
         ...checkedValues("femaleBathLocation"),
         ...(checkedBool("femaleBathLocationOtherCheck")
@@ -1203,24 +1208,6 @@
       indications: [
         ...checkedValues("indications"),
         ...(value("indicationsOther") ? [value("indicationsOther")] : [])
-      ],
-      spring_color: [
-        ...checkedValues("springColor"),
-        ...(checkedBool("springColorOtherCheck")
-          ? [value("springColorOther") || "その他の色"]
-          : [])
-      ],
-      spring_smell: [
-        ...checkedValues("springSmell"),
-        ...(checkedBool("springSmellOtherCheck")
-          ? [value("springSmellOther") || "その他の匂い"]
-          : [])
-      ],
-      spring_texture: [
-        ...checkedValues("springTexture"),
-        ...(checkedBool("springTextureOtherCheck")
-          ? [value("springTextureOther") || "その他"]
-          : [])
       ],
       source_free_flow: radioValue("sourceFreeFlow"),
       spring_dilution: radioValue("springDilution"),
@@ -2350,6 +2337,8 @@
     populateFeeRows("bathFeeRows", item.bath_fees);
     populateTicketFeeRows("ticketFeeRows", item.ticket_fees);
     populateFeeRows("disabilityFeeRows", item.disability_fees);
+    populateFeeRows("privateBathFeeRows", item.private_bath_fees);
+    populatePrivateBath(item);
     setValue("disabilityFeeNote", item.disability_fee_note);
     populateBenefitRows("memberBenefitRows", item.member_benefits);
     populateBenefitRows("specialCouponRows", item.special_coupons);
@@ -2396,13 +2385,6 @@
       "maleBathFunctionOtherCheck",
       "maleBathFunctionOther"
     );
-    setValue("malePrivateBathDuration", item.private_bath_duration_male);
-    setRadioValue("malePrivateBathCapacityStatus", item.private_bath_capacity_status_male);
-    setValue("malePrivateBathCapacity", item.private_bath_capacity_male);
-    if (item.private_bath_capacity_status_male === "人数あり") {
-      $("malePrivateBathCapacityWrap")?.classList.remove("hidden");
-    }
-    setValue("malePrivateBathNote", item.private_bath_note_male);
     setCheckboxGroup(
       "maleBathLocation",
       ["固定", "日替わり", "週替わり", "隔週", "時間交代制", "男湯のみ", "女湯のみ", "混浴"],
@@ -2436,13 +2418,6 @@
       "femaleBathFunctionOtherCheck",
       "femaleBathFunctionOther"
     );
-    setValue("femalePrivateBathDuration", item.private_bath_duration_female);
-    setRadioValue("femalePrivateBathCapacityStatus", item.private_bath_capacity_status_female);
-    setValue("femalePrivateBathCapacity", item.private_bath_capacity_female);
-    if (item.private_bath_capacity_status_female === "人数あり") {
-      $("femalePrivateBathCapacityWrap")?.classList.remove("hidden");
-    }
-    setValue("femalePrivateBathNote", item.private_bath_note_female);
     setCheckboxGroup(
       "femaleBathLocation",
       ["固定", "日替わり", "週替わり", "隔週", "時間交代制", "男湯のみ", "女湯のみ", "混浴"],
@@ -2481,15 +2456,7 @@
       const other = indications.filter((v) => !known.has(v));
       setValue("indicationsOther", other.join("、"));
     }
-    setCheckboxGroup("springColor", ["無色透明", "白濁", "茶褐色"], item.spring_color, "springColorOtherCheck", "springColorOther");
-    setCheckboxGroup("springSmell", ["無臭", "硫黄臭", "鉄臭"], item.spring_smell, "springSmellOtherCheck", "springSmellOther");
-    setCheckboxGroup(
-      "springTexture",
-      ["さらさら", "なめらか", "つるつる", "すべすべ", "しっとり", "やわらかい", "まろやか", "とろみがある", "ぬるぬる", "きしきし", "さっぱり", "刺激がある"],
-      item.spring_texture,
-      "springTextureOtherCheck",
-      "springTextureOther"
-    );
+    setSpringVoteRadios({});
     setRadioValue("sourceFreeFlow", item.source_free_flow);
     setRadioValue("springDilution", item.spring_dilution);
     setRadioValue("springHeating", item.spring_heating);
@@ -3393,6 +3360,9 @@
   // 過去バージョンのローカルデータ等に含まれる廃止済みの項目名を
   // 送信時に自動で取り除けるようにする。
   const KNOWN_COLUMNS = new Set([
+    "private_bath_fees", "private_bath_duration", "private_bath_count", "private_bath_capacity_status", "private_bath_capacity",
+    "private_bath_types", "private_bath_shower_type", "private_bath_faucet", "private_bath_trash", "private_bath_handrail",
+    "private_bath_amenities", "private_bath_toilet", "private_bath_note",
     "is_24_hours",
     "temp_closed_detail",
     "weekday_hours_overrides",
@@ -3550,6 +3520,7 @@
   // 単純な文字列のまま入っている場合、そのままでは型エラーになるため
   // 送信前に配列へ変換する。
   const ARRAY_COLUMNS = new Set([
+    "private_bath_shower_type",
     "purchase_method",
     "overnight_days", "morning_bath_days", "other_hours_days",
     "bath_function_female", "bath_function_male", "bath_location_female", "bath_location_male", 
@@ -4471,6 +4442,247 @@
     if (!parts.length) return detailRow(label, "");
     return detailRow(label, `<span class="usage-chip child-chip child-${kind}">${parts.join("・")}</span>`);
   }
+  // ---------- 家族・貸切風呂 ----------
+  const PB_AMENITIES = ["シャンプー", "コンディショナー", "ボディソープ", "洗顔フォーム", "クレンジング", "洗面器・桶", "浴室内の椅子", "ドライヤー", "タオル"];
+  const PB_SHAPES = ["個別風呂", "露天風呂・半露天風呂", "壺湯", "釜風呂", "檜風呂", "岩風呂・石風呂", "寝湯・寝ころび湯", "立ち湯", "腰掛け湯", "洞窟風呂", "海水風呂"];
+  const PB_FUNCS = ["炭酸泉・人工炭酸泉", "電気風呂", "ジェットバス", "バイブラバス", "打たせ湯", "薬湯", "香り湯", "源泉掛け流し浴槽", "循環浴槽", "加温浴槽", "高温湯", "ぬるま湯", "冷泉湯", "砂湯", "泥湯"];
+  let pbTypeSeq = 0;
+
+  function triChipHtml(v) {
+    if (v === "あり") return `<span class="usage-chip u-free">🙆🏻‍♀️ あり</span>`;
+    if (v === "なし") return `<span class="usage-chip u-ban">🙅🏻‍♀️ なし</span>`;
+    return `<span class="usage-chip u-unknown">🤷🏻‍♀️ 不明</span>`;
+  }
+
+  function addPbType(data = {}) {
+    const box = $("pbTypeRows");
+    if (!box) return;
+    if (box.children.length >= 10) { alert("浴場の種類は10件まで追加できます。"); return; }
+    const id = ++pbTypeSeq;
+    const shapes = Array.isArray(data.shape) ? data.shape : [];
+    const funcs = Array.isArray(data.function) ? data.function : [];
+    const otherShape = shapes.filter((v) => !PB_SHAPES.includes(v)).join("、");
+    const otherFunc = funcs.filter((v) => !PB_FUNCS.includes(v)).join("、");
+    const mural = ["あり", "なし"].includes(data.mural) ? data.mural : "不明";
+    const checks = (name, list, sel) => list.map((v) => `<label><input type="checkbox" class="${name}" value="${escapeHtml(v)}"${sel.includes(v) ? " checked" : ""}>${escapeHtml(v)}</label>`).join("");
+    const el = document.createElement("div");
+    el.className = "pb-type";
+    el.innerHTML = `
+      <div class="pb-type-head"><b>♨️ 浴場の種類</b><button type="button" class="remove-rental pb-type-del" aria-label="この種類を削除">×</button></div>
+      <label class="compact-top">名称・部屋名（任意）<input type="text" class="pb-name" maxlength="30" placeholder="例：檜風呂の部屋／全部屋共通" value="${escapeHtml(data.name || "")}"></label>
+      <p class="field-title">♨️ 浴槽の形状</p>
+      <div class="checks">${checks("pb-shape", PB_SHAPES, shapes)}</div>
+      <input type="text" class="pb-shape-other compact-top" placeholder="その他の形状（任意）" value="${escapeHtml(otherShape)}">
+      <p class="field-title">🛀 浴槽の機能・種類</p>
+      <div class="checks">${checks("pb-func", PB_FUNCS, funcs)}</div>
+      <input type="text" class="pb-func-other compact-top" placeholder="その他の機能・種類（任意）" value="${escapeHtml(otherFunc)}">
+      <p class="field-title">🌊 壁画・装飾</p>
+      <div class="checks">${["不明", "あり", "なし"].map((v) => `<label><input type="radio" class="pb-mural" name="pbMural${id}" value="${v}"${v === mural ? " checked" : ""}>${v}</label>`).join("")}</div>
+      <input type="text" class="pb-mural-note compact-top" placeholder="壁画・装飾の内容（任意）" value="${escapeHtml(data.mural_note || "")}">`;
+    box.appendChild(el);
+  }
+
+  function collectPbTypes() {
+    const out = [];
+    document.querySelectorAll("#pbTypeRows .pb-type").forEach((el) => {
+      const shapeOther = el.querySelector(".pb-shape-other")?.value.trim();
+      const funcOther = el.querySelector(".pb-func-other")?.value.trim();
+      const entry = {
+        name: el.querySelector(".pb-name")?.value.trim() || "",
+        shape: [...el.querySelectorAll(".pb-shape:checked")].map((x) => x.value).concat(shapeOther ? [shapeOther] : []),
+        function: [...el.querySelectorAll(".pb-func:checked")].map((x) => x.value).concat(funcOther ? [funcOther] : []),
+        mural: el.querySelector(".pb-mural:checked")?.value || "不明",
+        mural_note: el.querySelector(".pb-mural-note")?.value.trim() || ""
+      };
+      if (entry.name || entry.shape.length || entry.function.length || entry.mural !== "不明" || entry.mural_note) out.push(entry);
+    });
+    return out;
+  }
+
+  function resetPrivateBath() {
+    const box = $("pbTypeRows");
+    if (box) { box.innerHTML = ""; addPbType(); }
+    $("pbCapacityWrap")?.classList.add("hidden");
+    $("pbShowerTypeOther")?.classList.add("hidden");
+  }
+
+  function populatePrivateBath(item) {
+    setValue("pbDuration", item.private_bath_duration);
+    const cnt = item.private_bath_count;
+    setValue("pbCount", cnt == null || cnt === "" ? "" : cnt === "不明" ? "0" : cnt === "10以上" ? "11" : cnt);
+    setRadioValue("pbCapacityStatus", item.private_bath_capacity_status);
+    setValue("pbCapacity", item.private_bath_capacity);
+    $("pbCapacityWrap")?.classList.toggle("hidden", item.private_bath_capacity_status !== "人数あり");
+    const box = $("pbTypeRows");
+    if (box) {
+      box.innerHTML = "";
+      const list = Array.isArray(item.private_bath_types) ? item.private_bath_types : [];
+      if (list.length) list.forEach((t) => addPbType(t)); else addPbType();
+    }
+    const ss = Array.isArray(item.private_bath_shower_type) ? item.private_bath_shower_type : [];
+    const known = ["押すタイプ", "レバータイプ", "不明"];
+    document.querySelectorAll('input[name="pbShowerType"]').forEach((cb) => { cb.checked = ss.includes(cb.value); });
+    const other = ss.filter((v) => !known.includes(v));
+    if ($("pbShowerTypeOtherCheck")) $("pbShowerTypeOtherCheck").checked = other.length > 0;
+    setValue("pbShowerTypeOther", other.join("、"));
+    $("pbShowerTypeOther")?.classList.toggle("hidden", !other.length);
+    setRadioValue("pbFaucet", item.private_bath_faucet);
+    setRadioValue("pbTrash", item.private_bath_trash);
+    setRadioValue("pbHandrail", item.private_bath_handrail);
+    const am = item.private_bath_amenities && typeof item.private_bath_amenities === "object" ? item.private_bath_amenities : {};
+    PB_AMENITIES.forEach((label, i) => setRadioValue(`pbAmenity${i}`, am[label] || "不明"));
+    setRadioValue("pbToilet", item.private_bath_toilet);
+    setValue("pbNote", item.private_bath_note);
+    refreshWheelFields();
+    if (typeof refreshTriToggles === "function") refreshTriToggles();
+  }
+
+  function renderPrivateBathDetail(item) {
+    const cnt = item.private_bath_count;
+    const cntText = cnt == null || cnt === "" || cnt === "不明" ? "" : cnt === "10以上" ? "10個以上" : `${cnt}個`;
+    const capText = item.private_bath_capacity_status === "人数あり" && item.private_bath_capacity != null
+      ? `${item.private_bath_capacity}人`
+      : item.private_bath_capacity_status && item.private_bath_capacity_status !== "不明" ? item.private_bath_capacity_status : "";
+    const types = Array.isArray(item.private_bath_types) && item.private_bath_types.length ? item.private_bath_types : [{}];
+    const typeHtml = types.map((t, i) => {
+      const title = t.name ? `♨️ ${t.name}` : types.length > 1 ? `♨️ 浴場の種類 ${i + 1}` : "";
+      const mural = t.mural === "あり" ? `<span class="usage-chip u-free">🙆🏻‍♀️ あり</span>${t.mural_note ? ` ${escapeHtml(t.mural_note)}` : ""}` : triChipHtml(t.mural);
+      return `${title ? detailSubhead(title) : ""}
+        ${detailRow("♨️ 浴槽の形状", detailTags(t.shape))}
+        ${detailRow("🛀 浴槽の機能・種類", detailTags(t.function))}
+        ${detailRow("🌊 壁画・装飾", mural)}`;
+    }).join("");
+    const am = item.private_bath_amenities && typeof item.private_bath_amenities === "object" ? item.private_bath_amenities : {};
+    return `
+      ${detailRowT("⏱ 時間", item.private_bath_duration != null && item.private_bath_duration !== "" ? `${item.private_bath_duration}分` : "")}
+      ${detailRowT("🔢 貸切風呂の個数", cntText)}
+      ${detailRowT("👤 定員", capText)}
+      ${typeHtml}
+      ${detailRow("🚿 シャワーの種類", detailTags(item.private_bath_shower_type))}
+      ${detailRow("🚰 吐水口・カラン", triChipHtml(item.private_bath_faucet))}
+      ${detailRow("🗑 くず入れ（浴室内）", triChipHtml(item.private_bath_trash))}
+      ${detailRow("🛀 手すり", triChipHtml(item.private_bath_handrail))}
+      ${detailSubhead("🧴 アメニティ一覧")}
+      ${PB_AMENITIES.map((label) => detailRow(label, triChipHtml(am[label]))).join("")}
+      <div class="detail-gap"></div>
+      ${detailRow("🚻 トイレの有無", triChipHtml(item.private_bath_toilet))}
+      ${item.private_bath_note ? detailRow("📝 その他 特記事項", escapeHtml(item.private_bath_note)) : ""}
+    `;
+  }
+
+  // ---------- 温泉の色・匂い・感触：1人1票 ----------
+  const SPRING_KINDS = {
+    color: { name: "springColor", label: "💧 温泉の色", legacy: "spring_color" },
+    smell: { name: "springSmell", label: "👃 温泉の匂い", legacy: "spring_smell" },
+    texture: { name: "springTexture", label: "🫧 温泉の感触・肌触り", legacy: "spring_texture" }
+  };
+  const springVoteCache = {};
+  let myVotesLoadedFor = null;
+
+  function renderSpringVoteRows(item, votes) {
+    return Object.entries(SPRING_KINDS).map(([kind, cfg]) => {
+      const list = votes && votes[kind];
+      const html = list && list.length
+        ? `<div class="detail-tags">${list.map((v) => `<span class="badge vote-badge">${escapeHtml(v.value)}　${v.count}人</span>`).join("")}</div>`
+        : detailTags(item[cfg.legacy]);
+      return detailRow(cfg.label, html);
+    }).join("");
+  }
+
+  function aggregateVotes(rows) {
+    const out = { color: [], smell: [], texture: [] };
+    const maps = { color: new Map(), smell: new Map(), texture: new Map() };
+    (rows || []).forEach((r) => {
+      const m = maps[r.kind];
+      if (m) m.set(r.value, (m.get(r.value) || 0) + 1);
+    });
+    Object.keys(out).forEach((k) => {
+      out[k] = [...maps[k].entries()].map(([value, count]) => ({ value, count })).sort((x, y) => y.count - x.count || x.value.localeCompare(y.value, "ja"));
+    });
+    return out;
+  }
+
+  async function hydrateSpringVotes(item) {
+    if (!supabaseClient || !item || item.id == null) return;
+    const id = String(item.id);
+    try {
+      const { data, error } = await supabaseClient.from("onsen_spring_votes").select("kind, value").eq("onsen_id", id).limit(5000);
+      if (error) throw error;
+      springVoteCache[id] = aggregateVotes(data);
+      const box = document.getElementById("springVoteRows");
+      if (box && box.dataset.onsenId === id) {
+        box.innerHTML = renderSpringVoteRows(item, springVoteCache[id]);
+      }
+    } catch (error) {
+      console.warn("温泉の色・匂い・感触の投票を取得できませんでした:", error);
+    }
+  }
+
+  function setSpringVoteRadios(mine) {
+    Object.entries(SPRING_KINDS).forEach(([kind, cfg]) => {
+      const radios = [...document.querySelectorAll(`input[name="${cfg.name}"]`)];
+      const val = mine && mine[kind] ? mine[kind] : "";
+      const known = radios.filter((r) => r.value && r.value !== "__other").map((r) => r.value);
+      let target = radios.find((r) => r.value === val && val && val !== "__other");
+      const otherRadio = $(`${cfg.name}OtherCheck`);
+      if (val && !target) { target = otherRadio; setValue(`${cfg.name}Other`, val); }
+      if (!val) target = radios.find((r) => r.value === "");
+      if (target) target.checked = true;
+      $(`${cfg.name}Other`)?.classList.toggle("hidden", !(otherRadio && otherRadio.checked));
+      void known;
+    });
+  }
+
+  function collectSpringVotes() {
+    const out = {};
+    Object.entries(SPRING_KINDS).forEach(([kind, cfg]) => {
+      const checked = document.querySelector(`input[name="${cfg.name}"]:checked`);
+      let v = checked ? checked.value : "";
+      if (v === "__other") v = (value(`${cfg.name}Other`) || "").trim().slice(0, 30);
+      out[kind] = v || "";
+    });
+    return out;
+  }
+
+  async function loadMySpringVotes(onsenId) {
+    myVotesLoadedFor = null;
+    setSpringVoteRadios({});
+    if (!supabaseClient || !currentUser || onsenId == null) return;
+    try {
+      const { data, error } = await supabaseClient.from("onsen_spring_votes").select("kind, value").eq("onsen_id", String(onsenId)).eq("user_id", currentUser.id);
+      if (error) throw error;
+      const mine = {};
+      (data || []).forEach((r) => { mine[r.kind] = r.value; });
+      setSpringVoteRadios(mine);
+      myVotesLoadedFor = String(onsenId);
+    } catch (error) {
+      console.warn("自分の投票を取得できませんでした:", error);
+    }
+  }
+
+  async function saveSpringVotes(onsenId, votes) {
+    if (!supabaseClient || !currentUser || onsenId == null || String(onsenId).startsWith("local-")) return;
+    const id = String(onsenId);
+    try {
+      for (const [kind, v] of Object.entries(votes)) {
+        if (v) {
+          const { error } = await supabaseClient.from("onsen_spring_votes").upsert(
+            { onsen_id: id, user_id: currentUser.id, kind, value: v, updated_at: new Date().toISOString() },
+            { onConflict: "onsen_id,user_id,kind" }
+          );
+          if (error) throw error;
+        } else if (myVotesLoadedFor === id) {
+          const { error } = await supabaseClient.from("onsen_spring_votes").delete().eq("onsen_id", id).eq("user_id", currentUser.id).eq("kind", kind);
+          if (error) throw error;
+        }
+      }
+      delete springVoteCache[id];
+    } catch (error) {
+      console.error("投票の保存に失敗:", error);
+      alert(`温泉の色・匂い・感触の投票を保存できませんでした：${error.message || "不明なエラー"}`);
+    }
+  }
+
   function detailRowFromText(html) {
     const i = html.indexOf("：");
     if (i < 0) return detailRow(html, "");
@@ -4913,6 +5125,7 @@
         <button type="button" class="tab-btn" data-tab-target="amenity-female">🚺 女性 シャワー・アメニティ</button>
         <button type="button" class="tab-btn" data-tab-target="locker-male">🚹 男性 ロッカー・靴箱</button>
         <button type="button" class="tab-btn" data-tab-target="locker-female">🚺 女性 ロッカー・靴箱</button>
+        <button type="button" class="tab-btn" data-tab-target="private">👨‍👩‍👦 家族・貸切風呂</button>
         <button type="button" class="tab-btn" data-tab-target="toilet">トイレ・バリアフリー</button>
         <button type="button" class="tab-btn" data-tab-target="dining">お食事処・売店・自動販売機</button>
         <button type="button" class="tab-btn" data-tab-target="rest-massage">休憩スペース・マッサージ</button>
@@ -5084,6 +5297,14 @@
 
           <div class="detail-gap"></div>
 
+          ${detailSubhead("👨‍👩‍👦 家族・貸切風呂料金")}
+          ${renderFeeList(item.private_bath_fees, true)}
+          <div class="detail-jump">
+            <button type="button" class="secondary" data-jump-tab="private">👨‍👩‍👦 家族・貸切風呂の詳細はこちら</button>
+          </div>
+
+          <div class="detail-gap"></div>
+
           ${detailSubhead("✨️ 会員優待")}
           ${renderBenefitList(item.member_benefits, true)}
 
@@ -5132,18 +5353,6 @@
           ${detailSubhead("🛀 浴槽の機能・種類")}
           ${detailTags(item.bath_function_male) || `<p class="detail-note-tight">情報がありません。</p>`}
 
-          ${detailSubhead("👨‍👩‍👧‍👦 家族風呂・貸切風呂の詳細情報")}
-          <div class="detail-rows">
-            ${detailRowT("⏱ 時間", item.private_bath_duration_male != null ? `${item.private_bath_duration_male}分` : "")}
-            ${detailRowT(
-              "👤 定員",
-              item.private_bath_capacity_status_male === "人数あり" && item.private_bath_capacity_male != null
-                ? `${item.private_bath_capacity_male}人`
-                : item.private_bath_capacity_status_male || ""
-            )}
-          </div>
-          ${detailRowT("📝 その他 特記事項", item.private_bath_note_male)}
-
           ${detailRow("♨️ 浴場の場所", detailTags(item.bath_location_male))}
 
           ${detailSubhead("🛀 浴場内の手すり")}
@@ -5189,18 +5398,6 @@
 
           ${detailSubhead("🛀 浴槽の機能・種類")}
           ${detailTags(item.bath_function_female) || `<p class="detail-note-tight">情報がありません。</p>`}
-
-          ${detailSubhead("👨‍👩‍👧‍👦 家族風呂・貸切風呂の詳細情報")}
-          <div class="detail-rows">
-            ${detailRowT("⏱ 時間", item.private_bath_duration_female != null ? `${item.private_bath_duration_female}分` : "")}
-            ${detailRowT(
-              "👤 定員",
-              item.private_bath_capacity_status_female === "人数あり" && item.private_bath_capacity_female != null
-                ? `${item.private_bath_capacity_female}人`
-                : item.private_bath_capacity_status_female || ""
-            )}
-          </div>
-          ${detailRowT("📝 その他 特記事項", item.private_bath_note_female)}
 
           ${detailRow("♨️ 浴場の場所", detailTags(item.bath_location_female))}
 
@@ -5251,9 +5448,7 @@
           ${detailTags(normalizeIndications(item.indications)) || `<p class="detail-note-tight">情報がありません。</p>`}
 
           ${detailSubhead("♨️ 温泉の状態・特徴")}
-          ${detailRow("💧 温泉の色", detailTags(item.spring_color))}
-          ${detailRow("👃 温泉の匂い", detailTags(item.spring_smell))}
-          ${detailRow("🫧 温泉の感触・肌触り", detailTags(item.spring_texture))}
+          <div id="springVoteRows" data-onsen-id="${escapeHtml(String(item.id ?? ""))}">${renderSpringVoteRows(item, springVoteCache[String(item.id)])}</div>
 
           ${detailSubhead("🛀 温泉の利用状況")}
           <div class="detail-grid">
@@ -5933,6 +6128,12 @@
           <p class="field-subtitle">🔐 靴箱の鍵の仕組み</p>
           ${detailTags(item.shoebox_key_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${item.shoebox_note_female ? `<p class="detail-note">${escapeHtml(item.shoebox_note_female)}</p>` : ""}
+        </section>
+
+        <!-- 家族・貸切風呂 -->
+        <section class="detail-section" data-tab="private">
+          <h3>👨‍👩‍👦 家族・貸切風呂</h3>
+          ${renderPrivateBathDetail(item)}
         </section>
 
         <!-- トイレ・バリアフリー -->
@@ -6748,7 +6949,7 @@
     { value: "なし", label: "🙅🏻‍♀️ なし" }
   ];
   const TRI_TAB_ORDER = ["price", "onsen", "facility-male", "facility-female", "sauna-male", "sauna-female",
-    "amenity-male", "amenity-female", "locker-male", "locker-female", "toilet", "dining", "rest-massage", "rental-misc", "parking"];
+    "amenity-male", "amenity-female", "locker-male", "locker-female", "private", "toilet", "dining", "rest-massage", "rental-misc", "parking"];
 
   function refreshTriToggles() {
     document.querySelectorAll(".tri-toggle").forEach((btn) => {
@@ -6890,6 +7091,7 @@
     decorateTriValues(detailView);
     loadOnsenReviews(item.id);
     loadDetailHeroPhoto(item.id);
+    hydrateSpringVotes(item);
     $("morePhotosButton")?.addEventListener("click", openPhotoGallery);
 
     document.querySelectorAll("#detailTabBar .tab-btn").forEach((btn) => {
@@ -6943,6 +7145,7 @@
         document.body.classList.add("modal-open");
       }
       switchFormTab(resumed ? draft.activeTab || "basic" : "basic");
+      loadMySpringVotes(item.id);
 
       const titleEl = $("modalTitle");
       if (titleEl) titleEl.textContent = "温泉を編集";
@@ -8015,6 +8218,7 @@
   // ---------------------------------------------------------
   const WHEEL_ITEM_H = 44; // CSS（.wheel-item の高さ）と同じ値
   const NUMBER_WHEELS = {
+    pbCount: { min: 0, max: 11, itemFormat: "{n}個", format: "{n}個", title: "貸切風呂の個数", def: 1, labelMap: { 0: "不明", 11: "10個以上" } },
     childBoyAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "男児の年齢制限（歳以下）", def: 12 },
     childGirlAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "女児の年齢制限（歳以下）", def: 12 },
     childBoyGradeLimit: { min: 1, max: 6, itemFormat: "{n}年生", format: "小学{n}年生まで", title: "男児（小学〇年生まで）", def: 6 },
@@ -8290,7 +8494,7 @@
     const cfg = NUMBER_WHEELS[id];
     const input = $(id);
     if (!cfg || !input) return;
-    const values = wheelRange(cfg.min, cfg.max).map((n) => ({ value: n, label: cfg.itemFormat.replace("{n}", n) }));
+    const values = wheelRange(cfg.min, cfg.max).map((n) => ({ value: n, label: cfg.labelMap?.[n] ?? cfg.itemFormat.replace("{n}", n) }));
     const cur = input.value !== "" && !Number.isNaN(Number(input.value)) ? Number(input.value) : cfg.def;
     const host = openWheelSheet({ title: cfg.title, showToday: false });
     const col = wheelMakeColumn(host, null);
@@ -8315,7 +8519,7 @@
       const cfg = NUMBER_WHEELS[btn.dataset.numberId];
       const v = $(btn.dataset.numberId)?.value;
       const has = v !== undefined && v !== "";
-      btn.textContent = has && cfg ? cfg.format.replace("{n}", v) : "選択してください";
+      btn.textContent = has && cfg ? (cfg.labelMap?.[Number(v)] ?? cfg.format.replace("{n}", v)) : "選択してください";
       btn.classList.toggle("is-empty", !has);
     });
   }
@@ -8738,6 +8942,7 @@
     const isEditing = Boolean(editingId);
     const targetId = editingId;
     const isLocalTarget = isEditing && String(targetId).startsWith("local-");
+    const springVotes = collectSpringVotes();
 
     const saveButton =
       document.querySelector('#form button[type="submit"]') ||
@@ -8758,6 +8963,7 @@
           item.name
         );
 
+        if (isEditing) await saveSpringVotes(targetId, springVotes);
         setStatus("管理者の確認待ちです。", "ok");
         clearDraft();
         editingId = null;
@@ -8871,7 +9077,8 @@
     if (otherFeeRows) {
       otherFeeRows.innerHTML = "";
     }
-    ["ticketFeeRows", "disabilityFeeRows", "memberBenefitRows", "specialCouponRows", "restaurantAdditionalHoursRows", "shopAdditionalHoursRows", "massageAdditionalHoursRows", "convenienceStoreHoursRows", "overnightAdditionalHoursRows", "morningBathAdditionalHoursRows", "otherHoursAdditionalHoursRows"].forEach((id) => {
+    resetPrivateBath();
+    ["ticketFeeRows", "disabilityFeeRows", "privateBathFeeRows", "memberBenefitRows", "specialCouponRows", "restaurantAdditionalHoursRows", "shopAdditionalHoursRows", "massageAdditionalHoursRows", "convenienceStoreHoursRows", "overnightAdditionalHoursRows", "morningBathAdditionalHoursRows", "otherHoursAdditionalHoursRows"].forEach((id) => {
       const el = $(id);
       if (el) el.innerHTML = "";
     });
@@ -8883,8 +9090,6 @@
     $("paymentOther")?.classList.add("hidden");
     $("maleSaunaStoveCountWrap")?.classList.add("hidden");
     $("femaleSaunaStoveCountWrap")?.classList.add("hidden");
-    $("malePrivateBathCapacityWrap")?.classList.add("hidden");
-    $("femalePrivateBathCapacityWrap")?.classList.add("hidden");
     $("maleSaunaStoveCountWrap")?.classList.add("hidden");
     $("femaleSaunaStoveCountWrap")?.classList.add("hidden");
     $("maleBathShapeOther")?.classList.add("hidden");
@@ -9168,6 +9373,32 @@
       if (!button) return;
       button.closest(".rental-row-3")?.remove();
     });
+    $("addPrivateBathFee")?.addEventListener("click", () => {
+      addFeeRow("privateBathFeeRows");
+      const last = $("privateBathFeeRows")?.querySelector(".rental-row:last-child .fee-category");
+      if (last) last.placeholder = "浴場名など（例：檜風呂）";
+    });
+    $("privateBathFeeRows")?.addEventListener("click", (event) => {
+      const button = event.target.closest(".remove-rental");
+      if (!button) return;
+      button.closest(".rental-row")?.remove();
+    });
+    $("addPbType")?.addEventListener("click", () => addPbType());
+    $("pbTypeRows")?.addEventListener("click", (event) => {
+      const del = event.target.closest(".pb-type-del");
+      if (!del) return;
+      del.closest(".pb-type")?.remove();
+      if (!$("pbTypeRows").children.length) addPbType();
+    });
+    document.querySelectorAll('input[name="pbCapacityStatus"]').forEach((radio) => {
+      radio.addEventListener("change", () => $("pbCapacityWrap")?.classList.toggle("hidden", radioValue("pbCapacityStatus") !== "人数あり"));
+    });
+    $("pbShowerTypeOtherCheck")?.addEventListener("change", () => $("pbShowerTypeOther")?.classList.toggle("hidden", !$("pbShowerTypeOtherCheck").checked));
+    ["springColor", "springSmell", "springTexture"].forEach((nm) => {
+      document.querySelectorAll(`input[name="${nm}"]`).forEach((r) => r.addEventListener("change", () => {
+        $(`${nm}Other`)?.classList.toggle("hidden", !$(`${nm}OtherCheck`)?.checked);
+      }));
+    });
     $("addDisabilityFee")?.addEventListener("click", () => addFeeRow("disabilityFeeRows"));
     $("disabilityFeeRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");
@@ -9248,17 +9479,6 @@
           const wrap = $(`${gender}SaunaHoursWrap`);
           if (!wrap) return;
           wrap.classList.toggle("hidden", radioValue(`${gender}SaunaHoursType`) !== "利用時間あり");
-        });
-      });
-    });
-
-    // 家族風呂・貸切風呂の定員：「人数を指定」を選んだ時だけ人数欄を表示
-    ["male", "female"].forEach((gender) => {
-      document.querySelectorAll(`input[name="${gender}PrivateBathCapacityStatus"]`).forEach((radio) => {
-        radio.addEventListener("change", () => {
-          const wrap = $(`${gender}PrivateBathCapacityWrap`);
-          if (!wrap) return;
-          wrap.classList.toggle("hidden", radioValue(`${gender}PrivateBathCapacityStatus`) !== "人数あり");
         });
       });
     });

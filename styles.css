@@ -603,3 +603,9 @@ html[data-ui-scale] .site-footer{display:block}
 .detail-section[data-tab^="sauna-"] .detail-item,.detail-section[data-tab^="facility-"] .detail-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #eee5df}
 .detail-section[data-tab^="sauna-"] .detail-item dt,.detail-section[data-tab^="facility-"] .detail-item dt{flex:0 1 auto;font-size:.875rem;color:#221c17;font-weight:400}
 .detail-section[data-tab^="sauna-"] .detail-item dd,.detail-section[data-tab^="facility-"] .detail-item dd{flex:1 1 auto;margin:0;text-align:right;font-size:.875rem;font-weight:600;word-break:break-word}
+
+/* 家族・貸切風呂 */
+.pb-type{border:1px solid #e4cdb9;border-radius:12px;padding:10px 12px;margin:10px 0;background:#fffaf5}
+.pb-type-head{display:flex;justify-content:space-between;align-items:center}
+.pb-type input[type=text]{width:100%}
+.vote-badge{font-weight:700}

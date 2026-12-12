@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261130d">
+<link rel="stylesheet" href="styles.css?v=20261212a">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -361,6 +361,7 @@
 <button type="button" class="tab-btn" data-tab-target="amenity-female" data-gender-common-hide="amenity">🚺 女性 シャワー・アメニティ</button>
 <button type="button" class="tab-btn" data-tab-target="locker-male" data-gender-common-label="🧺 ロッカー・靴箱" data-gender-common-pair="locker">🚹 男性 ロッカー・靴箱</button>
 <button type="button" class="tab-btn" data-tab-target="locker-female" data-gender-common-hide="locker">🚺 女性 ロッカー・靴箱</button>
+<button type="button" class="tab-btn" data-tab-target="private">👨‍👩‍👦 家族・貸切風呂</button>
 <button type="button" class="tab-btn" data-tab-target="toilet">トイレ・バリアフリー</button>
 <button type="button" class="tab-btn" data-tab-target="dining">お食事処・売店・自動販売機</button>
 <button type="button" class="tab-btn" data-tab-target="rest-massage">休憩スペース・マッサージ</button>
@@ -634,6 +635,12 @@
 <p class="note-inline">※ 施設によっては手帳・証明書等の提示が必要な場合があります</p>
 </fieldset>
 
+<fieldset class="full compact-top"><legend>👨‍👩‍👦 家族・貸切風呂料金</legend>
+<p class="note-inline">※左：浴場名など（未記入の場合は「家族・貸切風呂」と表示されます）／右：料金</p>
+<div id="privateBathFeeRows"></div>
+<button type="button" id="addPrivateBathFee" class="secondary">＋ 追加</button>
+</fieldset>
+
 <fieldset class="full compact-top"><legend>✨️ 会員優待</legend>
 <div id="memberBenefitRows"></div>
 <button type="button" id="addMemberBenefit" class="secondary">＋ 追加</button>
@@ -740,19 +747,6 @@
 <label><input type="checkbox" id="maleBathFunctionOtherCheck">その他の機能・種類</label>
 </div>
 <input type="text" id="maleBathFunctionOther" class="hidden compact-top" placeholder="その他の機能・種類を入力">
-</fieldset>
-
-<fieldset class="full compact-top"><legend>👨‍👩‍👧‍👦 家族風呂・貸切風呂の詳細情報</legend>
-<p class="note-inline">※料金は上記の💰 料金・決済情報をご確認ください</p>
-<label class="compact-top">時間（分）<input id="malePrivateBathDuration" type="number" min="0" placeholder="例：45"></label>
-<p class="field-title">👤 家族風呂・貸切風呂の定員</p>
-<div class="checks">
-<label><input type="radio" name="malePrivateBathCapacityStatus" value="不明" checked>不明</label>
-<label><input type="radio" name="malePrivateBathCapacityStatus" value="人数あり" id="malePrivateBathCapacityStatusNumber">人数を指定</label>
-<label><input type="radio" name="malePrivateBathCapacityStatus" value="定員なし">定員なし</label>
-</div>
-<label class="hidden compact-top" id="malePrivateBathCapacityWrap">定員（人）<input id="malePrivateBathCapacity" type="number" min="0"></label>
-<label class="full compact-top">その他 特記事項<textarea id="malePrivateBathNote" rows="2"></textarea></label>
 </fieldset>
 
 <fieldset class="full compact-top"><legend>♨️ 浴場の場所</legend><div class="checks">
@@ -904,19 +898,6 @@
 <label><input type="checkbox" id="femaleBathFunctionOtherCheck">その他の機能・種類</label>
 </div>
 <input type="text" id="femaleBathFunctionOther" class="hidden compact-top" placeholder="その他の機能・種類を入力">
-</fieldset>
-
-<fieldset class="full compact-top"><legend>👨‍👩‍👧‍👦 家族風呂・貸切風呂の詳細情報</legend>
-<p class="note-inline">※料金は上記の💰 料金・決済情報をご確認ください</p>
-<label class="compact-top">時間（分）<input id="femalePrivateBathDuration" type="number" min="0" placeholder="例：45"></label>
-<p class="field-title">👤 家族風呂・貸切風呂の定員</p>
-<div class="checks">
-<label><input type="radio" name="femalePrivateBathCapacityStatus" value="不明" checked>不明</label>
-<label><input type="radio" name="femalePrivateBathCapacityStatus" value="人数あり" id="femalePrivateBathCapacityStatusNumber">人数を指定</label>
-<label><input type="radio" name="femalePrivateBathCapacityStatus" value="定員なし">定員なし</label>
-</div>
-<label class="hidden compact-top" id="femalePrivateBathCapacityWrap">定員（人）<input id="femalePrivateBathCapacity" type="number" min="0"></label>
-<label class="full compact-top">その他 特記事項<textarea id="femalePrivateBathNote" rows="2"></textarea></label>
 </fieldset>
 
 <fieldset class="full compact-top"><legend>♨️ 浴場の場所</legend><div class="checks">
@@ -1118,34 +1099,38 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>♨️ 温泉の状態・特徴</legend>
-<p class="field-title">💧 温泉の色</p><div class="checks">
-<label><input type="checkbox" name="springColor" value="無色透明">無色透明</label>
-<label><input type="checkbox" name="springColor" value="白濁">白濁</label>
-<label><input type="checkbox" name="springColor" value="茶褐色">茶褐色</label>
-<label><input type="checkbox" id="springColorOtherCheck">その他の色</label>
+<p class="note-inline">※色・匂い・感触は、ログインしている方が1人1つずつ選べます（投票形式）。詳細画面には「さらさら 3人」のように人数が多い順に表示されます。更新ボタンを押すと反映されます。</p>
+<p class="field-title">💧 温泉の色（1人1つ）</p><div class="checks">
+<label><input type="radio" name="springColor" value="" checked>回答しない</label>
+<label><input type="radio" name="springColor" value="無色透明">無色透明</label>
+<label><input type="radio" name="springColor" value="白濁">白濁</label>
+<label><input type="radio" name="springColor" value="茶褐色">茶褐色</label>
+<label><input type="radio" name="springColor" value="__other" id="springColorOtherCheck">その他の色</label>
 </div>
 <input type="text" id="springColorOther" class="hidden compact-top" placeholder="その他の内容を入力">
-<p class="field-title">👃 温泉の匂い</p><div class="checks">
-<label><input type="checkbox" name="springSmell" value="無臭">無臭</label>
-<label><input type="checkbox" name="springSmell" value="硫黄臭">硫黄臭</label>
-<label><input type="checkbox" name="springSmell" value="鉄臭">鉄臭</label>
-<label><input type="checkbox" id="springSmellOtherCheck">その他の匂い</label>
+<p class="field-title">👃 温泉の匂い（1人1つ）</p><div class="checks">
+<label><input type="radio" name="springSmell" value="" checked>回答しない</label>
+<label><input type="radio" name="springSmell" value="無臭">無臭</label>
+<label><input type="radio" name="springSmell" value="硫黄臭">硫黄臭</label>
+<label><input type="radio" name="springSmell" value="鉄臭">鉄臭</label>
+<label><input type="radio" name="springSmell" value="__other" id="springSmellOtherCheck">その他の匂い</label>
 </div>
 <input type="text" id="springSmellOther" class="hidden compact-top" placeholder="その他の内容を入力">
-<p class="field-title">🫧 温泉の感触・肌触り</p><div class="checks">
-<label><input type="checkbox" name="springTexture" value="さらさら">さらさら</label>
-<label><input type="checkbox" name="springTexture" value="なめらか">なめらか</label>
-<label><input type="checkbox" name="springTexture" value="つるつる">つるつる</label>
-<label><input type="checkbox" name="springTexture" value="すべすべ">すべすべ</label>
-<label><input type="checkbox" name="springTexture" value="しっとり">しっとり</label>
-<label><input type="checkbox" name="springTexture" value="やわらかい">やわらかい</label>
-<label><input type="checkbox" name="springTexture" value="まろやか">まろやか</label>
-<label><input type="checkbox" name="springTexture" value="とろみがある">とろみがある</label>
-<label><input type="checkbox" name="springTexture" value="ぬるぬる">ぬるぬる</label>
-<label><input type="checkbox" name="springTexture" value="きしきし">きしきし</label>
-<label><input type="checkbox" name="springTexture" value="さっぱり">さっぱり</label>
-<label><input type="checkbox" name="springTexture" value="刺激がある">刺激がある</label>
-<label><input type="checkbox" id="springTextureOtherCheck">その他</label>
+<p class="field-title">🫧 温泉の感触・肌触り（1人1つ）</p><div class="checks">
+<label><input type="radio" name="springTexture" value="" checked>回答しない</label>
+<label><input type="radio" name="springTexture" value="さらさら">さらさら</label>
+<label><input type="radio" name="springTexture" value="なめらか">なめらか</label>
+<label><input type="radio" name="springTexture" value="つるつる">つるつる</label>
+<label><input type="radio" name="springTexture" value="すべすべ">すべすべ</label>
+<label><input type="radio" name="springTexture" value="しっとり">しっとり</label>
+<label><input type="radio" name="springTexture" value="やわらかい">やわらかい</label>
+<label><input type="radio" name="springTexture" value="まろやか">まろやか</label>
+<label><input type="radio" name="springTexture" value="とろみがある">とろみがある</label>
+<label><input type="radio" name="springTexture" value="ぬるぬる">ぬるぬる</label>
+<label><input type="radio" name="springTexture" value="きしきし">きしきし</label>
+<label><input type="radio" name="springTexture" value="さっぱり">さっぱり</label>
+<label><input type="radio" name="springTexture" value="刺激がある">刺激がある</label>
+<label><input type="radio" name="springTexture" value="__other" id="springTextureOtherCheck">その他</label>
 </div>
 <input type="text" id="springTextureOther" class="hidden compact-top" placeholder="その他の内容を入力">
 </fieldset>
@@ -3175,6 +3160,127 @@
 <label class="full compact-top">👟 その他の靴箱に関する補足事項<textarea id="femaleShoeboxNote" rows="3"></textarea></label>
 
 </section>
+<section class="form-section" data-tab="private"><h3>👨‍👩‍👦 家族・貸切風呂</h3>
+<p class="note-inline">※料金は「料金・決済方法」タブの「👨‍👩‍👦 家族・貸切風呂料金」に入力してください</p>
+
+<label class="compact-top">⏱ 時間（分）<input id="pbDuration" type="number" min="0" placeholder="例：45"></label>
+
+<div class="compact-top"><p class="field-title">🔢 貸切風呂の個数</p>
+<button type="button" class="date-wheel-btn is-empty" data-number-id="pbCount">選択してください</button><input id="pbCount" type="number" class="hidden" style="display:none" min="0"></div>
+
+<p class="field-title compact-top">👤 家族風呂・貸切風呂の定員</p>
+<div class="checks">
+<label><input type="radio" name="pbCapacityStatus" value="不明" checked>不明</label>
+<label><input type="radio" name="pbCapacityStatus" value="人数あり">人数を指定</label>
+<label><input type="radio" name="pbCapacityStatus" value="定員なし">定員なし</label>
+</div>
+<label class="hidden compact-top" id="pbCapacityWrap">定員（人）<input id="pbCapacity" type="number" min="0"></label>
+
+<fieldset class="full compact-top"><legend>♨️ 浴場の種類ごとの浴槽情報</legend>
+<p class="note-inline">※形状・機能・壁画が浴場（部屋）の種類ごとに違う場合は「＋ 浴場の種類を追加」で、種類ごとに入力できます。全部同じなら1つだけ入力してください。</p>
+<div id="pbTypeRows"></div>
+<button type="button" id="addPbType" class="secondary">＋ 浴場の種類を追加</button>
+</fieldset>
+
+<fieldset class="full compact-top"><legend>🚿 シャワーの種類</legend><div class="checks">
+<label><input type="checkbox" name="pbShowerType" value="押すタイプ">押すタイプ</label>
+<label><input type="checkbox" name="pbShowerType" value="レバータイプ">レバータイプ</label>
+<label><input type="checkbox" name="pbShowerType" value="不明">不明</label>
+<label><input type="checkbox" id="pbShowerTypeOtherCheck">その他</label>
+</div>
+<input type="text" id="pbShowerTypeOther" class="hidden compact-top" placeholder="その他のシャワーの種類を入力">
+</fieldset>
+
+<fieldset class="full compact-top"><legend>🚰 吐水口・カラン</legend><p class="note-inline">※シャワーヘッドとは別に蛇口のような機能です</p>
+<div class="checks">
+<label><input type="radio" name="pbFaucet" value="不明" checked>不明</label>
+<label><input type="radio" name="pbFaucet" value="あり">あり</label>
+<label><input type="radio" name="pbFaucet" value="なし">なし</label>
+</div></fieldset>
+
+<fieldset class="full compact-top"><legend>🗑 くず入れ（浴室内）</legend>
+<div class="checks">
+<label><input type="radio" name="pbTrash" value="不明" checked>不明</label>
+<label><input type="radio" name="pbTrash" value="あり">あり</label>
+<label><input type="radio" name="pbTrash" value="なし">なし</label>
+</div></fieldset>
+
+<fieldset class="full compact-top"><legend>🛀 手すり</legend>
+<div class="checks">
+<label><input type="radio" name="pbHandrail" value="不明" checked>不明</label>
+<label><input type="radio" name="pbHandrail" value="あり">あり</label>
+<label><input type="radio" name="pbHandrail" value="なし">なし</label>
+</div></fieldset>
+
+
+<fieldset class="full compact-top"><legend>🧴 アメニティ一覧</legend>
+<p class="field-title">シャンプー</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity0" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity0" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity0" value="なし">なし</label>
+</div>
+<p class="field-title">コンディショナー</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity1" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity1" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity1" value="なし">なし</label>
+</div>
+<p class="field-title">ボディソープ</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity2" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity2" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity2" value="なし">なし</label>
+</div>
+<p class="field-title">洗顔フォーム</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity3" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity3" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity3" value="なし">なし</label>
+</div>
+<p class="field-title">クレンジング</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity4" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity4" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity4" value="なし">なし</label>
+</div>
+<p class="field-title">洗面器・桶</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity5" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity5" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity5" value="なし">なし</label>
+</div>
+<p class="field-title">浴室内の椅子</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity6" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity6" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity6" value="なし">なし</label>
+</div>
+<p class="field-title">ドライヤー</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity7" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity7" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity7" value="なし">なし</label>
+</div>
+<p class="field-title">タオル</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity8" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity8" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity8" value="なし">なし</label>
+</div>
+</fieldset>
+
+<fieldset class="full compact-top"><legend>🚻 トイレの有無</legend>
+<div class="checks">
+<label><input type="radio" name="pbToilet" value="不明" checked>不明</label>
+<label><input type="radio" name="pbToilet" value="あり">あり</label>
+<label><input type="radio" name="pbToilet" value="なし">なし</label>
+</div></fieldset>
+
+
+<label class="full compact-top">📝 その他 特記事項<textarea id="pbNote" rows="3"></textarea></label>
+
+</section>
 <section class="form-section" data-tab="toilet"><h3>🚻 トイレ・バリアフリー</h3>
 
 <fieldset class="full"><legend>🚻 トイレの設置場所</legend>
@@ -3997,7 +4103,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261130d"></script>
+<script src="app.js?v=20261212a"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
