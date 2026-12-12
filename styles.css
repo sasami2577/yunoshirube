@@ -589,3 +589,11 @@ html[data-ui-scale] .site-footer{display:block}
 .detail-info-row{align-items:center}
 .detail-info-row .dir-label{padding-top:0;padding-right:10px}
 .wheel-cancel,.wheel-ok{white-space:nowrap}
+
+/* 見出し：左の縦線と下線をやめ、文字の下半分に重ねるマーカー線にする */
+.detail-section{--hl:#f7d96b}
+.detail-section[data-tab$="-male"]{--hl:#8ccbf0}
+.detail-section[data-tab$="-female"]{--hl:#f7b4cc}
+.detail-section h3,.detail-section .detail-subhead,.detail-section .field-subtitle{border:0;padding-left:0;padding-bottom:0;width:fit-content;max-width:100%;background:linear-gradient(transparent 55%,var(--hl) 55%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.detail-section h3{padding:0 4px}
+.detail-section .detail-subhead,.detail-section .field-subtitle{padding:0 4px}

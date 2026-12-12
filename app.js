@@ -4447,9 +4447,14 @@
     return `<h4 class="detail-subhead">${escapeHtml(title)}</h4>`;
   }
 
-  function renderFeeList(fees) {
+  function renderFeeList(fees, asRows) {
     if (!Array.isArray(fees) || !fees.length) {
       return `<p class="detail-note-tight">情報がありません。</p>`;
+    }
+    if (asRows) {
+      return fees
+        .map((f) => detailRow(escapeHtml(f.category || ""), f.amount != null ? `${escapeHtml(String(f.amount))}円` : "料金不明"))
+        .join("");
     }
 
     return `
@@ -4465,6 +4470,9 @@
     if (!Array.isArray(fees) || !fees.length) {
       return `<p class="detail-note-tight">情報がありません。</p>`;
     }
+    return fees
+      .map((f) => detailRow(escapeHtml(f.category || ""), `${f.sheets != null ? `${escapeHtml(String(f.sheets))}枚つづり` : ""}${f.price != null ? `　${escapeHtml(String(f.price))}円` : ""}`.trim()))
+      .join("");
     return `
       <ul class="rental-list">
         ${fees
@@ -5015,7 +5023,7 @@
           <h3>💰 料金・決済方法</h3>
 
           ${detailSubhead("♨️ 入浴料")}
-          ${renderFeeList(item.bath_fees)}
+          ${renderFeeList(item.bath_fees, true)}
 
           <div class="detail-gap"></div>
 
@@ -5025,7 +5033,7 @@
           <div class="detail-gap"></div>
 
           ${detailSubhead("♿️ 障がい者料金")}
-          ${renderFeeList(item.disability_fees)}
+          ${renderFeeList(item.disability_fees, true)}
           ${item.disability_fee_note ? `<p class="detail-note">${escapeHtml(item.disability_fee_note)}</p>` : ""}
 
           <div class="detail-gap"></div>
