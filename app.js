@@ -4377,10 +4377,12 @@
       "あり": ["u-free", "🙆🏻‍♀️ あり"],
       "なし": ["u-ban", "🙅🏻‍♀️ なし"]
     };
-    root.querySelectorAll('.detail-section[data-tab^="sauna-"] p.field-title, .detail-section[data-tab^="sauna-"] p.field-subtitle').forEach((label) => {
+    root.querySelectorAll('.detail-section[data-tab^="sauna-"] p.field-title, .detail-section[data-tab^="sauna-"] p.field-subtitle, .detail-section[data-tab^="facility-"] p.field-title, .detail-section[data-tab^="facility-"] p.field-subtitle, .detail-section[data-tab^="amenity-"] p.field-title, .detail-section[data-tab^="amenity-"] p.field-subtitle, .detail-section[data-tab^="locker-"] p.field-title, .detail-section[data-tab^="locker-"] p.field-subtitle, .detail-section[data-tab="toilet"] p.field-title, .detail-section[data-tab="toilet"] p.field-subtitle, .detail-section[data-tab="dining"] p.field-title, .detail-section[data-tab="dining"] p.field-subtitle, .detail-section[data-tab="rest-massage"] p.field-title, .detail-section[data-tab="rest-massage"] p.field-subtitle, .detail-section[data-tab="rental-misc"] p.field-title, .detail-section[data-tab="rental-misc"] p.field-subtitle, .detail-section[data-tab="parking"] p.field-title, .detail-section[data-tab="parking"] p.field-subtitle').forEach((label) => {
       const next = label.nextElementSibling;
       if (!next) return;
-      const isTags = next.classList.contains("detail-tags");
+      if ((label.textContent || "").includes("売店コーナーの品揃え")) return; // 品揃えは複数行のまま
+      const isList = next.tagName === "UL" && next.classList.contains("rental-list");
+      const isTags = next.classList.contains("detail-tags") || isList;
       const isNote = /(^|\s)detail-note-tight(\s|$)/.test(next.className) && !next.children.length;
       if (!isTags && !isNote) return;
       const row = document.createElement("div");
@@ -4390,7 +4392,17 @@
       l.textContent = label.textContent;
       const v = document.createElement("span");
       v.className = "dir-value";
-      if (isTags) {
+      if (isList) {
+        const wrap = document.createElement("div");
+        wrap.className = "detail-tags";
+        next.querySelectorAll("li").forEach((li) => {
+          const chip = document.createElement("span");
+          chip.className = "badge";
+          chip.textContent = li.textContent;
+          wrap.appendChild(chip);
+        });
+        v.appendChild(wrap);
+      } else if (isTags) {
         v.appendChild(next.cloneNode(true));
       } else {
         const text = (next.textContent || "").trim();
@@ -6219,7 +6231,7 @@
                 </div>`
               : ""
           }
-          ${additionalHoursText(item.restaurant_additional_hours) ? `<p class="detail-note">🕒 追加の営業時間（お食事処）：${escapeHtml(additionalHoursText(item.restaurant_additional_hours))}</p>` : ""}
+          ${additionalHoursText(item.restaurant_additional_hours) ? detailRow("🕒 追加の営業時間（お食事処）", `<span class="nowrap">${escapeHtml(additionalHoursText(item.restaurant_additional_hours))}</span>`) : ""}
           <p class="field-subtitle">💴 決済方法（お食事処）</p>
           ${detailTags(item.restaurant_payment) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🍺 その他の情報</p>
@@ -6264,7 +6276,7 @@
                 </div>`
               : ""
           }
-          ${additionalHoursText(item.shop_additional_hours) ? `<p class="detail-note">🕒 追加の営業時間（売店）：${escapeHtml(additionalHoursText(item.shop_additional_hours))}</p>` : ""}
+          ${additionalHoursText(item.shop_additional_hours) ? detailRow("🕒 追加の営業時間（売店）", `<span class="nowrap">${escapeHtml(additionalHoursText(item.shop_additional_hours))}</span>`) : ""}
           ${item.convenience_store_status && item.convenience_store_status !== "不明" ? `<div class="detail-grid">
             ${detailField("🏪 コンビニエンスストア", item.convenience_store_status)}
             ${item.convenience_store_status === "あり" ? detailField("🕒 営業時間（コンビニ）", item.convenience_store_hours_type === "営業時間あり" ? additionalHoursText(item.convenience_store_hours) : item.convenience_store_hours_type) : ""}
@@ -6366,7 +6378,7 @@
                 </div>`
               : ""
           }
-          ${additionalHoursText(item.massage_additional_hours) ? `<p class="detail-note">🕒 追加の営業時間（マッサージ）：${escapeHtml(additionalHoursText(item.massage_additional_hours))}</p>` : ""}
+          ${additionalHoursText(item.massage_additional_hours) ? detailRow("🕒 追加の営業時間（マッサージ）", `<span class="nowrap">${escapeHtml(additionalHoursText(item.massage_additional_hours))}</span>`) : ""}
           ${pauseRangeText(item.massage_pause_start, item.massage_pause_end) ? `<div class="detail-grid">${detailField("⏸ 休止時間（マッサージ）", pauseRangeText(item.massage_pause_start, item.massage_pause_end))}</div>` : ""}
           ${item.massage_note ? `<p class="detail-note">${escapeHtml(item.massage_note)}</p>` : ""}
           ` : ""}
@@ -6975,12 +6987,12 @@
     "amenity-male", "amenity-female", "locker-male", "locker-female", "private", "toilet", "dining", "rest-massage", "rental-misc", "parking"];
 
   function refreshTriToggles() {
-    document.querySelectorAll(".tri-toggle").forEach((btn) => {
+    document.querySelectorAll(".tri-opt").forEach((btn) => {
       const checked = document.querySelector(`input[type="radio"][name="${btn.dataset.triName}"]:checked`);
-      let idx = checked ? TRI_STATES.findIndex((s) => s.value === checked.value) : 0;
-      if (idx < 0) idx = 0;
-      if (btn.dataset.state !== String(idx)) btn.dataset.state = String(idx);
-      if (btn.textContent !== TRI_STATES[idx].label) btn.textContent = TRI_STATES[idx].label;
+      const cur = checked ? checked.value : "不明";
+      const on = btn.dataset.value === cur;
+      if (btn.classList.contains("on") !== on) btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
 
@@ -6995,23 +7007,26 @@
           if (!box || box.querySelectorAll('input[type="radio"]').length !== 3 || box.dataset.triDone) return;
           box.dataset.triDone = "1";
           box.classList.add("tri-source");
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "tri-toggle";
-          btn.dataset.triName = name;
-          btn.dataset.state = "0";
-          btn.textContent = TRI_STATES[0].label;
-          box.after(btn);
+          const group = document.createElement("div");
+          group.className = "tri-group";
+          TRI_STATES.forEach((st, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tri-opt";
+            btn.dataset.triName = name;
+            btn.dataset.value = st.value;
+            btn.dataset.state = String(i);
+            btn.textContent = st.label;
+            group.appendChild(btn);
+          });
+          box.after(group);
         });
       });
     });
     document.addEventListener("click", (e) => {
-      const btn = e.target.closest && e.target.closest(".tri-toggle");
+      const btn = e.target.closest && e.target.closest(".tri-opt");
       if (!btn) return;
-      const checked = document.querySelector(`input[type="radio"][name="${btn.dataset.triName}"]:checked`);
-      const cur = checked ? Math.max(0, TRI_STATES.findIndex((s) => s.value === checked.value)) : 0;
-      const next = TRI_STATES[(cur + 1) % TRI_STATES.length].value;
-      const target = [...document.querySelectorAll(`input[type="radio"][name="${btn.dataset.triName}"]`)].find((r) => r.value === next);
+      const target = [...document.querySelectorAll(`input[type="radio"][name="${btn.dataset.triName}"]`)].find((r) => r.value === btn.dataset.value);
       if (!target) return;
       target.checked = true;
       target.dispatchEvent(new Event("input", { bubbles: true }));

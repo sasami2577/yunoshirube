@@ -609,3 +609,18 @@ html[data-ui-scale] .site-footer{display:block}
 .pb-type-head{display:flex;justify-content:space-between;align-items:center}
 .pb-type input[type=text]{width:100%}
 .vote-badge{font-weight:700}
+
+/* シャワー〜駐車場タブなども項目を1行表示にする */
+.detail-section[data-tab^="sauna-"] .detail-grid,.detail-section[data-tab^="facility-"] .detail-grid,.detail-section[data-tab^="amenity-"] .detail-grid,.detail-section[data-tab^="locker-"] .detail-grid,.detail-section[data-tab="toilet"] .detail-grid,.detail-section[data-tab="dining"] .detail-grid,.detail-section[data-tab="rest-massage"] .detail-grid,.detail-section[data-tab="rental-misc"] .detail-grid,.detail-section[data-tab="parking"] .detail-grid{display:block}
+.detail-section[data-tab^="sauna-"] .detail-item,.detail-section[data-tab^="facility-"] .detail-item,.detail-section[data-tab^="amenity-"] .detail-item,.detail-section[data-tab^="locker-"] .detail-item,.detail-section[data-tab="toilet"] .detail-item,.detail-section[data-tab="dining"] .detail-item,.detail-section[data-tab="rest-massage"] .detail-item,.detail-section[data-tab="rental-misc"] .detail-item,.detail-section[data-tab="parking"] .detail-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #eee5df}
+.detail-section[data-tab^="sauna-"] .detail-item dt,.detail-section[data-tab^="facility-"] .detail-item dt,.detail-section[data-tab^="amenity-"] .detail-item dt,.detail-section[data-tab^="locker-"] .detail-item dt,.detail-section[data-tab="toilet"] .detail-item dt,.detail-section[data-tab="dining"] .detail-item dt,.detail-section[data-tab="rest-massage"] .detail-item dt,.detail-section[data-tab="rental-misc"] .detail-item dt,.detail-section[data-tab="parking"] .detail-item dt{flex:0 1 auto;font-size:.875rem;color:#221c17;font-weight:400}
+.detail-section[data-tab^="sauna-"] .detail-item dd,.detail-section[data-tab^="facility-"] .detail-item dd,.detail-section[data-tab^="amenity-"] .detail-item dd,.detail-section[data-tab^="locker-"] .detail-item dd,.detail-section[data-tab="toilet"] .detail-item dd,.detail-section[data-tab="dining"] .detail-item dd,.detail-section[data-tab="rest-massage"] .detail-item dd,.detail-section[data-tab="rental-misc"] .detail-item dd,.detail-section[data-tab="parking"] .detail-item dd{flex:1 1 auto;margin:0;text-align:right;font-size:.875rem;font-weight:600;word-break:break-word}
+
+/* 入力画面：不明／あり／なしを3つ並べたバッジ選択（選択中は細い赤の縁取り） */
+.tri-group{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
+.tri-opt{padding:8px 12px;border-radius:99px;border:1.5px solid transparent;font:inherit;font-size:0.8125rem;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;background:#f2efed;color:#807972;opacity:.7}
+.tri-opt[data-state="1"]{background:#e3f0ff;color:#1f5fa8}
+.tri-opt[data-state="2"]{background:#fde8e6;color:#b5473c}
+.tri-opt.on{border-color:#e53935;opacity:1}
+.dialog form .tri-opt{width:auto;margin:0}
+.nowrap{white-space:nowrap}
