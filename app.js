@@ -4408,6 +4408,26 @@
     return `<div class="usage-detail-row detail-info-row"><span class="dir-label">${label}</span><span class="dir-value">${valueHtml || DETAIL_UNKNOWN_CHIP}</span></div>`;
   }
   // 「ラベル：値」の形の文字列(HTML)を1行表示に変える
+  const DETAIL_LIST_EMPTY = ""; 
+  function detailRowT(label, text) {
+    return detailRow(label, text === null || text === undefined || text === "" ? "" : escapeHtml(String(text)));
+  }
+  // 「2024-05-12」→「2024年 5月12日」（年だけ・年月だけでもOK）
+  function formatJaDate(str) {
+    if (!str) return "";
+    const m = String(str).match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);
+    if (!m) return String(str);
+    return `${m[1]}年${m[2] ? ` ${Number(m[2])}月` : ""}${m[3] ? `${Number(m[3])}日` : ""}`;
+  }
+  // 男児・女児の年齢：「◯歳以下・小学◯年生まで」（片方だけならそのまま）。男児は青・女児はピンク
+  function childLimitRow(label, age, grade, kind) {
+    const has = (v) => v !== null && v !== undefined && v !== "";
+    const parts = [];
+    if (has(age)) parts.push(`${escapeHtml(String(age))}歳以下`);
+    if (has(grade)) parts.push(`小学${escapeHtml(String(grade))}年生まで`);
+    if (!parts.length) return detailRow(label, "");
+    return detailRow(label, `<span class="usage-chip child-chip child-${kind}">${parts.join("・")}</span>`);
+  }
   function detailRowFromText(html) {
     const i = html.indexOf("：");
     if (i < 0) return detailRow(html, "");
@@ -4823,7 +4843,7 @@
         ${status ? `<span class="status-badge ${status.className}">${escapeHtml(status.label)}</span>` : ""}
         ${
           item.last_visit_date || item.last_info_check_date
-            ? `<p class="detail-visit-dates">🗓 最終訪問日：${escapeHtml(item.last_visit_date || "未記録")}</p><p class="detail-visit-dates">🕒 最終情報確認日：${escapeHtml(item.last_info_check_date || "未記録")}</p>`
+            ? `<p class="detail-visit-dates">🗓 最終訪問日：${escapeHtml(formatJaDate(item.last_visit_date) || "未記録")}</p><p class="detail-visit-dates">🕒 最終情報確認日：${escapeHtml(formatJaDate(item.last_info_check_date) || "未記録")}</p>`
             : ""
         }
       </div>
@@ -5027,14 +5047,10 @@
 
           <div class="detail-gap"></div>
 
-          ${detailSubhead("💳 購入方法")}
-          ${detailTags(item.purchase_method) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailRow("💳 購入方法", detailTags(item.purchase_method))}
+          ${detailRow("👛 決済方法", detailTags(item.payment))}
 
-          ${detailSubhead("👛 決済方法")}
-          ${
-            detailTags(item.payment) ||
-            `<p class="detail-note-tight">情報がありません。</p>`
-          }
+          <div class="detail-gap"></div>
 
           ${detailSubhead("💳 ポイントカード")}
           <p class="detail-note-tight">${escapeHtml(item.point_card || "不明")}</p>
@@ -5177,19 +5193,15 @@
         <section class="detail-section" data-tab="onsen">
           <h3>♨️ 温泉情報</h3>
 
-          ${detailSubhead("♨️ 泉質")}
-          ${detailTags(item.spring_types) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailRow("♨️ 泉質", detailTags(item.spring_types))}
 
           ${detailSubhead("✨️ 温泉の適応症・効能")}
           ${detailTags(normalizeIndications(item.indications)) || `<p class="detail-note-tight">情報がありません。</p>`}
 
           ${detailSubhead("♨️ 温泉の状態・特徴")}
-          <p class="field-subtitle">💧 温泉の色</p>
-          ${detailTags(item.spring_color) || `<p class="detail-note-tight">情報がありません。</p>`}
-          <p class="field-subtitle">👃 温泉の匂い</p>
-          ${detailTags(item.spring_smell) || `<p class="detail-note-tight">情報がありません。</p>`}
-          <p class="field-subtitle">🫧 温泉の感触・肌触り</p>
-          ${detailTags(item.spring_texture) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailRow("💧 温泉の色", detailTags(item.spring_color))}
+          ${detailRow("👃 温泉の匂い", detailTags(item.spring_smell))}
+          ${detailRow("🫧 温泉の感触・肌触り", detailTags(item.spring_texture))}
 
           ${detailSubhead("🛀 温泉の利用状況")}
           <div class="detail-grid">
@@ -5201,43 +5213,37 @@
           </div>
           ${item.spring_usage_note ? `<p class="detail-note">${escapeHtml(item.spring_usage_note)}</p>` : ""}
 
-          <div class="detail-grid">
-            ${detailField("🌡 泉温", item.spring_temperature != null ? `${item.spring_temperature}℃` : "")}
-            ${detailField("🌡 源泉温度", item.source_temperature != null ? `${item.source_temperature}℃` : "")}
-            ${detailField("🚰 pH", springPhDisplay(item))}
-            ${detailField("♨️ 源泉名・温泉地名", item.spring_source_name)}
-            ${detailField("♨️ 開湯年", item.spring_open_year)}
+          <div class="detail-rows">
+            ${detailRowT("🌡 泉温", item.spring_temperature != null && item.spring_temperature !== "" ? `${item.spring_temperature}℃` : "")}
+            ${detailRowT("🌡 源泉温度", item.source_temperature != null && item.source_temperature !== "" ? `${item.source_temperature}℃` : "")}
+            ${detailRowT("🚰 pH値", springPhDisplay(item))}
+            ${detailRowT("♨️ 源泉名・温泉地名", item.spring_source_name)}
+            ${detailRowT("♨️ 開湯年", item.spring_open_year)}
           </div>
           ${item.spring_open_year_note ? `<p class="detail-note">${escapeHtml(item.spring_open_year_note)}</p>` : ""}
 
           ${detailSubhead("🔍 水質検査等の情報")}
-          <div class="detail-grid">
-            ${detailField("🧪 温泉成分分析", item.spring_analysis)}
-            ${detailField("分析年月日", item.spring_analysis_date)}
-            ${detailField("🦠 レジオネラ属菌検査", item.legionella_test)}
-            ${detailField("分析年月日", item.legionella_test_date)}
-            ${detailField("検査結果", item.legionella_result)}
+          <div class="detail-rows">
+            ${detailField("🧪 温泉成分分析", item.spring_analysis) || detailRow("🧪 温泉成分分析", "")}
+            ${detailRowT("分析年月日", formatJaDate(item.spring_analysis_date))}
+            ${detailField("🦠 レジオネラ属菌検査", item.legionella_test) || detailRow("🦠 レジオネラ属菌検査", "")}
+            ${detailRowT("分析年月日", formatJaDate(item.legionella_test_date))}
+            ${detailRowT("検査結果", item.legionella_result)}
           </div>
-          <p class="field-subtitle">📃 情報源</p>
-          ${detailTags(item.spring_info_source) || `<p class="detail-note-tight">情報がありません。</p>`}
-          <div class="detail-gap"></div>
-          <div class="detail-grid">${detailField("👀 情報確認日", item.spring_info_check_date)}</div>
+          ${detailRow("📃 情報源", detailTags(item.spring_info_source))}
+          ${detailRowT("👀 情報確認日", formatJaDate(item.spring_info_check_date))}
 
           ${detailSubhead("👦🏻 子どもの混浴制度")}
           <div class="detail-grid">
             ${detailField("混浴制度", item.child_mixed_bathing)}
             ${detailField("→ 年齢制限", item.child_age_limit)}
             ${detailField("→ 性別による制限", item.child_gender_limit)}
-            ${detailField("👦🏻 男児", item.child_boy_age_limit != null ? `${item.child_boy_age_limit}歳以下` : "")}
-            ${detailField("👧🏻 女児", item.child_girl_age_limit != null ? `${item.child_girl_age_limit}歳以下` : "")}
-            ${detailField("👦🏻 男児（小学生）", item.child_boy_grade_limit != null ? `小学${item.child_boy_grade_limit}年生まで` : "")}
-            ${detailField("👧🏻 女児（小学生）", item.child_girl_grade_limit != null ? `小学${item.child_girl_grade_limit}年生まで` : "")}
           </div>
+          ${childLimitRow("👦🏻 男児", item.child_boy_age_limit, item.child_boy_grade_limit, "boy")}
+          ${childLimitRow("👧🏻 女児", item.child_girl_age_limit, item.child_girl_grade_limit, "girl")}
           ${item.child_mixed_bathing_note ? `<p class="detail-note">${escapeHtml(item.child_mixed_bathing_note)}</p>` : ""}
-          <p class="field-subtitle">📃 情報源</p>
-          ${detailTags(item.child_info_source) || `<p class="detail-note-tight">情報がありません。</p>`}
-          <div class="detail-gap"></div>
-          <div class="detail-grid">${detailField("👀 情報確認日", item.child_info_check_date)}</div>
+          ${detailRow("📃 情報源", detailTags(item.child_info_source))}
+          ${detailRowT("👀 情報確認日", formatJaDate(item.child_info_check_date))}
 
           ${usageNoticeDetailHTML(item)}
         </section>
@@ -7983,6 +7989,7 @@
           <strong id="wheelTitle"></strong>
           <button type="button" class="wheel-ok" id="wheelOk">決定</button>
         </div>
+        <div class="wheel-era hidden" id="wheelEra"><button type="button" data-era="seireki">西暦</button><button type="button" data-era="wareki">和暦</button><span id="wheelEraHint"></span></div>
         <div class="wheel-body"><div class="wheel-band"></div><div class="wheel-cols" id="wheelCols"></div></div>
         <div class="wheel-foot">
           <button type="button" class="wheel-clear" id="wheelClear">クリア</button>
@@ -8093,8 +8100,37 @@
     return state;
   }
 
-  function openWheelSheet({ title, showToday }) {
+  // 西暦 → 和暦ラベル（年の切り替わりの年は「平成31年／令和元年」のように2つ並べる）
+  const ERAS = [["令和", 2019], ["平成", 1989], ["昭和", 1926], ["大正", 1912], ["明治", 1868]];
+  function eraLabels(y) {
+    const out = [];
+    for (let i = ERAS.length - 1; i >= 0; i--) {
+      const [name, start] = ERAS[i];
+      const end = i > 0 ? ERAS[i - 1][1] : 9999;
+      if (y >= start && y <= end) {
+        // 次の元号が始まる年は、旧元号の表記も並べる
+        const n = y - start + 1;
+        out.push(`${name}${n === 1 ? "元" : n}年`);
+      }
+    }
+    return out; // 古い元号が先
+  }
+  function wheelYearItems(yMin, yMax, mode) {
+    const list = [];
+    for (let y = yMin; y <= yMax; y++) {
+      if (mode === "wareki") {
+        const labels = eraLabels(y);
+        if (!labels.length) list.push({ value: y, label: `${y}年` });
+        else labels.forEach((l) => list.push({ value: y, label: l }));
+      } else list.push({ value: y, label: `${y}年` });
+    }
+    return list;
+  }
+  function wheelEraMode() { try { return localStorage.getItem("wheelEraMode") === "wareki" ? "wareki" : "seireki"; } catch (e) { return "seireki"; } }
+
+  function openWheelSheet({ title, showToday, showEra }) {
     const root = ensureWheelRoot();
+    $("wheelEra").classList.toggle("hidden", !showEra);
     $("wheelTitle").textContent = title;
     $("wheelToday").style.display = showToday ? "" : "none";
     $("wheelCols").innerHTML = "";
@@ -8132,12 +8168,33 @@
     let day = Number(dEl.value) || now.getDate();
     const yMin = Math.min(Number(field.dataset.yearMin) || curY - 20, year);
     const yMax = Math.max(curY + 1, year);
-    const years = wheelRange(yMin, yMax).map((v) => ({ value: v, label: `${v}年` }));
+    let eraMode = wheelEraMode();
+    let years = wheelYearItems(yMin, yMax, eraMode);
     const months = wheelRange(1, 12).map((v) => ({ value: v, label: `${v}月` }));
     const daysFor = (y, m) => wheelRange(1, wheelDaysInMonth(y, m)).map((v) => ({ value: v, label: `${v}日` }));
 
-    const host = openWheelSheet({ title: field.dataset.dateTitle || "日付を選択", showToday: !["springAnalysis", "legionella"].includes(prefix) });
-    const yCol = wheelMakeColumn(host, () => rebuildDays());
+    const host = openWheelSheet({ title: field.dataset.dateTitle || "日付を選択", showToday: !["springAnalysis", "legionella"].includes(prefix), showEra: true });
+    const yCol = wheelMakeColumn(host, () => { rebuildDays(); updateEraHint(); });
+    const eraBox = $("wheelEra");
+    function updateEraHint() {
+      const y = yCol.value();
+      $("wheelEraHint").textContent = y ? (eraMode === "wareki" ? `＝ 西暦${y}年` : (eraLabels(y).slice(-1)[0] ? `＝ ${eraLabels(y).slice(-1)[0]}` : "")) : "";
+    }
+    function paintEra() {
+      eraBox.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.era === eraMode));
+    }
+    eraBox.onclick = (e) => {
+      const b = e.target.closest("button[data-era]");
+      if (!b || b.dataset.era === eraMode) return;
+      const cur = yCol.value();
+      eraMode = b.dataset.era;
+      try { localStorage.setItem("wheelEraMode", eraMode); } catch (err) {}
+      years = wheelYearItems(yMin, yMax, eraMode);
+      let idx = years.findIndex((v) => v.value === cur);
+      if (idx < 0) idx = 0;
+      yCol.setValues(years, idx);
+      paintEra(); updateEraHint();
+    };
     const mCol = wheelMakeColumn(host, () => rebuildDays());
     const dCol = wheelMakeColumn(host, null);
 
@@ -8149,6 +8206,7 @@
     yCol.setValues(years, years.findIndex((v) => v.value === year));
     mCol.setValues(months, month - 1);
     dCol.setValues(daysFor(year, month), Math.min(day, wheelDaysInMonth(year, month)) - 1);
+    paintEra(); updateEraHint();
 
     $("wheelOk").onclick = () => {
       rebuildDays();

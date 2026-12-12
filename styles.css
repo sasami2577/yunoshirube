@@ -570,3 +570,22 @@ html[data-ui-scale] .site-footer{display:block}
 .detail-info-row .dir-label+.dir-value{padding-left:10px}
 .detail-section .detail-info-row + .detail-subhead,.detail-section .detail-info-row + .detail-gap + .detail-subhead{margin-top:20px}
 .detail-section .usage-detail-row.detail-info-row:last-child{border-bottom:0}
+
+/* 行内の複数項目は折り返して2行以上で表示 */
+.detail-info-row .dir-value{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 8px}
+.detail-info-row{align-items:flex-start}
+.detail-info-row .dir-label{padding-top:4px}
+.detail-rows{display:block}
+.detail-rows .detail-item.tri-row{border-bottom:1px dashed #eee5df}
+.usage-chip.child-chip{font-weight:700}
+.usage-chip.child-boy{background:#e3f1fb;color:#1f6fa8;border-color:#b9dcf2}
+.usage-chip.child-girl{background:#fde8f0;color:#b8386d;border-color:#f6c3d6}
+/* 和暦・西暦の切り替え */
+.wheel-era{display:flex;align-items:center;gap:6px;padding:8px 14px 0}
+.wheel-era.hidden{display:none}
+.wheel-era button{border:1px solid #d9cfc6;background:#fff;border-radius:999px;padding:5px 14px;font-size:.8125rem;color:#6b625b}
+.wheel-era button.on{background:#e9bb45;border-color:#e9bb45;color:#fff;font-weight:700}
+.wheel-era span{margin-left:auto;font-size:.8125rem;color:#6b625b}
+.detail-info-row{align-items:center}
+.detail-info-row .dir-label{padding-top:0;padding-right:10px}
+.wheel-cancel,.wheel-ok{white-space:nowrap}
