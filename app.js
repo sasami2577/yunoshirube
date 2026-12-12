@@ -4443,7 +4443,7 @@
     return detailRow(label, `<span class="usage-chip child-chip child-${kind}">${parts.join("・")}</span>`);
   }
   // ---------- 家族・貸切風呂 ----------
-  const PB_AMENITIES = ["シャンプー", "コンディショナー", "ボディソープ", "洗顔フォーム", "クレンジング", "洗面器・桶", "浴室内の椅子", "ドライヤー", "タオル"];
+  const PB_AMENITIES = ["🧴 シャンプー・コンディショナー", "🧴 ボディソープ", "🧼 石鹸", "🧴 洗顔フォーム（浴場内）", "🧴 クレンジング（浴場内）", "🪣 洗面器・桶", "🪑 浴場内の椅子", "🪑 シャワーチェア", "🔌 ドライヤー", "🧺 タオル"];
   const PB_SHAPES = ["個別風呂", "露天風呂・半露天風呂", "壺湯", "釜風呂", "檜風呂", "岩風呂・石風呂", "寝湯・寝ころび湯", "立ち湯", "腰掛け湯", "洞窟風呂", "海水風呂"];
   const PB_FUNCS = ["炭酸泉・人工炭酸泉", "電気風呂", "ジェットバス", "バイブラバス", "打たせ湯", "薬湯", "香り湯", "源泉掛け流し浴槽", "循環浴槽", "加温浴槽", "高温湯", "ぬるま湯", "冷泉湯", "砂湯", "泥湯"];
   let pbTypeSeq = 0;
@@ -4562,10 +4562,10 @@
       ${detailRow("🚰 吐水口・カラン", triChipHtml(item.private_bath_faucet))}
       ${detailRow("🗑 くず入れ（浴室内）", triChipHtml(item.private_bath_trash))}
       ${detailRow("🛀 手すり", triChipHtml(item.private_bath_handrail))}
+      ${detailRow("🚽 個室内のトイレ", triChipHtml(item.private_bath_toilet))}
       ${detailSubhead("🧴 アメニティ一覧")}
-      ${PB_AMENITIES.map((label) => detailRow(label, triChipHtml(am[label]))).join("")}
+      ${PB_AMENITIES.map((label, i) => detailRow(label, i === 0 && am[label] && am[label] !== "不明" ? `<span class="badge">${escapeHtml(am[label])}</span>` : triChipHtml(am[label]))).join("")}
       <div class="detail-gap"></div>
-      ${detailRow("🚻 トイレの有無", triChipHtml(item.private_bath_toilet))}
       ${item.private_bath_note ? detailRow("📝 その他 特記事項", escapeHtml(item.private_bath_note)) : ""}
     `;
   }

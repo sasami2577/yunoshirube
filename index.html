@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261212a">
+<link rel="stylesheet" href="styles.css?v=20261212b">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -3211,71 +3211,80 @@
 <label><input type="radio" name="pbHandrail" value="あり">あり</label>
 <label><input type="radio" name="pbHandrail" value="なし">なし</label>
 </div></fieldset>
-
-
-<fieldset class="full compact-top"><legend>🧴 アメニティ一覧</legend>
-<p class="field-title">シャンプー</p>
-<div class="checks">
-<label><input type="radio" name="pbAmenity0" value="不明" checked>不明</label>
-<label><input type="radio" name="pbAmenity0" value="あり">あり</label>
-<label><input type="radio" name="pbAmenity0" value="なし">なし</label>
-</div>
-<p class="field-title">コンディショナー</p>
-<div class="checks">
-<label><input type="radio" name="pbAmenity1" value="不明" checked>不明</label>
-<label><input type="radio" name="pbAmenity1" value="あり">あり</label>
-<label><input type="radio" name="pbAmenity1" value="なし">なし</label>
-</div>
-<p class="field-title">ボディソープ</p>
-<div class="checks">
-<label><input type="radio" name="pbAmenity2" value="不明" checked>不明</label>
-<label><input type="radio" name="pbAmenity2" value="あり">あり</label>
-<label><input type="radio" name="pbAmenity2" value="なし">なし</label>
-</div>
-<p class="field-title">洗顔フォーム</p>
-<div class="checks">
-<label><input type="radio" name="pbAmenity3" value="不明" checked>不明</label>
-<label><input type="radio" name="pbAmenity3" value="あり">あり</label>
-<label><input type="radio" name="pbAmenity3" value="なし">なし</label>
-</div>
-<p class="field-title">クレンジング</p>
-<div class="checks">
-<label><input type="radio" name="pbAmenity4" value="不明" checked>不明</label>
-<label><input type="radio" name="pbAmenity4" value="あり">あり</label>
-<label><input type="radio" name="pbAmenity4" value="なし">なし</label>
-</div>
-<p class="field-title">洗面器・桶</p>
-<div class="checks">
-<label><input type="radio" name="pbAmenity5" value="不明" checked>不明</label>
-<label><input type="radio" name="pbAmenity5" value="あり">あり</label>
-<label><input type="radio" name="pbAmenity5" value="なし">なし</label>
-</div>
-<p class="field-title">浴室内の椅子</p>
-<div class="checks">
-<label><input type="radio" name="pbAmenity6" value="不明" checked>不明</label>
-<label><input type="radio" name="pbAmenity6" value="あり">あり</label>
-<label><input type="radio" name="pbAmenity6" value="なし">なし</label>
-</div>
-<p class="field-title">ドライヤー</p>
-<div class="checks">
-<label><input type="radio" name="pbAmenity7" value="不明" checked>不明</label>
-<label><input type="radio" name="pbAmenity7" value="あり">あり</label>
-<label><input type="radio" name="pbAmenity7" value="なし">なし</label>
-</div>
-<p class="field-title">タオル</p>
-<div class="checks">
-<label><input type="radio" name="pbAmenity8" value="不明" checked>不明</label>
-<label><input type="radio" name="pbAmenity8" value="あり">あり</label>
-<label><input type="radio" name="pbAmenity8" value="なし">なし</label>
-</div>
-</fieldset>
-
-<fieldset class="full compact-top"><legend>🚻 トイレの有無</legend>
+<fieldset class="full compact-top"><legend>🚽 個室内のトイレ</legend>
 <div class="checks">
 <label><input type="radio" name="pbToilet" value="不明" checked>不明</label>
 <label><input type="radio" name="pbToilet" value="あり">あり</label>
 <label><input type="radio" name="pbToilet" value="なし">なし</label>
 </div></fieldset>
+
+
+<fieldset class="full compact-top"><legend>🧴 アメニティ一覧</legend>
+<p class="field-title">🧴 シャンプー・コンディショナー</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity0" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity0" value="シャンプーのみ">シャンプーのみ</label>
+<label><input type="radio" name="pbAmenity0" value="コンディショナーのみ">コンディショナーのみ</label>
+<label><input type="radio" name="pbAmenity0" value="両方別々に設置">両方別々に設置</label>
+<label><input type="radio" name="pbAmenity0" value="両方なし">両方なし</label>
+<label><input type="radio" name="pbAmenity0" value="リンスインシャンプー">リンスインシャンプー</label>
+</div>
+<p class="field-title">🧴 ボディソープ</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity1" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity1" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity1" value="なし">なし</label>
+</div>
+<p class="field-title">🧼 石鹸</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity2" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity2" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity2" value="なし">なし</label>
+</div>
+<p class="field-title">🧴 洗顔フォーム（浴場内）</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity3" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity3" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity3" value="なし">なし</label>
+</div>
+<p class="field-title">🧴 クレンジング（浴場内）</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity4" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity4" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity4" value="なし">なし</label>
+</div>
+<p class="field-title">🪣 洗面器・桶</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity5" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity5" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity5" value="なし">なし</label>
+</div>
+<p class="field-title">🪑 浴場内の椅子</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity6" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity6" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity6" value="なし">なし</label>
+</div>
+<p class="field-title">🪑 シャワーチェア</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity7" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity7" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity7" value="なし">なし</label>
+</div>
+<p class="field-title">🔌 ドライヤー</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity8" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity8" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity8" value="なし">なし</label>
+</div>
+<p class="field-title">🧺 タオル</p>
+<div class="checks">
+<label><input type="radio" name="pbAmenity9" value="不明" checked>不明</label>
+<label><input type="radio" name="pbAmenity9" value="あり">あり</label>
+<label><input type="radio" name="pbAmenity9" value="なし">なし</label>
+</div>
+</fieldset>
+
 
 
 <label class="full compact-top">📝 その他 特記事項<textarea id="pbNote" rows="3"></textarea></label>
@@ -4103,7 +4112,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261212a"></script>
+<script src="app.js?v=20261212b"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
