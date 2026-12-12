@@ -2013,10 +2013,23 @@
   // 編集用：フォームへの値の書き戻し
   // ---------------------------------------------------------
 
+  // 入力した文字量に合わせて、改行できる入力欄の高さを自動で広げる
+  function autosizeTextarea(el) {
+    if (!el || el.tagName !== "TEXTAREA" || !el.classList.contains("auto-grow") || !el.offsetParent) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }
+  function autosizeAllTextareas() {
+    document.querySelectorAll("textarea.auto-grow").forEach(autosizeTextarea);
+  }
+  document.addEventListener("input", (e) => { if (e.target && e.target.classList && e.target.classList.contains("auto-grow")) autosizeTextarea(e.target); });
+  document.addEventListener("click", () => setTimeout(autosizeAllTextareas, 60)); // タブ切り替え・「その他」表示時に高さを合わせる
+
   function setValue(id, val) {
     const el = $(id);
     if (!el) return;
     el.value = val ?? "";
+    autosizeTextarea(el);
   }
 
   function setRadioValue(name, val) {

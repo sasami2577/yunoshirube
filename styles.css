@@ -624,3 +624,10 @@ html[data-ui-scale] .site-footer{display:block}
 .tri-opt.on{border-color:#e53935;opacity:1}
 .dialog form .tri-opt{width:auto;margin:0}
 .nowrap{white-space:nowrap}
+
+/* 改行できる入力欄（旧・1行入力欄） */
+textarea.auto-grow{display:block;width:100%;min-height:2.6em;resize:none;overflow:hidden;line-height:1.5;font:inherit}
+/* 詳細画面：入力した改行をそのまま表示 */
+.detail-note,.detail-item dd,.detail-info-row .dir-value{white-space:pre-line}
+.dir-value .detail-tags{white-space:normal}
+textarea.auto-grow.hidden{display:none}
