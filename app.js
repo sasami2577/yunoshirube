@@ -4390,6 +4390,49 @@
     });
   }
 
+  // 浴場・サウナタブ：「小見出し(項目名)＋タグ／値だけの1行」を、左に項目名・右に値の1行表示にまとめる
+  function rowizeLabelValue(root) {
+    if (!root) return;
+    const triMap = {
+      "不明": ["u-unknown", "🤷🏻‍♀️ 不明"],
+      "あり": ["u-free", "🙆🏻‍♀️ あり"],
+      "なし": ["u-ban", "🙅🏻‍♀️ なし"]
+    };
+    root.querySelectorAll('.detail-section[data-tab^="sauna-"] p.field-title, .detail-section[data-tab^="sauna-"] p.field-subtitle').forEach((label) => {
+      const next = label.nextElementSibling;
+      if (!next) return;
+      const isTags = next.classList.contains("detail-tags");
+      const isNote = /(^|\s)detail-note-tight(\s|$)/.test(next.className) && !next.children.length;
+      if (!isTags && !isNote) return;
+      const row = document.createElement("div");
+      row.className = "usage-detail-row detail-info-row";
+      const l = document.createElement("span");
+      l.className = "dir-label";
+      l.textContent = label.textContent;
+      const v = document.createElement("span");
+      v.className = "dir-value";
+      if (isTags) {
+        v.appendChild(next.cloneNode(true));
+      } else {
+        const text = (next.textContent || "").trim();
+        if (triMap[text]) {
+          const chip = document.createElement("span");
+          chip.className = `usage-chip ${triMap[text][0]}`;
+          chip.textContent = triMap[text][1];
+          v.appendChild(chip);
+        } else if (text === "情報がありません。") {
+          const chip = document.createElement("span");
+          chip.className = "usage-chip u-unknown";
+          chip.textContent = triMap["不明"][1];
+          v.appendChild(chip);
+        } else v.textContent = text;
+      }
+      row.appendChild(l); row.appendChild(v);
+      label.replaceWith(row);
+      next.remove();
+    });
+  }
+
   function detailPhoneField(label, phone) {
     if (!phone) return "";
 
@@ -4485,9 +4528,12 @@
     `;
   }
 
-  function renderBenefitList(items) {
+  function renderBenefitList(items, asRows) {
     if (!Array.isArray(items) || !items.length) {
       return `<p class="detail-note-tight">情報がありません。</p>`;
+    }
+    if (asRows) {
+      return items.map((it) => detailRow(escapeHtml(it.service || "対象サービス不明"), escapeHtml(it.content || ""))).join("");
     }
     return `
       <ul class="rental-list">
@@ -5039,19 +5085,19 @@
           <div class="detail-gap"></div>
 
           ${detailSubhead("✨️ 会員優待")}
-          ${renderBenefitList(item.member_benefits)}
+          ${renderBenefitList(item.member_benefits, true)}
 
           <div class="detail-gap"></div>
 
           ${detailSubhead("🎫 優待券")}
-          ${renderBenefitList(item.special_coupons)}
+          ${renderBenefitList(item.special_coupons, true)}
 
           ${item.discount_supplementary_note ? `<p class="detail-note">${escapeHtml(item.discount_supplementary_note)}</p>` : ""}
 
           <div class="detail-gap"></div>
 
           ${detailSubhead("🧖‍♀️ その他料金区分")}
-          ${renderFeeList(item.other_fees)}
+          ${renderFeeList(item.other_fees, true)}
 
           <div class="detail-gap"></div>
 
@@ -5087,19 +5133,18 @@
           ${detailTags(item.bath_function_male) || `<p class="detail-note-tight">情報がありません。</p>`}
 
           ${detailSubhead("👨‍👩‍👧‍👦 家族風呂・貸切風呂の詳細情報")}
-          <div class="detail-grid">
-            ${detailField("時間", item.private_bath_duration_male != null ? `${item.private_bath_duration_male}分` : "")}
-            ${detailField(
+          <div class="detail-rows">
+            ${detailRowT("⏱ 時間", item.private_bath_duration_male != null ? `${item.private_bath_duration_male}分` : "")}
+            ${detailRowT(
               "👤 定員",
               item.private_bath_capacity_status_male === "人数あり" && item.private_bath_capacity_male != null
                 ? `${item.private_bath_capacity_male}人`
                 : item.private_bath_capacity_status_male || ""
             )}
           </div>
-          ${item.private_bath_note_male ? `<p class="detail-note">${escapeHtml(item.private_bath_note_male)}</p>` : ""}
+          ${detailRowT("📝 その他 特記事項", item.private_bath_note_male)}
 
-          ${detailSubhead("♨️ 浴場の場所")}
-          ${detailTags(item.bath_location_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailRow("♨️ 浴場の場所", detailTags(item.bath_location_male))}
 
           ${detailSubhead("🛀 浴場内の手すり")}
           <p class="detail-note-tight">${escapeHtml(item.bath_handrail_male || "不明")}</p>
@@ -5146,19 +5191,18 @@
           ${detailTags(item.bath_function_female) || `<p class="detail-note-tight">情報がありません。</p>`}
 
           ${detailSubhead("👨‍👩‍👧‍👦 家族風呂・貸切風呂の詳細情報")}
-          <div class="detail-grid">
-            ${detailField("時間", item.private_bath_duration_female != null ? `${item.private_bath_duration_female}分` : "")}
-            ${detailField(
+          <div class="detail-rows">
+            ${detailRowT("⏱ 時間", item.private_bath_duration_female != null ? `${item.private_bath_duration_female}分` : "")}
+            ${detailRowT(
               "👤 定員",
               item.private_bath_capacity_status_female === "人数あり" && item.private_bath_capacity_female != null
                 ? `${item.private_bath_capacity_female}人`
                 : item.private_bath_capacity_status_female || ""
             )}
           </div>
-          ${item.private_bath_note_female ? `<p class="detail-note">${escapeHtml(item.private_bath_note_female)}</p>` : ""}
+          ${detailRowT("📝 その他 特記事項", item.private_bath_note_female)}
 
-          ${detailSubhead("♨️ 浴場の場所")}
-          ${detailTags(item.bath_location_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailRow("♨️ 浴場の場所", detailTags(item.bath_location_female))}
 
           ${detailSubhead("🛀 浴場内の手すり")}
           <p class="detail-note-tight">${escapeHtml(item.bath_handrail_female || "不明")}</p>
@@ -6842,6 +6886,7 @@
 
     window.__detailPhotos = [];
     detailView.innerHTML = renderDetailHTML(item);
+    rowizeLabelValue(detailView);
     decorateTriValues(detailView);
     loadOnsenReviews(item.id);
     loadDetailHeroPhoto(item.id);
