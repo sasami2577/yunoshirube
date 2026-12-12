@@ -4380,7 +4380,7 @@
     root.querySelectorAll('.detail-section[data-tab^="sauna-"] p.field-title, .detail-section[data-tab^="sauna-"] p.field-subtitle, .detail-section[data-tab^="facility-"] p.field-title, .detail-section[data-tab^="facility-"] p.field-subtitle, .detail-section[data-tab^="amenity-"] p.field-title, .detail-section[data-tab^="amenity-"] p.field-subtitle, .detail-section[data-tab^="locker-"] p.field-title, .detail-section[data-tab^="locker-"] p.field-subtitle, .detail-section[data-tab="toilet"] p.field-title, .detail-section[data-tab="toilet"] p.field-subtitle, .detail-section[data-tab="dining"] p.field-title, .detail-section[data-tab="dining"] p.field-subtitle, .detail-section[data-tab="rest-massage"] p.field-title, .detail-section[data-tab="rest-massage"] p.field-subtitle, .detail-section[data-tab="rental-misc"] p.field-title, .detail-section[data-tab="rental-misc"] p.field-subtitle, .detail-section[data-tab="parking"] p.field-title, .detail-section[data-tab="parking"] p.field-subtitle').forEach((label) => {
       const next = label.nextElementSibling;
       if (!next) return;
-      if ((label.textContent || "").includes("売店コーナーの品揃え")) return; // 品揃えは複数行のまま
+      if (/売店コーナーの品揃え|コワーキングスペースの特徴/.test(label.textContent || "")) return; // 長い項目名は元の表示（見出し＋下にタグ）のまま
       const isList = next.tagName === "UL" && next.classList.contains("rental-list");
       const isTags = next.classList.contains("detail-tags") || isList;
       const isNote = /(^|\s)detail-note-tight(\s|$)/.test(next.className) && !next.children.length;
