@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261212b">
+<link rel="stylesheet" href="styles.css?v=20261212c">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -1445,7 +1445,7 @@
 </div></fieldset>
 
 <details class="fold hidden" id="maleSaunaMatDetailsWrap" open><summary>🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</summary>
-<fieldset class="full compact-top"><legend>→ サウナマットの種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>サウナマットの種類</legend><div class="checks">
 <label><input type="checkbox" name="maleSaunaMatType" value="ビート板タイプ">ビート板タイプ</label>
 <label><input type="checkbox" name="maleSaunaMatType" value="ウレタンタイプ">ウレタンタイプ</label>
 <label><input type="checkbox" name="maleSaunaMatType" value="ジョイントマットタイプ">ジョイントマットタイプ</label>
@@ -1457,20 +1457,26 @@
 <input type="text" id="maleSaunaMatTypeOther" class="hidden compact-top" placeholder="その他の内容を入力">
 </fieldset>
 
-<fieldset class="full compact-top"><legend>→ サウナマットの設置場所・利用方法</legend><div class="checks">
+<fieldset class="full compact-top"><legend>サウナマットの設置場所</legend><div class="checks">
 <label><input type="checkbox" name="maleSaunaMatPlacement" value="サウナ室内に設置">サウナ室内に設置</label>
 <label><input type="checkbox" name="maleSaunaMatPlacement" value="サウナ室入口前に設置">サウナ室入口前に設置</label>
 <label><input type="checkbox" name="maleSaunaMatPlacement" value="浴場内に設置">浴場内に設置</label>
 <label><input type="checkbox" name="maleSaunaMatPlacement" value="浴場入口に設置">浴場入口に設置</label>
-<label><input type="checkbox" name="maleSaunaMatPlacement" value="自由に利用可能">自由に利用可能</label>
-<label><input type="checkbox" name="maleSaunaMatPlacement" value="個人用貸し出し">個人用貸し出し</label>
-<label><input type="checkbox" name="maleSaunaMatPlacement" value="持参可能">持参可能</label>
-<label><input type="checkbox" name="maleSaunaMatPlacement" value="持参必要">持参必要</label>
-<label><input type="checkbox" name="maleSaunaMatPlacement" value="水洗い場所あり">水洗い場所あり</label>
-<label><input type="checkbox" name="maleSaunaMatPlacement" value="消毒スプレーあり">消毒スプレーあり</label>
 <label><input type="checkbox" id="maleSaunaMatPlacementOtherCheck">その他</label>
 </div>
 <input type="text" id="maleSaunaMatPlacementOther" class="hidden compact-top" placeholder="その他の内容を入力">
+</fieldset>
+
+<fieldset class="full compact-top"><legend>サウナマットの利用方法</legend><div class="checks">
+<label><input type="checkbox" name="maleSaunaMatUsage" value="自由に利用可能">自由に利用可能</label>
+<label><input type="checkbox" name="maleSaunaMatUsage" value="個人用貸し出し">個人用貸し出し</label>
+<label><input type="checkbox" name="maleSaunaMatUsage" value="持参可能">持参可能</label>
+<label><input type="checkbox" name="maleSaunaMatUsage" value="持参必要">持参必要</label>
+<label><input type="checkbox" name="maleSaunaMatUsage" value="水洗い場所あり">水洗い場所あり</label>
+<label><input type="checkbox" name="maleSaunaMatUsage" value="消毒スプレーあり">消毒スプレーあり</label>
+<label><input type="checkbox" id="maleSaunaMatUsageOtherCheck">その他</label>
+</div>
+<input type="text" id="maleSaunaMatUsageOther" class="hidden compact-top" placeholder="その他の内容を入力">
 </fieldset>
 </details>
 
@@ -1965,7 +1971,7 @@
 </div></fieldset>
 
 <details class="fold hidden" id="femaleSaunaMatDetailsWrap" open><summary>🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</summary>
-<fieldset class="full compact-top"><legend>→ サウナマットの種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>サウナマットの種類</legend><div class="checks">
 <label><input type="checkbox" name="femaleSaunaMatType" value="ビート板タイプ">ビート板タイプ</label>
 <label><input type="checkbox" name="femaleSaunaMatType" value="ウレタンタイプ">ウレタンタイプ</label>
 <label><input type="checkbox" name="femaleSaunaMatType" value="ジョイントマットタイプ">ジョイントマットタイプ</label>
@@ -1977,20 +1983,26 @@
 <input type="text" id="femaleSaunaMatTypeOther" class="hidden compact-top" placeholder="その他の内容を入力">
 </fieldset>
 
-<fieldset class="full compact-top"><legend>→ サウナマットの設置場所・利用方法</legend><div class="checks">
+<fieldset class="full compact-top"><legend>サウナマットの設置場所</legend><div class="checks">
 <label><input type="checkbox" name="femaleSaunaMatPlacement" value="サウナ室内に設置">サウナ室内に設置</label>
 <label><input type="checkbox" name="femaleSaunaMatPlacement" value="サウナ室入口前に設置">サウナ室入口前に設置</label>
 <label><input type="checkbox" name="femaleSaunaMatPlacement" value="浴場内に設置">浴場内に設置</label>
 <label><input type="checkbox" name="femaleSaunaMatPlacement" value="浴場入口に設置">浴場入口に設置</label>
-<label><input type="checkbox" name="femaleSaunaMatPlacement" value="自由に利用可能">自由に利用可能</label>
-<label><input type="checkbox" name="femaleSaunaMatPlacement" value="個人用貸し出し">個人用貸し出し</label>
-<label><input type="checkbox" name="femaleSaunaMatPlacement" value="持参可能">持参可能</label>
-<label><input type="checkbox" name="femaleSaunaMatPlacement" value="持参必要">持参必要</label>
-<label><input type="checkbox" name="femaleSaunaMatPlacement" value="水洗い場所あり">水洗い場所あり</label>
-<label><input type="checkbox" name="femaleSaunaMatPlacement" value="消毒スプレーあり">消毒スプレーあり</label>
 <label><input type="checkbox" id="femaleSaunaMatPlacementOtherCheck">その他</label>
 </div>
 <input type="text" id="femaleSaunaMatPlacementOther" class="hidden compact-top" placeholder="その他の内容を入力">
+</fieldset>
+
+<fieldset class="full compact-top"><legend>サウナマットの利用方法</legend><div class="checks">
+<label><input type="checkbox" name="femaleSaunaMatUsage" value="自由に利用可能">自由に利用可能</label>
+<label><input type="checkbox" name="femaleSaunaMatUsage" value="個人用貸し出し">個人用貸し出し</label>
+<label><input type="checkbox" name="femaleSaunaMatUsage" value="持参可能">持参可能</label>
+<label><input type="checkbox" name="femaleSaunaMatUsage" value="持参必要">持参必要</label>
+<label><input type="checkbox" name="femaleSaunaMatUsage" value="水洗い場所あり">水洗い場所あり</label>
+<label><input type="checkbox" name="femaleSaunaMatUsage" value="消毒スプレーあり">消毒スプレーあり</label>
+<label><input type="checkbox" id="femaleSaunaMatUsageOtherCheck">その他</label>
+</div>
+<input type="text" id="femaleSaunaMatUsageOther" class="hidden compact-top" placeholder="その他の内容を入力">
 </fieldset>
 </details>
 
@@ -4112,7 +4124,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261212b"></script>
+<script src="app.js?v=20261212c"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

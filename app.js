@@ -1305,6 +1305,12 @@
           ? [value("maleSaunaMatTypeOther") || "その他"]
           : [])
       ],
+      sauna_mat_usage_male: [
+        ...checkedValues("maleSaunaMatUsage"),
+        ...(checkedBool("maleSaunaMatUsageOtherCheck")
+          ? [value("maleSaunaMatUsageOther") || "その他"]
+          : [])
+      ],
       sauna_mat_placement_male: [
         ...checkedValues("maleSaunaMatPlacement"),
         ...(checkedBool("maleSaunaMatPlacementOtherCheck")
@@ -1459,6 +1465,12 @@
         ...checkedValues("femaleSaunaMatType"),
         ...(checkedBool("femaleSaunaMatTypeOtherCheck")
           ? [value("femaleSaunaMatTypeOther") || "その他"]
+          : [])
+      ],
+      sauna_mat_usage_female: [
+        ...checkedValues("femaleSaunaMatUsage"),
+        ...(checkedBool("femaleSaunaMatUsageOtherCheck")
+          ? [value("femaleSaunaMatUsageOther") || "その他"]
           : [])
       ],
       sauna_mat_placement_female: [
@@ -2581,13 +2593,11 @@
       "maleSaunaMatTypeOtherCheck",
       "maleSaunaMatTypeOther"
     );
-    setCheckboxGroup(
-      "maleSaunaMatPlacement",
-      ["サウナ室内に設置", "サウナ室入口前に設置", "浴場内に設置", "浴場入口に設置", "自由に利用可能", "個人用貸し出し", "持参可能", "持参必要", "水洗い場所あり", "消毒スプレーあり"],
-      item.sauna_mat_placement_male,
-      "maleSaunaMatPlacementOtherCheck",
-      "maleSaunaMatPlacementOther"
-    );
+    {
+      const matSplit = splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male);
+      setCheckboxGroup("maleSaunaMatPlacement", ["サウナ室内に設置", "サウナ室入口前に設置", "浴場内に設置", "浴場入口に設置"], matSplit.place, "maleSaunaMatPlacementOtherCheck", "maleSaunaMatPlacementOther");
+      setCheckboxGroup("maleSaunaMatUsage", ["自由に利用可能", "個人用貸し出し", "持参可能", "持参必要", "水洗い場所あり", "消毒スプレーあり"], matSplit.usage, "maleSaunaMatUsageOtherCheck", "maleSaunaMatUsageOther");
+    }
     setRadioValue("maleSaunaGoodsRental", item.sauna_goods_rental_male);
     setRadioValue("maleSaunaGoodsSale", item.sauna_goods_sale_male);
 
@@ -2730,13 +2740,11 @@
       "femaleSaunaMatTypeOtherCheck",
       "femaleSaunaMatTypeOther"
     );
-    setCheckboxGroup(
-      "femaleSaunaMatPlacement",
-      ["サウナ室内に設置", "サウナ室入口前に設置", "浴場内に設置", "浴場入口に設置", "自由に利用可能", "個人用貸し出し", "持参可能", "持参必要", "水洗い場所あり", "消毒スプレーあり"],
-      item.sauna_mat_placement_female,
-      "femaleSaunaMatPlacementOtherCheck",
-      "femaleSaunaMatPlacementOther"
-    );
+    {
+      const matSplit = splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female);
+      setCheckboxGroup("femaleSaunaMatPlacement", ["サウナ室内に設置", "サウナ室入口前に設置", "浴場内に設置", "浴場入口に設置"], matSplit.place, "femaleSaunaMatPlacementOtherCheck", "femaleSaunaMatPlacementOther");
+      setCheckboxGroup("femaleSaunaMatUsage", ["自由に利用可能", "個人用貸し出し", "持参可能", "持参必要", "水洗い場所あり", "消毒スプレーあり"], matSplit.usage, "femaleSaunaMatUsageOtherCheck", "femaleSaunaMatUsageOther");
+    }
     setRadioValue("femaleSaunaGoodsRental", item.sauna_goods_rental_female);
     setRadioValue("femaleSaunaGoodsSale", item.sauna_goods_sale_female);
 
@@ -3467,7 +3475,7 @@
     "sauna_loyly_interval_note_female", "sauna_loyly_interval_note_male", "sauna_loyly_male", 
     "sauna_loyly_note_female", "sauna_loyly_note_male", "sauna_loyly_reservation_female", 
     "sauna_loyly_reservation_male", "sauna_loyly_type_female", "sauna_loyly_type_male", 
-    "sauna_mat_placement_female", "sauna_mat_placement_male", "sauna_mat_rental_female", 
+    "sauna_mat_usage_female", "sauna_mat_usage_male", "sauna_mat_placement_female", "sauna_mat_placement_male", "sauna_mat_rental_female", 
     "sauna_mat_rental_male", "sauna_mat_type_female", "sauna_mat_type_male", 
     "sauna_room_note_female", "sauna_room_note_male", "sauna_stones_female", "sauna_stones_male", 
     "sauna_stove_brand_female", "sauna_stove_brand_male", "sauna_stove_count_female", 
@@ -3536,7 +3544,7 @@
     "outdoor_location_male", "parking_accessible", "parking_conditions", "parking_types", 
     "payment", "rest_space_type", "restaurant_other_info", "restaurant_payment", 
     "restaurant_types", "sauna_loyly_type_female", "sauna_loyly_type_male", 
-    "sauna_mat_placement_female", "sauna_mat_placement_male", "sauna_mat_type_female", 
+    "sauna_mat_usage_female", "sauna_mat_usage_male", "sauna_mat_placement_female", "sauna_mat_placement_male", "sauna_mat_type_female", 
     "sauna_mat_type_male", "sauna_types_female", "sauna_types_male", "scenery_female", 
     "scenery_male", "shoebox_key_type_female", "shoebox_key_type_male", "shoebox_type_female", 
     "shoebox_type_male", "shop_items", "shop_payment", "shower_type_female", "shower_type_male", 
@@ -4683,6 +4691,17 @@
     }
   }
 
+  // サウナマット：旧データ（設置場所と利用方法が1つにまとまっていた分）を、設置場所／利用方法に振り分ける
+  const MAT_USAGE_VALUES = ["自由に利用可能", "個人用貸し出し", "持参可能", "持参必要", "水洗い場所あり", "消毒スプレーあり"];
+  function splitSaunaMat(placement, usage) {
+    const p = Array.isArray(placement) ? placement : [];
+    const u = Array.isArray(usage) ? usage : [];
+    return {
+      place: p.filter((v) => !MAT_USAGE_VALUES.includes(v)),
+      usage: [...new Set([...u, ...p.filter((v) => MAT_USAGE_VALUES.includes(v))])]
+    };
+  }
+
   function detailRowFromText(html) {
     const i = html.indexOf("：");
     if (i < 0) return detailRow(html, "");
@@ -5597,11 +5616,13 @@
           </div>` : ""}
           ${item.sauna_mat_rental_male === "あり" ? `
           <details class="fold-detail"><summary>🧖‍♀️ サウナマットの貸し出し</summary>
-            <div class="detail-grid">${detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_male)}</div>
-            <p class="field-title">→ サウナマットの種類</p>
+            <div class="detail-grid">${detailField("サウナマットの貸し出し", item.sauna_mat_rental_male)}</div>
+            <p class="field-title">サウナマットの種類</p>
             ${detailTags(item.sauna_mat_type_male)}
-            <p class="field-title">→ サウナマットの設置場所・利用方法</p>
-            ${detailTags(item.sauna_mat_placement_male)}
+            <p class="field-title">サウナマットの設置場所</p>
+            ${detailTags(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).place)}
+            <p class="field-title">サウナマットの利用方法</p>
+            ${detailTags(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).usage)}
           </details>` : ""}
 
           ${item.sauna_loyly_male === "あり" ? `
@@ -5810,11 +5831,13 @@
           </div>` : ""}
           ${item.sauna_mat_rental_female === "あり" ? `
           <details class="fold-detail"><summary>🧖‍♀️ サウナマットの貸し出し</summary>
-            <div class="detail-grid">${detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_female)}</div>
-            <p class="field-title">→ サウナマットの種類</p>
+            <div class="detail-grid">${detailField("サウナマットの貸し出し", item.sauna_mat_rental_female)}</div>
+            <p class="field-title">サウナマットの種類</p>
             ${detailTags(item.sauna_mat_type_female)}
-            <p class="field-title">→ サウナマットの設置場所・利用方法</p>
-            ${detailTags(item.sauna_mat_placement_female)}
+            <p class="field-title">サウナマットの設置場所</p>
+            ${detailTags(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).place)}
+            <p class="field-title">サウナマットの利用方法</p>
+            ${detailTags(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).usage)}
           </details>` : ""}
 
           ${item.sauna_loyly_female === "あり" ? `
@@ -9121,7 +9144,9 @@
     $("maleSaunaMatTypeOther")?.classList.add("hidden");
     $("femaleSaunaMatTypeOther")?.classList.add("hidden");
     $("maleSaunaMatPlacementOther")?.classList.add("hidden");
+    $("maleSaunaMatUsageOther")?.classList.add("hidden");
     $("femaleSaunaMatPlacementOther")?.classList.add("hidden");
+    $("femaleSaunaMatUsageOther")?.classList.add("hidden");
     $("maleSaunaLoylyTypeOther")?.classList.add("hidden");
     $("femaleSaunaLoylyTypeOther")?.classList.add("hidden");
     $("maleSaunaDoorTypeOther")?.classList.add("hidden");
@@ -9579,7 +9604,9 @@
       ["femaleBathMuralMotifOtherCheck", "femaleBathMuralMotifOther"],
       ["femaleBathMuralPlaceOtherCheck", "femaleBathMuralPlaceOther"],
       ["maleSaunaMatPlacementOtherCheck", "maleSaunaMatPlacementOther"],
+      ["maleSaunaMatUsageOtherCheck", "maleSaunaMatUsageOther"],
       ["femaleSaunaMatPlacementOtherCheck", "femaleSaunaMatPlacementOther"],
+      ["femaleSaunaMatUsageOtherCheck", "femaleSaunaMatUsageOther"],
       ["maleSaunaLoylyTypeOtherCheck", "maleSaunaLoylyTypeOther"],
       ["femaleSaunaLoylyTypeOtherCheck", "femaleSaunaLoylyTypeOther"],
       ["maleColdBathSourceOtherCheck", "maleColdBathSourceOther"],
