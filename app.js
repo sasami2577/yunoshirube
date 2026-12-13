@@ -1923,6 +1923,7 @@
 
       // その他の各種施設
       accommodation_status: radioValue("accommodationStatus"),
+      ...collectAccommodation(),
       pool_facility_status: radioValue("poolFacilityStatus"),
       pool_water_temp: radioValue("poolWaterTemp"),
       pool_location: radioValue("poolLocation"),
@@ -2129,6 +2130,7 @@
     ["massageStatus", "massageDetailWrap"],
     ["rentalSpaceStatus", "rentalSpaceDetailWrap"],
     ["poolFacilityStatus", "poolDetailWrap"],
+    ["accommodationStatus", "accommodationDetailWrap"],
     ["massageChairStatus", "massageChairDetailWrap"],
     ["afterBathServiceStatus", "afterBathServiceWrap"],
     ["maleBathMural", "maleBathMuralDetailsWrap"],
@@ -2363,6 +2365,7 @@
     populateFeeRows("disabilityFeeRows", item.disability_fees);
     populateFeeRows("privateBathFeeRows", item.private_bath_fees);
     populatePrivateBath(item);
+    populateAccommodation(item);
     setValue("disabilityFeeNote", item.disability_fee_note);
     populateBenefitRows("memberBenefitRows", item.member_benefits);
     populateBenefitRows("specialCouponRows", item.special_coupons);
@@ -3391,7 +3394,7 @@
     "other_hours_label", "other_hours_open_time", "other_hours_close_time", "other_hours_last_entry", "other_hours_days", "other_hours_additional_hours",
     "closed_nth_weeks", "closed_nth_weekday", "closed_monthly_dates",
     "closed_irregular", "closed_calendar_based", "closed_holiday_rule", "closed_day_pattern_note",
-    "access_method", "accommodation_status", "address", "aed_facility_status", 
+    "access_method", "accommodation_status", "accommodation_rooms", "accommodation_checkin_start", "accommodation_checkin_end", "accommodation_checkout", "accommodation_note", "address", "aed_facility_status", 
     "amenity_note_female", "amenity_note_male", "area", "baby_bed_female", 
     "baby_bed_male", "baby_chair_female", "baby_chair_male", "basin_female", "basin_male", 
     "bath_anteroom_female", "bath_mural_female", "bath_mural_type_female", "bath_mural_motif_female", "bath_mural_place_female", "bath_anteroom_male", "bath_mural_male", "bath_mural_type_male", "bath_mural_motif_male", "bath_mural_place_male", "bath_chair_female", "bath_chair_male", 
@@ -4529,6 +4532,100 @@
       if (entry.name || entry.shape.length || entry.function.length || entry.mural !== "不明" || entry.mural_note) out.push(entry);
     });
     return out;
+  }
+
+  // ---- 宿泊施設（客室・チェックイン/アウト・備考） ----
+  function addAccRoom(data = {}) {
+    const box = $("accRoomRows");
+    if (!box) return;
+    if (box.children.length >= 10) { alert("部屋は10件まで追加できます。"); return; }
+    const el = document.createElement("div");
+    el.className = "pb-type acc-room";
+    el.innerHTML = `
+      <div class="pb-type-head"><b>🛏 部屋・プラン</b><button type="button" class="remove-rental acc-room-del" aria-label="この部屋を削除">×</button></div>
+      <label class="compact-top">部屋名など（任意）<input type="text" class="acc-name" maxlength="40" placeholder="例：ゲストハウス（相部屋）／和室" value="${escapeHtml(data.name || "")}"></label>
+      <div class="grid two compact-top">
+        <label>人数（名）<input type="number" class="acc-people" min="1" max="999" inputmode="numeric" placeholder="例：2" value="${escapeHtml(data.people ?? "")}"></label>
+        <label>料金（円）<input type="number" class="acc-fee" min="0" inputmode="numeric" placeholder="例：8000" value="${escapeHtml(data.fee ?? "")}"></label>
+      </div>`;
+    box.appendChild(el);
+  }
+  function collectAccommodation() {
+    const on = radioValue("accommodationStatus") === "あり";
+    const rooms = [];
+    if (on) {
+      document.querySelectorAll("#accRoomRows .acc-room").forEach((el) => {
+        const name = el.querySelector(".acc-name")?.value.trim() || "";
+        const people = el.querySelector(".acc-people")?.value.trim() || "";
+        const fee = el.querySelector(".acc-fee")?.value.trim() || "";
+        if (name || people || fee) rooms.push({ name, people: people === "" ? null : Number(people), fee: fee === "" ? null : Number(fee) });
+      });
+    }
+    return {
+      accommodation_rooms: on ? rooms : [],
+      accommodation_checkin_start: on ? timeValue("accCheckinStart") : "",
+      accommodation_checkin_end: on ? timeValue("accCheckinEnd") : "",
+      accommodation_checkout: on ? timeValue("accCheckout") : "",
+      accommodation_note: on ? ($("accNote")?.value.trim() || "") : ""
+    };
+  }
+  function setTimeStrict(prefix, hhmm) {
+    const [h, m] = String(hhmm || "").split(":");
+    if ($(`${prefix}Hour`)) $(`${prefix}Hour`).value = h || "";
+    if ($(`${prefix}Minute`)) {
+      const sel = $(`${prefix}Minute`);
+      if (m && ![...sel.options].some((o) => o.value === m)) sel.add(new Option(m, m));
+      sel.value = m || "";
+    }
+  }
+  function resetAccommodation() {
+    const box = $("accRoomRows");
+    if (box) { box.innerHTML = ""; addAccRoom(); }
+    ["accCheckinStart", "accCheckinEnd", "accCheckout"].forEach((p) => setTimeStrict(p, ""));
+    setValue("accNote", "");
+  }
+  function populateAccommodation(item) {
+    const box = $("accRoomRows");
+    if (box) {
+      box.innerHTML = "";
+      const list = Array.isArray(item.accommodation_rooms) ? item.accommodation_rooms : [];
+      if (list.length) list.forEach((r) => addAccRoom(r)); else addAccRoom();
+    }
+    setTimeStrict("accCheckinStart", item.accommodation_checkin_start);
+    setTimeStrict("accCheckinEnd", item.accommodation_checkin_end);
+    setTimeStrict("accCheckout", item.accommodation_checkout);
+    setValue("accNote", item.accommodation_note || "");
+    if ($("accNote")) autosizeTextarea?.($("accNote"));
+  }
+  // 詳細画面：宿泊施設の中身（あり の時だけ）
+  function renderAccommodationDetail(item) {
+    if (item.accommodation_status !== "あり") return "";
+    const rooms = (Array.isArray(item.accommodation_rooms) ? item.accommodation_rooms : []).filter((r) => r && (r.name || r.people || r.fee));
+    const roomRows = rooms.map((r) => {
+      const parts = [];
+      if (r.people !== null && r.people !== undefined && r.people !== "") parts.push(`${escapeHtml(String(r.people))}名`);
+      if (r.fee !== null && r.fee !== undefined && r.fee !== "") parts.push(`${Number(r.fee).toLocaleString("ja-JP")}円`);
+      return detailRow(`🛏 ${escapeHtml(r.name || "客室")}`, parts.join("　"));
+    }).join("");
+    const ci = item.accommodation_checkin_start || item.accommodation_checkin_end
+      ? `${ft(item.accommodation_checkin_start) || "?"}〜${ft(item.accommodation_checkin_end) || ""}` : "";
+    const co = item.accommodation_checkout ? ft(item.accommodation_checkout) : "";
+    const links = [
+      [item.website, "公式サイト"],
+      [item.instagram, "Instagram"],
+      [item.twitter, "X（旧Twitter）"],
+      [item.facebook, "Facebook"]
+    ].find(([u]) => u && /^https?:\/\//i.test(String(u)));
+    return `
+      <div class="acc-detail">
+        ${roomRows}
+        ${ci ? detailRow("🕒 チェックイン", escapeHtml(ci)) : ""}
+        ${co ? detailRow("🕘 チェックアウト", escapeHtml(co)) : ""}
+        ${item.accommodation_note ? `<p class="field-title">📝 宿泊の備考</p><p class="detail-note">${escapeHtml(item.accommodation_note)}</p>` : ""}
+        ${links ? `
+        <p class="detail-note">部屋数やプランが多い場合は、詳しくは公式サイトやSNS等をご覧ください。</p>
+        <div class="detail-jump"><a class="secondary detail-link-button" href="${escapeHtml(links[0])}" target="_blank" rel="noopener noreferrer">🔗 この施設の${links[1]}はこちら</a></div>` : ""}
+      </div>`;
   }
 
   function resetPrivateBath() {
@@ -6454,6 +6551,7 @@
 
           <div class="detail-grid">
             ${detailField("🛌 宿泊施設", item.accommodation_status)}
+            ${renderAccommodationDetail(item)}
             ${detailField("🎮 ゲームコーナー", item.game_corner_status)}
             ${detailField("👧🏻 キッズコーナー", item.kids_corner_status)}
             ${detailField("🏓 卓球スペース", item.table_tennis_status)}
@@ -7173,6 +7271,10 @@
     window.__detailPhotos = [];
     detailView.innerHTML = renderDetailHTML(item);
     rowizeLabelValue(detailView);
+    // 中身が空の色付き枠が空白として残らないようにする
+    detailView.querySelectorAll(".sect-box").forEach((box) => {
+      if (!box.textContent.trim() && !box.querySelector("img,a,button,input")) box.remove();
+    });
     decorateTriValues(detailView);
     loadOnsenReviews(item.id);
     loadDetailHeroPhoto(item.id);
@@ -9168,6 +9270,7 @@
       otherFeeRows.innerHTML = "";
     }
     resetPrivateBath();
+    resetAccommodation();
     ["ticketFeeRows", "disabilityFeeRows", "privateBathFeeRows", "memberBenefitRows", "specialCouponRows", "restaurantAdditionalHoursRows", "shopAdditionalHoursRows", "massageAdditionalHoursRows", "convenienceStoreHoursRows", "overnightAdditionalHoursRows", "morningBathAdditionalHoursRows", "otherHoursAdditionalHoursRows"].forEach((id) => {
       const el = $(id);
       if (el) el.innerHTML = "";
@@ -9474,6 +9577,13 @@
       const button = event.target.closest(".remove-rental");
       if (!button) return;
       button.closest(".rental-row")?.remove();
+    });
+    $("addAccRoom")?.addEventListener("click", () => addAccRoom());
+    $("accRoomRows")?.addEventListener("click", (event) => {
+      const del = event.target.closest(".acc-room-del");
+      if (!del) return;
+      del.closest(".acc-room")?.remove();
+      if (!$("accRoomRows").children.length) addAccRoom();
     });
     $("addPbType")?.addEventListener("click", () => addPbType());
     $("pbTypeRows")?.addEventListener("click", (event) => {

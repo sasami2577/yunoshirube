@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261213g">
+<link rel="stylesheet" href="styles.css?v=20261213h">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -3832,6 +3832,21 @@
 <label><input type="radio" name="accommodationStatus" value="なし">なし</label>
 </div></fieldset>
 
+<div class="hidden" id="accommodationDetailWrap">
+<fieldset class="full compact-top"><legend>🛏 客室（部屋名・人数・料金）</legend>
+<p class="note-inline">部屋・プランごとに追加できます（最大10件）。</p>
+<div id="accRoomRows"></div>
+<button type="button" id="addAccRoom" class="secondary">＋ 部屋を追加</button>
+</fieldset>
+<fieldset class="full compact-top"><legend>🕒 チェックイン（開始〜終了）</legend><div class="grid two">
+<label>開始<div class="time-select"><select id="accCheckinStartHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="accCheckinStartMinute"><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select></div></label><label>終了<div class="time-select"><select id="accCheckinEndHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="accCheckinEndMinute"><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select></div></label>
+</div></fieldset>
+<fieldset class="full compact-top"><legend>🕘 チェックアウト</legend><div class="grid two">
+<label>時刻<div class="time-select"><select id="accCheckoutHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="accCheckoutMinute"><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select></div></label>
+</div></fieldset>
+<label class="full compact-top">📝 宿泊の備考<textarea id="accNote" class="auto-grow" rows="1" placeholder="例：素泊まりのみ／食事付きプランは公式サイトへ"></textarea></label>
+</div>
+
 <fieldset class="full compact-top"><legend>🎮 ゲームコーナー</legend><div class="checks">
 <label><input type="radio" name="gameCornerStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="gameCornerStatus" value="あり">あり</label>
@@ -4124,7 +4139,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261213g"></script>
+<script src="app.js?v=20261213h"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

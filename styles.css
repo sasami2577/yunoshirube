@@ -658,3 +658,12 @@ textarea.auto-grow.hidden{display:none}
 /* 1行表示の値の中の段落・チップが余白を作らないように */
 .detail-info-row .dir-value p{margin:0}
 .detail-info-row .dir-value .type-badge{white-space:nowrap;line-height:1.4}
+
+/* 宿泊施設 */
+.acc-detail{margin:6px 0 10px}
+.detail-link-button{display:block;text-align:center;text-decoration:none;width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;font-weight:800;font-size:.875rem}
+.acc-room input[type=number]{width:100%}
+
+.acc-room .pb-type-head{align-items:center;gap:8px}
+.acc-room .pb-type-head .remove-rental{flex:0 0 auto;width:38px;min-width:38px;padding:6px 0}
+.acc-room .grid.two{grid-template-columns:1fr 1fr!important;gap:8px}
