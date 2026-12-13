@@ -654,3 +654,7 @@ textarea.auto-grow.hidden{display:none}
 .photo-lightbox#photoLightboxSolo{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center}
 .photo-lightbox#photoLightboxSolo.hidden{display:none}
 .photo-lightbox#photoLightboxSolo img{max-width:96vw;max-height:90vh;object-fit:contain}
+
+/* 1行表示の値の中の段落・チップが余白を作らないように */
+.detail-info-row .dir-value p{margin:0}
+.detail-info-row .dir-value .type-badge{white-space:nowrap;line-height:1.4}

@@ -4451,7 +4451,7 @@
   // 「左：項目名／右：値」の1行表示（利用時の注意事項・不明/あり/なしと同じ見た目）
   const DETAIL_UNKNOWN_CHIP = `<span class="usage-chip u-unknown">🤷🏻‍♀️ 不明</span>`;
   function detailRow(label, valueHtml, extraClass = "") {
-    return `<div class="usage-detail-row detail-info-row${extraClass ? ` ${extraClass}` : ""}"><span class="dir-label">${label}</span><span class="dir-value">${valueHtml || DETAIL_UNKNOWN_CHIP}</span></div>`;
+    return `<div class="usage-detail-row detail-info-row${extraClass ? ` ${extraClass}` : ""}"><span class="dir-label">${label}</span><span class="dir-value">${valueHtml ? String(valueHtml).replace(/>\s+</g, "><").trim() : DETAIL_UNKNOWN_CHIP}</span></div>`;
   }
   // 「ラベル：値」の形の文字列(HTML)を1行表示に変える
   const DETAIL_LIST_EMPTY = ""; 
