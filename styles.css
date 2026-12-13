@@ -672,3 +672,6 @@ textarea.auto-grow.hidden{display:none}
 /* 色枠どうしの間の余白は、サウナ関連と同じ（枠の余白のみ）に統一 */
 .sect-box + .detail-gap{display:none}
 .acc-room select{width:100%}
+
+.acc-room textarea.acc-name{width:100%;box-sizing:border-box}
+.acc-detail .dir-label{white-space:pre-line}

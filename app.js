@@ -2043,15 +2043,17 @@
   function setCheckboxGroup(name, knownValues, values, otherCheckId, otherInputId) {
     if (!Array.isArray(values) || !values.length) return;
 
+    // 画面にある選択肢も「既知」に含める（一覧の書き漏れで「その他」に重複して入るのを防ぐ）
     const knownSet = new Set(knownValues);
-
     document.querySelectorAll(`input[name="${name}"]`).forEach((el) => {
+      knownSet.add(el.value);
       el.checked = values.includes(el.value);
     });
 
     if (!otherCheckId) return;
 
-    const otherValues = values.filter((v) => !knownSet.has(v));
+    // 「その他」の欄は「、」区切りで保存されるので分けて調べ、選択肢と同じ語や重複は除く
+    const otherValues = [...new Set(values.flatMap((v) => (knownSet.has(v) ? [] : String(v).split("、"))).map((x) => x.trim()).filter((x) => x && !knownSet.has(x)))];
     const otherCheck = $(otherCheckId);
     const otherInput = $(otherInputId);
 
@@ -4543,7 +4545,7 @@
     el.className = "pb-type acc-room";
     el.innerHTML = `
       <div class="pb-type-head"><b>🛏 部屋・プラン</b><button type="button" class="remove-rental acc-room-del" aria-label="この部屋を削除">×</button></div>
-      <label class="compact-top">部屋名など（任意）<input type="text" class="acc-name" maxlength="40" placeholder="例：ゲストハウス（相部屋）／和室" value="${escapeHtml(data.name || "")}"></label>
+      <label class="compact-top">部屋名など（任意）<textarea class="acc-name auto-grow" rows="1" maxlength="80" placeholder="例：ゲストハウス（相部屋）／和室">${escapeHtml(data.name || "")}</textarea></label>
       <div class="grid two compact-top">
         <label>人数（名）<input type="number" class="acc-people" min="1" max="999" inputmode="numeric" placeholder="例：2" value="${escapeHtml(data.people ?? "")}"></label>
         <label>料金（円）<input type="number" class="acc-fee" min="0" inputmode="numeric" placeholder="例：8000" value="${escapeHtml(data.fee ?? "")}"></label>
@@ -4556,6 +4558,8 @@
         </select>
       </label>`;
     box.appendChild(el);
+    const ta = el.querySelector("textarea.auto-grow");
+    if (ta) autosizeTextarea(ta);
   }
   function collectAccommodation() {
     const on = radioValue("accommodationStatus") === "あり";
@@ -4634,7 +4638,7 @@
         ${co ? detailRow("🕘 チェックアウト", escapeHtml(co)) : ""}
         ${item.accommodation_note ? `<p class="field-title">📝 宿泊の備考</p><p class="detail-note">${escapeHtml(item.accommodation_note)}</p>` : ""}
         ${links ? `
-        <p class="detail-note">宿泊に関する情報は公式サイトやSNS等をご覧ください。</p>
+        <p class="detail-note">宿泊に関する情報は公式サイトやSNS等をご覧下さい</p>
         <div class="detail-jump"><a class="secondary detail-link-button" href="${escapeHtml(links[0])}" target="_blank" rel="noopener noreferrer">🔗 この施設の${links[1]}はこちら</a></div>` : ""}
       </div>`;
   }
