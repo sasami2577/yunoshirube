@@ -4547,7 +4547,14 @@
       <div class="grid two compact-top">
         <label>人数（名）<input type="number" class="acc-people" min="1" max="999" inputmode="numeric" placeholder="例：2" value="${escapeHtml(data.people ?? "")}"></label>
         <label>料金（円）<input type="number" class="acc-fee" min="0" inputmode="numeric" placeholder="例：8000" value="${escapeHtml(data.fee ?? "")}"></label>
-      </div>`;
+      </div>
+      <label class="compact-top">料金の単位
+        <select class="acc-unit">
+          <option value="">指定なし</option>
+          <option value="room"${data.unit === "room" ? " selected" : ""}>1室あたり</option>
+          <option value="person"${data.unit === "person" ? " selected" : ""}>1人あたり</option>
+        </select>
+      </label>`;
     box.appendChild(el);
   }
   function collectAccommodation() {
@@ -4558,7 +4565,8 @@
         const name = el.querySelector(".acc-name")?.value.trim() || "";
         const people = el.querySelector(".acc-people")?.value.trim() || "";
         const fee = el.querySelector(".acc-fee")?.value.trim() || "";
-        if (name || people || fee) rooms.push({ name, people: people === "" ? null : Number(people), fee: fee === "" ? null : Number(fee) });
+        const unit = el.querySelector(".acc-unit")?.value || "";
+        if (name || people || fee) rooms.push({ name, people: people === "" ? null : Number(people), fee: fee === "" ? null : Number(fee), unit });
       });
     }
     return {
@@ -4604,8 +4612,11 @@
     const roomRows = rooms.map((r) => {
       const parts = [];
       if (r.people !== null && r.people !== undefined && r.people !== "") parts.push(`${escapeHtml(String(r.people))}名`);
-      if (r.fee !== null && r.fee !== undefined && r.fee !== "") parts.push(`${Number(r.fee).toLocaleString("ja-JP")}円`);
-      return detailRow(`🛏 ${escapeHtml(r.name || "客室")}`, parts.join("　"));
+      if (r.fee !== null && r.fee !== undefined && r.fee !== "") {
+        const unitText = r.unit === "person" ? "/人" : r.unit === "room" ? "/室" : "";
+        parts.push(`${Number(r.fee).toLocaleString("ja-JP")}円${unitText}`);
+      }
+      return detailRow(`🛏 ${escapeHtml(r.name || "客室")}`, `<span style="white-space:nowrap">${parts.join("　")}</span>`);
     }).join("");
     const ci = item.accommodation_checkin_start || item.accommodation_checkin_end
       ? `${ft(item.accommodation_checkin_start) || "?"}〜${ft(item.accommodation_checkin_end) || ""}` : "";
@@ -4623,7 +4634,7 @@
         ${co ? detailRow("🕘 チェックアウト", escapeHtml(co)) : ""}
         ${item.accommodation_note ? `<p class="field-title">📝 宿泊の備考</p><p class="detail-note">${escapeHtml(item.accommodation_note)}</p>` : ""}
         ${links ? `
-        <p class="detail-note">部屋数やプランが多い場合は、詳しくは公式サイトやSNS等をご覧ください。</p>
+        <p class="detail-note">宿泊に関する情報は公式サイトやSNS等をご覧ください。</p>
         <div class="detail-jump"><a class="secondary detail-link-button" href="${escapeHtml(links[0])}" target="_blank" rel="noopener noreferrer">🔗 この施設の${links[1]}はこちら</a></div>` : ""}
       </div>`;
   }
@@ -6549,9 +6560,14 @@
           </div>` : ""}
           </div>
 
+          <div class="sect-box sect-lodging">
           <div class="detail-grid">
             ${detailField("🛌 宿泊施設", item.accommodation_status)}
             ${renderAccommodationDetail(item)}
+          </div>
+          </div>
+
+          <div class="detail-grid">
             ${detailField("🎮 ゲームコーナー", item.game_corner_status)}
             ${detailField("👧🏻 キッズコーナー", item.kids_corner_status)}
             ${detailField("🏓 卓球スペース", item.table_tennis_status)}

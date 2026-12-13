@@ -667,3 +667,8 @@ textarea.auto-grow.hidden{display:none}
 .acc-room .pb-type-head{align-items:center;gap:8px}
 .acc-room .pb-type-head .remove-rental{flex:0 0 auto;width:38px;min-width:38px;padding:6px 0}
 .acc-room .grid.two{grid-template-columns:1fr 1fr!important;gap:8px}
+
+.sect-lodging{background:#ebe1fb;border-color:#b79be6}
+/* 色枠どうしの間の余白は、サウナ関連と同じ（枠の余白のみ）に統一 */
+.sect-box + .detail-gap{display:none}
+.acc-room select{width:100%}
