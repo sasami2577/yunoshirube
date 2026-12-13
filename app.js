@@ -322,8 +322,7 @@
       container.innerHTML = data
         .map(
           (review, index) => `
-            <div class="review-item">
-              <p class="review-author">${escapeHtml(review.display_name || "名無しさん")}</p>
+            <div class="review-item review-bubble">
               <p class="review-body" id="reviewBody${index}">${escapeHtml(review.impression)}</p>
               <button type="button" class="link-button review-expand" data-target="reviewBody${index}">続きを見る</button>
             </div>
@@ -6511,19 +6510,19 @@
         <!-- ユーザー情報 -->
         <section class="detail-section" data-tab="user">
           <h3>⭐️ ユーザー情報</h3>
-          <p class="field-subtitle">✍️ 情報源</p>
-          ${detailTags(item.user_info_source) || `<p class="detail-note-tight">情報がありません。</p>`}
-          <p class="field-title">⭐️ 評価</p>
+          ${detailRow("✍️ 情報源", detailTags(item.user_info_source))}
           ${(() => {
             const summary = window.__ratingSummary?.[item.id];
-            return summary && summary.count
-              ? `<p class="detail-note">⭐️ ${summary.average.toFixed(1)}　${summary.count}件の評価</p>`
-              : `<p class="detail-note-tight">まだ評価がありません。</p>`;
+            return detailRow("⭐️ 評価", summary && summary.count
+              ? `⭐️ ${summary.average.toFixed(1)}　${summary.count}件の評価`
+              : "まだ評価がありません");
           })()}
           <p class="field-title">📝 みんなの感想</p>
           <div id="onsenReviewsList" class="reviews-list"><p class="detail-note-tight">読み込んでいます…</p></div>
-          <div id="morePhotosWrap" class="hidden">
-            <button type="button" id="morePhotosButton" class="secondary more-photos-button">📷 投稿された写真を見る</button>
+          <div id="userPhotosWrap" class="hidden">
+            <p class="field-title">📷 投稿された写真</p>
+            <div id="userPhotoStrip" class="photo-strip"></div>
+            <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。気に入った写真には「いいね」を押せます（ログインが必要です）。</p>
           </div>
         </section>
 
@@ -6946,6 +6945,41 @@
     });
   }
 
+  // ユーザー情報タブ：投稿された写真を横スライドで表示（いいね付き）
+  async function renderUserPhotoStrip() {
+    const photos = window.__detailPhotos || [];
+    const wrap = $("userPhotosWrap");
+    const strip = $("userPhotoStrip");
+    if (!wrap || !strip || !photos.length) return;
+    if (supabaseClient && currentUser) {
+      try {
+        const { data } = await supabaseClient.from("onsen_photo_likes").select("photo_id").eq("user_id", currentUser.id).in("photo_id", photos.map((p) => p.id));
+        const mine = new Set((data || []).map((r) => String(r.photo_id)));
+        photos.forEach((p) => { p.liked = mine.has(String(p.id)); });
+      } catch (e) { /* いいね済み表示ができなくても写真は見られる */ }
+    }
+    strip.innerHTML = photos.map((p) => `
+      <div class="photo-strip-cell">
+        <button type="button" class="photo-strip-img" data-url="${escapeHtml(p.url)}"><img src="${escapeHtml(p.url)}" alt="投稿写真" loading="lazy"></button>
+        <button type="button" class="photo-like${p.liked ? " liked" : ""}" data-like-id="${escapeHtml(String(p.id))}">${likeLabel(p.likes)}</button>
+      </div>`).join("");
+    wrap.classList.remove("hidden");
+  }
+
+  function openPhotoLightbox(url) {
+    let box = document.getElementById("photoLightboxSolo");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "photoLightboxSolo";
+      box.className = "photo-lightbox";
+      box.innerHTML = '<img alt="拡大した写真">';
+      box.addEventListener("click", () => box.classList.add("hidden"));
+      document.body.appendChild(box);
+    }
+    box.querySelector("img").src = url;
+    box.classList.remove("hidden");
+  }
+
   // 詳細画面の一番上に、掲載中の写真を1枚表示する
   async function loadDetailHeroPhoto(onsenId) {
     const box = $("detailHeroPhoto");
@@ -6964,7 +6998,7 @@
       window.__detailPhotos = data
         .map((p) => ({ id: p.id, url: photoPublicUrl(p.storage_path), likes: p.like_count || 0, liked: false }))
         .filter((p) => p.url);
-      $("morePhotosWrap")?.classList.remove("hidden");
+      renderUserPhotoStrip();
       const url = photoPublicUrl(data[0].storage_path);
       if (!url) return;
       const img = new Image();
@@ -7143,7 +7177,12 @@
     loadOnsenReviews(item.id);
     loadDetailHeroPhoto(item.id);
     hydrateSpringVotes(item);
-    $("morePhotosButton")?.addEventListener("click", openPhotoGallery);
+    document.addEventListener("click", (e) => {
+      const like = e.target.closest && e.target.closest("#userPhotoStrip .photo-like");
+      if (like) { togglePhotoLike(like); return; }
+      const img = e.target.closest && e.target.closest("#userPhotoStrip .photo-strip-img");
+      if (img) openPhotoLightbox(img.dataset.url);
+    });
 
     document.querySelectorAll("#detailTabBar .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchDetailTab(btn.dataset.tabTarget, { keepPosition: true }));
