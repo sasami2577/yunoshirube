@@ -119,6 +119,7 @@
       <button type="button" class="tab-btn" data-panel="areasPanel">温泉地追加・編集</button>
       <button type="button" class="tab-btn" data-panel="deletePanel">施設の削除</button>
       <button type="button" class="tab-btn" data-panel="settingsPanel">サイト公開設定</button>
+<button type="button" class="tab-btn" data-panel="userPostsPanel">💬 ユーザー投稿<span id="userPostsCountBadge"></span></button>
 <button type="button" class="tab-btn" data-panel="photosPanel">📷 写真審査<span id="photosCountBadge"></span></button>
 <button type="button" class="tab-btn" data-panel="analyticsPanel">📊 アナリティクス</button>
     </div>
@@ -145,6 +146,20 @@
       <h2>ご意見・アイデア</h2>
       <p class="panel-desc">ユーザーから寄せられたご意見です。</p>
       <div id="feedbackList"></div>
+    </section>
+
+    <section id="userPostsPanel" class="panel">
+      <h2>💬 ユーザー投稿（新しい順）</h2>
+      <p class="panel-desc">ログインなしの方も含め、ユーザーが行った評価・感想・かんたん評価・交通手段／混雑の投票・写真投稿・写真へのいいねの一覧です（各最新100件まで）。写真の承認は「📷 写真審査」、備考欄の画像添付は「承認待ち」で確認できます。</p>
+      <div class="btn-row" id="userPostsFilter">
+        <button type="button" class="action resolve" data-upf="all">すべて</button>
+        <button type="button" class="action resolve" data-upf="rating">⭐ 評価・感想</button>
+        <button type="button" class="action resolve" data-upf="visit">🗳 訪問・交通手段・混雑</button>
+        <button type="button" class="action resolve" data-upf="photo">📷 写真投稿</button>
+        <button type="button" class="action resolve" data-upf="like">👍 いいね</button>
+        <button type="button" class="action resolve" id="userPostsReload">🔄 更新</button>
+      </div>
+      <div id="userPostsList"></div>
     </section>
 
     <section id="photosPanel" class="panel">
@@ -378,6 +393,7 @@ function escapeHtml(text) {
     loadReports();
     loadFeedback();
     loadPhotos();
+    loadUserPosts();
     loadSettings();
     loadAreas();
     loadAllFacilitiesForAreaSearch();
@@ -672,6 +688,7 @@ function escapeHtml(text) {
       $(btn.dataset.panel).classList.add("active");
       try { localStorage.setItem("adminActivePanel", btn.dataset.panel); } catch (e) {}
       if (btn.dataset.panel === "analyticsPanel") loadAnalytics();
+      if (btn.dataset.panel === "userPostsPanel") loadUserPosts();
     });
   });
 
@@ -958,6 +975,87 @@ function escapeHtml(text) {
     });
   }
 
+
+
+  // ---------------------------------------------------------
+  // ユーザー投稿（評価・感想・かんたん評価・投票・写真・いいね）
+  // ---------------------------------------------------------
+  let userPostsFilter = "all";
+  async function loadUserPosts() {
+    const list = $("userPostsList");
+    if (!list) return;
+    list.innerHTML = `<div class="empty">読み込んでいます…</div>`;
+    const q = (t, order) => supabaseClient.from(t).select("*").order(order, { ascending: false }).limit(100);
+    const [rt, vr, ph, lk] = await Promise.all([q("ratings", "updated_at"), q("onsen_visit_reports", "updated_at"), q("onsen_photos", "created_at"), q("onsen_photo_likes", "created_at")]);
+    const errs = [["評価", rt], ["訪問・投票", vr], ["写真", ph], ["いいね", lk]].filter(([, r]) => r.error).map(([n, r]) => `${n}：${r.error.message}`);
+    const items = [];
+    (rt.data || []).forEach((r) => items.push({ kind: "rating", at: r.updated_at || r.created_at, row: r }));
+    (vr.data || []).forEach((r) => items.push({ kind: "visit", at: r.updated_at || r.created_at, row: r }));
+    (ph.data || []).forEach((r) => items.push({ kind: "photo", at: r.created_at, row: r }));
+    (lk.data || []).forEach((r) => items.push({ kind: "like", at: r.created_at, row: r }));
+    items.sort((x, y) => String(y.at || "").localeCompare(String(x.at || "")));
+    // 施設名・写真の対応
+    const photoMap = {}; (ph.data || []).forEach((p) => { photoMap[String(p.id)] = p; });
+    const missingPhotoIds = [...new Set((lk.data || []).map((l) => String(l.photo_id)).filter((id) => !photoMap[id]))];
+    if (missingPhotoIds.length) {
+      const { data } = await supabaseClient.from("onsen_photos").select("*").in("id", missingPhotoIds);
+      (data || []).forEach((p) => { photoMap[String(p.id)] = p; });
+    }
+    const ids = new Set();
+    items.forEach((i) => { if (i.row.onsen_id != null) ids.add(String(i.row.onsen_id)); if (i.kind === "like") { const p = photoMap[String(i.row.photo_id)]; if (p) ids.add(String(p.onsen_id)); } });
+    const names = {};
+    if (ids.size) {
+      const { data } = await supabaseClient.from("onsen_database").select("id, name, prefecture, area").in("id", [...ids]);
+      (data || []).forEach((o) => { names[String(o.id)] = o; });
+    }
+    const nm = (id) => { const o = names[String(id)]; return o ? `${o.name || "名称未設定"}（${[o.prefecture, o.area].filter(Boolean).join(" ")}）` : `施設ID：${id}`; };
+    const who = (uid) => `<span class="meta">投稿者ID：${escapeHtml(String(uid || "").slice(0, 8))}</span>`;
+    const stars = (n) => "★".repeat(Number(n) || 0) + "☆".repeat(5 - (Number(n) || 0));
+    const card = (i) => {
+      const r = i.row;
+      const head = (label) => `<div class="card-row"><p class="meta">${formatDate(i.at)}</p><span class="badge badge-read">${label}</span></div>`;
+      if (i.kind === "rating") {
+        return `<div class="card" data-k="rating">${head("⭐ 評価・感想")}<p><strong>${escapeHtml(nm(r.onsen_id))}</strong></p>
+          <p>${stars(r.rating)}（${escapeHtml(String(r.rating))}）</p>${r.impression ? `<p style="white-space:pre-wrap">${escapeHtml(r.impression)}</p>` : `<p class="meta">感想なし</p>`}
+          ${who(r.user_id)}<div class="btn-row">${r.impression ? `<button class="action reject" data-up-del-impression="${r.id}">感想だけ削除</button>` : ""}<button class="action reject" data-up-del-rating="${r.id}">この評価を削除</button></div></div>`;
+      }
+      if (i.kind === "visit") {
+        return `<div class="card" data-k="visit">${head("🗳 訪問・投票")}<p><strong>${escapeHtml(nm(r.onsen_id))}</strong></p>
+          <p>訪問日：${escapeHtml(String(r.visit_date || ""))}　${r.visit_hour != null ? escapeHtml(String(r.visit_hour)) + "時台" : ""}</p>
+          ${r.not_onsen ? `<p>⚠️ 「温泉施設ではない」と回答</p>` : ""}
+          <p>🚗 交通手段：${escapeHtml(r.transport || "未回答")}${r.transport_other ? `（${escapeHtml(r.transport_other)}）` : ""}</p>
+          <p>🥵 混雑具合：${escapeHtml(r.crowd || "未回答")}</p>${who(r.user_id)}
+          <div class="btn-row"><button class="action reject" data-up-del-visit="${r.id}">この投票を削除</button></div></div>`;
+      }
+      if (i.kind === "photo") {
+        const url = photoUrl(r.storage_path);
+        const st = r.status === "approved" ? "掲載中" : r.status === "pending" ? "審査待ち" : String(r.status);
+        return `<div class="card" data-k="photo">${head("📷 写真投稿（" + escapeHtml(st) + "）")}<p><strong>${escapeHtml(nm(r.onsen_id))}</strong></p>
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener"><img src="${escapeHtml(url)}" alt="投稿写真" loading="lazy" style="max-width:100%;max-height:200px;border-radius:8px"></a>
+          ${who(r.user_id)}<p class="meta">承認・削除は「📷 写真審査」で行えます。</p></div>`;
+      }
+      const p = photoMap[String(r.photo_id)];
+      return `<div class="card" data-k="like">${head("👍 写真へのいいね")}<p><strong>${escapeHtml(p ? nm(p.onsen_id) : "（写真が見つかりません）")}</strong></p>
+        ${p ? `<img src="${escapeHtml(photoUrl(p.storage_path))}" alt="" loading="lazy" style="max-height:90px;border-radius:8px">` : ""}${who(r.user_id)}</div>`;
+    };
+    const shown = items.filter((i) => userPostsFilter === "all" || i.kind === userPostsFilter);
+    const badge = $("userPostsCountBadge");
+    const since = Date.now() - 24 * 3600 * 1000;
+    const recent = items.filter((i) => i.at && new Date(i.at).getTime() > since).length;
+    if (badge) badge.textContent = recent ? `（24h：${recent}）` : "";
+    list.innerHTML = (errs.length ? `<div class="empty">一部読み込めませんでした：${escapeHtml(errs.join(" / "))}（add_admin_review_policies.sql を実行済みか確認してください）</div>` : "")
+      + (shown.length ? shown.map(card).join("") : `<div class="empty">投稿はまだありません。</div>`);
+    document.querySelectorAll("#userPostsFilter [data-upf]").forEach((b) => b.style.outline = b.dataset.upf === userPostsFilter ? "2px solid #875020" : "");
+    const del = async (fn, msg) => { if (!confirm(msg)) return; const { error } = await fn(); if (error) alert(`処理できませんでした：${error.message}`); loadUserPosts(); };
+    list.querySelectorAll("[data-up-del-rating]").forEach((b) => b.addEventListener("click", () => del(() => supabaseClient.from("ratings").delete().eq("id", b.dataset.upDelRating), "この評価（星・感想）を削除します。よろしいですか？")));
+    list.querySelectorAll("[data-up-del-impression]").forEach((b) => b.addEventListener("click", () => del(() => supabaseClient.from("ratings").update({ impression: null }).eq("id", b.dataset.upDelImpression), "感想の文章だけを削除します（星評価は残ります）。よろしいですか？")));
+    list.querySelectorAll("[data-up-del-visit]").forEach((b) => b.addEventListener("click", () => del(() => supabaseClient.from("onsen_visit_reports").delete().eq("id", b.dataset.upDelVisit), "この訪問・投票を削除します。よろしいですか？")));
+  }
+  document.addEventListener("click", (e) => {
+    const f = e.target.closest && e.target.closest("#userPostsFilter [data-upf]");
+    if (f) { userPostsFilter = f.dataset.upf; loadUserPosts(); }
+    if (e.target.closest && e.target.closest("#userPostsReload")) loadUserPosts();
+  });
 
   // ---------------------------------------------------------
   // 写真審査
