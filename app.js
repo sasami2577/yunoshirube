@@ -7377,7 +7377,7 @@
       busy.length ? `<p class="vs-tip">⚠️ 混みやすそう：${busy.map((e) => `${name(e)}ごろ（${CROWD_LEVELS[e.lv].key}）`).join("、")}</p>` : ""
     ].join("");
     return `${tips}<div class="vs-table-wrap"><table class="vs-table">${head}${body}</table></div>
-      <p class="vs-note">${rows.length}件の投票をもとにした目安です（投票が少ないうちは、実際と違うことがあります）</p>`;
+      <p class="vs-note">${rows.length}件の投票をもとにした目安です（票が少ないと実際と違うことも）</p>`;
   }
 
   async function hydrateVisitStats(onsenId) {
