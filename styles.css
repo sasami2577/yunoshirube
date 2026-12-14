@@ -767,3 +767,9 @@ textarea.auto-grow.hidden{display:none}
 #visitVoteBox .easy-choices label{font-size:.8125rem}
 #easyRatingModal,#easyRatingModal .dialog{overscroll-behavior:contain}
 #easyRatingModal{touch-action:pan-y}
+
+.vs-note{margin:10px 0 0;font-size:0.75rem;color:#807972;line-height:1.6}
+.vs-bar i{background:#8ed0f0 !important}
+.vs-top .vs-bar i{background:#ffee00 !important}
+.vs-mark{background:none}
+.vs-top .vs-mark{background:linear-gradient(transparent 55%,#ffee00 55%)}

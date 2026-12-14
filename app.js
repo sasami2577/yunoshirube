@@ -6733,7 +6733,7 @@
           <div id="userPhotosWrap" class="hidden">
             <p class="field-title">📷 投稿された写真</p>
             <div id="userPhotoStrip" class="photo-strip"></div>
-            <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。気に入った写真には「いいね」を押せます（ログインが必要です）。</p>
+            <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。<br>気に入った写真には「いいね」を押せます</p>
           </div>
         </section>
 
@@ -7139,7 +7139,7 @@
             <button type="button" class="photo-gallery-item" data-url="${escapeHtml(p.url)}"><img src="${escapeHtml(p.url)}" alt="投稿写真" loading="lazy"></button>
             <button type="button" class="photo-like${p.liked ? " liked" : ""}" data-like-id="${escapeHtml(String(p.id))}">${likeLabel(p.likes)}</button>
           </div>`).join("")}</div>
-        <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。気に入った写真には「いいね」を押せます（ログインが必要です）。</p>
+        <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。<br>気に入った写真には「いいね」を押せます</p>
       </div>
       <div class="photo-lightbox hidden"><img alt="拡大した写真"></div>`;
     document.body.appendChild(root);
@@ -7335,10 +7335,12 @@
     rows.forEach((r) => { counts[r.transport] = (counts[r.transport] || 0) + 1; });
     const total = rows.length;
     const list = Object.entries(counts).sort((x, y) => y[1] - x[1]);
+    const top = list[0][1];
     return list.map(([name, n]) => {
       const pct = Math.round((n / total) * 100);
-      return `<div class="vs-row"><span class="vs-label">${TRANSPORT_ICONS[name] || "❓"} ${escapeHtml(name === "バス（ツアーなど）" ? "バス（ツアーなど）" : name)}</span><span class="vs-bar"><i style="width:${pct}%"></i></span><span class="vs-val">${pct}%<small>（${n}票）</small></span></div>`;
-    }).join("") + `<p class="detail-note-tight vs-total">全${total}票</p>`;
+      const first = n === top;
+      return `<div class="vs-row${first ? " vs-top" : ""}"><span class="vs-label"><span class="vs-mark">${TRANSPORT_ICONS[name] || "❓"} ${escapeHtml(name)}</span></span><span class="vs-bar"><i style="width:${pct}%"></i></span><span class="vs-val">${pct}%</span></div>`;
+    }).join("");
   }
 
   function renderCrowdStats(rows) {
@@ -7375,7 +7377,7 @@
       busy.length ? `<p class="vs-tip">⚠️ 混みやすそう：${busy.map((e) => `${name(e)}ごろ（${CROWD_LEVELS[e.lv].key}）`).join("、")}</p>` : ""
     ].join("");
     return `${tips}<div class="vs-table-wrap"><table class="vs-table">${head}${body}</table></div>
-      <p class="detail-note-tight vs-total">${rows.length}件の投票をもとにした目安です（投票が少ないうちは、実際と違うことがあります）</p>`;
+      <p class="vs-note">${rows.length}件の投票をもとにした目安です<br>（投票が少ないうちは、実際と違うことがあります）</p>`;
   }
 
   async function hydrateVisitStats(onsenId) {
@@ -9074,8 +9076,8 @@
     childBoyAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "男児の年齢制限（歳以下）", def: 12 },
     childGirlAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "女児の年齢制限（歳以下）", def: 12 },
     childBoyGradeLimit: { min: 1, max: 6, itemFormat: "{n}年生", format: "小学{n}年生まで", title: "男児（小学〇年生まで）", def: 6 },
-    visitVoteHour: { min: 0, max: 23, itemFormat: "{n}時", format: "{n}時台", title: "訪問した時間帯", def: 12 },
-    easyVisitHour: { min: 0, max: 23, itemFormat: "{n}時", format: "{n}時台", title: "訪問した時間帯", def: 12 },
+    visitVoteHour: { min: 0, max: 23, itemFormat: "{n}時", format: "{n}時台", title: "訪問した時間帯", def: () => new Date().getHours() },
+    easyVisitHour: { min: 0, max: 23, itemFormat: "{n}時", format: "{n}時台", title: "訪問した時間帯", def: () => new Date().getHours() },
     childGirlGradeLimit: { min: 1, max: 6, itemFormat: "{n}年生", format: "小学{n}年生まで", title: "女児（小学〇年生まで）", def: 6 }
   };
   let wheelRoot = null;
@@ -9349,7 +9351,7 @@
     const input = $(id);
     if (!cfg || !input) return;
     const values = wheelRange(cfg.min, cfg.max).map((n) => ({ value: n, label: cfg.labelMap?.[n] ?? cfg.itemFormat.replace("{n}", n) }));
-    const cur = input.value !== "" && !Number.isNaN(Number(input.value)) ? Number(input.value) : cfg.def;
+    const cur = input.value !== "" && !Number.isNaN(Number(input.value)) ? Number(input.value) : (typeof cfg.def === "function" ? cfg.def() : cfg.def);
     const host = openWheelSheet({ title: cfg.title, showToday: false });
     const col = wheelMakeColumn(host, null);
     col.setValues(values, Math.max(0, Math.min(values.length - 1, cur - cfg.min)));
