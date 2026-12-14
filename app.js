@@ -1924,6 +1924,7 @@
       // その他の各種施設
       accommodation_status: radioValue("accommodationStatus"),
       ...collectAccommodation(),
+      note_images: collectNoteImages(),
       pool_facility_status: radioValue("poolFacilityStatus"),
       pool_water_temp: radioValue("poolWaterTemp"),
       pool_location: radioValue("poolLocation"),
@@ -2368,6 +2369,7 @@
     populateFeeRows("privateBathFeeRows", item.private_bath_fees);
     populatePrivateBath(item);
     populateAccommodation(item);
+    populateNoteImages(item);
     setValue("disabilityFeeNote", item.disability_fee_note);
     populateBenefitRows("memberBenefitRows", item.member_benefits);
     populateBenefitRows("specialCouponRows", item.special_coupons);
@@ -3396,7 +3398,7 @@
     "other_hours_label", "other_hours_open_time", "other_hours_close_time", "other_hours_last_entry", "other_hours_days", "other_hours_additional_hours",
     "closed_nth_weeks", "closed_nth_weekday", "closed_monthly_dates",
     "closed_irregular", "closed_calendar_based", "closed_holiday_rule", "closed_day_pattern_note",
-    "access_method", "accommodation_status", "accommodation_rooms", "accommodation_checkin_start", "accommodation_checkin_end", "accommodation_checkout", "accommodation_note", "address", "aed_facility_status", 
+    "access_method", "note_images", "accommodation_status", "accommodation_rooms", "accommodation_checkin_start", "accommodation_checkin_end", "accommodation_checkout", "accommodation_note", "address", "aed_facility_status", 
     "amenity_note_female", "amenity_note_male", "area", "baby_bed_female", 
     "baby_bed_male", "baby_chair_female", "baby_chair_male", "basin_female", "basin_male", 
     "bath_anteroom_female", "bath_mural_female", "bath_mural_type_female", "bath_mural_motif_female", "bath_mural_place_female", "bath_anteroom_male", "bath_mural_male", "bath_mural_type_male", "bath_mural_motif_male", "bath_mural_place_male", "bath_chair_female", "bath_chair_male", 
@@ -4637,6 +4639,7 @@
         ${ci ? detailRow("🕒 チェックイン", escapeHtml(ci)) : ""}
         ${co ? detailRow("🕘 チェックアウト", escapeHtml(co)) : ""}
         ${item.accommodation_note ? `<p class="field-title">📝 宿泊の備考</p><p class="detail-note">${escapeHtml(item.accommodation_note)}</p>` : ""}
+        ${noteImgs(item, "accommodation_note")}
         ${links ? `
         <p class="detail-note">宿泊に関する情報は公式サイトやSNS等をご覧下さい</p>
         <div class="detail-jump"><a class="secondary detail-link-button" href="${escapeHtml(links[0])}" target="_blank" rel="noopener noreferrer">🔗 この施設の${links[1]}はこちら</a></div>` : ""}
@@ -4710,7 +4713,7 @@
       ${detailSubhead("🧴 アメニティ一覧")}
       ${PB_AMENITIES.map((label, i) => detailRow(label, i === 0 && am[label] && am[label] !== "不明" ? `<span class="badge">${escapeHtml(am[label])}</span>` : triChipHtml(am[label]))).join("")}
       <div class="detail-gap"></div>
-      ${item.private_bath_note ? detailRow("📝 その他 特記事項", escapeHtml(item.private_bath_note)) : ""}
+      ${item.private_bath_note ? detailRow("📝 その他 特記事項", escapeHtml(item.private_bath_note)) : ""}${noteImgs(item, "private_bath_note")}
     `;
   }
 
@@ -5335,7 +5338,7 @@
               : ""
           }
           ${pauseRangeText(item.pause_start_time, item.pause_end_time) ? detailRow("⏸ 休止時間", escapeHtml(pauseRangeText(item.pause_start_time, item.pause_end_time))) : ""}
-          ${item.hours_note ? `<p class="detail-note">${escapeHtml(item.hours_note)}</p>` : ""}
+          ${noteBlock(item, "hours_note")}
           ${(() => {
             const daysSuffix = (days) =>
               Array.isArray(days) && days.length
@@ -5387,9 +5390,9 @@
             const closedTags = getClosedDayTags(item);
             return detailRow("定休日", closedTags.length ? detailTags(closedTags) : "");
           })()}
-          ${item.closed_days_note ? detailRow("📝 補足", escapeHtml(item.closed_days_note)) : ""}
+          ${item.closed_days_note ? detailRow("📝 補足", escapeHtml(item.closed_days_note)) : ""}${noteImgs(item, "closed_days_note")}
           ${item.closed_holiday_rule ? detailRow("🎌 祝日", escapeHtml(item.closed_holiday_rule)) : ""}
-          ${item.closed_day_pattern_note ? detailRow("🔁 定休日のパターン", escapeHtml(item.closed_day_pattern_note)) : ""}
+          ${item.closed_day_pattern_note ? detailRow("🔁 定休日のパターン", escapeHtml(item.closed_day_pattern_note)) : ""}${noteImgs(item, "closed_day_pattern_note")}
           ${item.is_temp_closed && item.temp_closed_detail ? detailRow("🚧 臨時休業", escapeHtml(item.temp_closed_detail)) : ""}
 
           ${
@@ -5429,7 +5432,7 @@
                 <p class="detail-note">${escapeHtml(item.note)}</p>
               `
               : ""
-          }
+          }${noteImgs(item, "note")}
         </section>
 
         <!-- 料金（入浴料・その他料金区分・決済方法など） -->
@@ -5448,7 +5451,7 @@
 
           ${detailSubhead("♿️ 障がい者料金")}
           ${renderFeeList(item.disability_fees, true)}
-          ${item.disability_fee_note ? `<p class="detail-note">${escapeHtml(item.disability_fee_note)}</p>` : ""}
+          ${noteBlock(item, "disability_fee_note")}
 
           <div class="detail-gap"></div>
 
@@ -5468,7 +5471,7 @@
           ${detailSubhead("🎫 優待券")}
           ${renderBenefitList(item.special_coupons, true)}
 
-          ${item.discount_supplementary_note ? `<p class="detail-note">${escapeHtml(item.discount_supplementary_note)}</p>` : ""}
+          ${noteBlock(item, "discount_supplementary_note")}
 
           <div class="detail-gap"></div>
 
@@ -5495,7 +5498,7 @@
             item.price_note
               ? `<div class="detail-gap"></div><p class="field-title">補足</p><p class="detail-note">${escapeHtml(item.price_note)}</p>`
               : ""
-          }
+          }${noteImgs(item, "price_note")}
         </section>
 
         <!-- 施設情報（浴場・浴槽） -->
@@ -5543,7 +5546,7 @@
             item.bath_note_male
               ? `${detailSubhead("♨️ その他 浴場・浴槽の補足事項")}<p class="detail-note">${escapeHtml(item.bath_note_male)}</p>`
               : ""
-          }
+          }${noteImgs(item, "bath_note_male")}
         </section>
         <section class="detail-section" data-tab="facility-female">
           <h3>🚺 女性 浴場情報</h3>
@@ -5589,7 +5592,7 @@
             item.bath_note_female
               ? `${detailSubhead("♨️ その他 浴場・浴槽の補足事項")}<p class="detail-note">${escapeHtml(item.bath_note_female)}</p>`
               : ""
-          }
+          }${noteImgs(item, "bath_note_female")}
         </section>
 
 
@@ -5613,7 +5616,7 @@
             ${detailField("循環", item.spring_circulation)}
             ${detailField("消毒", item.spring_disinfection)}
           </div>
-          ${item.spring_usage_note ? `<p class="detail-note">${escapeHtml(item.spring_usage_note)}</p>` : ""}
+          ${noteBlock(item, "spring_usage_note")}
 
           <div class="detail-rows">
             ${detailRowT("🌡 泉温", item.spring_temperature != null && item.spring_temperature !== "" ? `${item.spring_temperature}℃` : "")}
@@ -5622,7 +5625,7 @@
             ${detailRowT("♨️ 源泉名・温泉地名", item.spring_source_name)}
             ${detailRowT("♨️ 開湯年", item.spring_open_year)}
           </div>
-          ${item.spring_open_year_note ? `<p class="detail-note">${escapeHtml(item.spring_open_year_note)}</p>` : ""}
+          ${noteBlock(item, "spring_open_year_note")}
 
           ${detailSubhead("🔍 水質検査等の情報")}
           <div class="detail-rows">
@@ -5643,7 +5646,7 @@
           </div>
           ${childLimitRow("👦🏻 男児", item.child_boy_age_limit, item.child_boy_grade_limit, "boy")}
           ${childLimitRow("👧🏻 女児", item.child_girl_age_limit, item.child_girl_grade_limit, "girl")}
-          ${item.child_mixed_bathing_note ? `<p class="detail-note">${escapeHtml(item.child_mixed_bathing_note)}</p>` : ""}
+          ${noteBlock(item, "child_mixed_bathing_note")}
           ${detailRow("📃 情報源", detailTags(item.child_info_source))}
           ${detailRowT("👀 情報確認日", formatJaDate(item.child_info_check_date))}
 
@@ -5774,8 +5777,8 @@
             </div>
             <p class="field-title">→ ロウリュの種類</p>
             ${detailTags(item.sauna_loyly_type_male)}
-            ${item.sauna_loyly_interval_note_male ? `<p class="detail-note">${escapeHtml(item.sauna_loyly_interval_note_male)}</p>` : ""}
-            ${item.sauna_loyly_note_male ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_male)}</p>` : ""}
+            ${noteBlock(item, "sauna_loyly_interval_note_male")}
+            ${item.sauna_loyly_note_male ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_male)}</p>` : ""}${noteImgs(item, "sauna_loyly_note_male")}
           </details>` : ""}
 
           ${detailSubhead("🚪 サウナ室の出入り・照明")}
@@ -5784,7 +5787,7 @@
             ${detailField("🚪 サウナ室内から出る際", item.sauna_exit_direction_male)}
             ${detailField("💡 照明の明るさ", item.sauna_light_brightness_male)}
           </div>
-          ${item.sauna_room_note_male ? `<p class="detail-note">${escapeHtml(item.sauna_room_note_male)}</p>` : ""}
+          ${noteBlock(item, "sauna_room_note_male")}
           ` : ""}
           </div>
 
@@ -5819,7 +5822,7 @@
             ${detailField("🚿 冷水シャワー", item.cold_shower_male)}
             ${detailField("💦 打たせ水", item.cold_bath_falling_water_male)}
           </div>
-          ${item.cold_bath_note_male ? `<p class="detail-note">${escapeHtml(item.cold_bath_note_male)}</p>` : ""}
+          ${noteBlock(item, "cold_bath_note_male")}
           ` : ""}
           </div>
 
@@ -5853,7 +5856,7 @@
           </div>
           ${item.laying_space_male === "あり" ? `<p class="field-title">→ 材質</p>` : ""}
           ${detailTags(item.laying_space_material_male)}
-          ${item.tori_toi_other_note_male ? `<p class="detail-note">${escapeHtml(item.tori_toi_other_note_male)}</p>` : ""}
+          ${noteBlock(item, "tori_toi_other_note_male")}
 
           ${detailSubhead("🏠 環境")}
           <div class="detail-grid">
@@ -5863,7 +5866,7 @@
           <p class="field-subtitle">🏞️ 景色・景観</p>
           ${detailTags(item.scenery_male) || `<p class="detail-note-tight">情報がありません。</p>`}
 
-          ${item.outdoor_indoor_note_male ? `<p class="detail-note">${escapeHtml(item.outdoor_indoor_note_male)}</p>` : ""}
+          ${noteBlock(item, "outdoor_indoor_note_male")}
           ` : ""}
           </div>
         </section>
@@ -5989,8 +5992,8 @@
             </div>
             <p class="field-title">→ ロウリュの種類</p>
             ${detailTags(item.sauna_loyly_type_female)}
-            ${item.sauna_loyly_interval_note_female ? `<p class="detail-note">${escapeHtml(item.sauna_loyly_interval_note_female)}</p>` : ""}
-            ${item.sauna_loyly_note_female ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_female)}</p>` : ""}
+            ${noteBlock(item, "sauna_loyly_interval_note_female")}
+            ${item.sauna_loyly_note_female ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_female)}</p>` : ""}${noteImgs(item, "sauna_loyly_note_female")}
           </details>` : ""}
 
           ${detailSubhead("🚪 サウナ室の出入り・照明")}
@@ -5999,7 +6002,7 @@
             ${detailField("🚪 サウナ室内から出る際", item.sauna_exit_direction_female)}
             ${detailField("💡 照明の明るさ", item.sauna_light_brightness_female)}
           </div>
-          ${item.sauna_room_note_female ? `<p class="detail-note">${escapeHtml(item.sauna_room_note_female)}</p>` : ""}
+          ${noteBlock(item, "sauna_room_note_female")}
           ` : ""}
           </div>
 
@@ -6034,7 +6037,7 @@
             ${detailField("🚿 冷水シャワー", item.cold_shower_female)}
             ${detailField("💦 打たせ水", item.cold_bath_falling_water_female)}
           </div>
-          ${item.cold_bath_note_female ? `<p class="detail-note">${escapeHtml(item.cold_bath_note_female)}</p>` : ""}
+          ${noteBlock(item, "cold_bath_note_female")}
           ` : ""}
           </div>
 
@@ -6068,7 +6071,7 @@
           </div>
           ${item.laying_space_female === "あり" ? `<p class="field-title">→ 材質</p>` : ""}
           ${detailTags(item.laying_space_material_female)}
-          ${item.tori_toi_other_note_female ? `<p class="detail-note">${escapeHtml(item.tori_toi_other_note_female)}</p>` : ""}
+          ${noteBlock(item, "tori_toi_other_note_female")}
 
           ${detailSubhead("🏠 環境")}
           <div class="detail-grid">
@@ -6078,7 +6081,7 @@
           <p class="field-subtitle">🏞️ 景色・景観</p>
           ${detailTags(item.scenery_female) || `<p class="detail-note-tight">情報がありません。</p>`}
 
-          ${item.outdoor_indoor_note_female ? `<p class="detail-note">${escapeHtml(item.outdoor_indoor_note_female)}</p>` : ""}
+          ${noteBlock(item, "outdoor_indoor_note_female")}
           ` : ""}
           </div>
         </section>
@@ -6100,7 +6103,7 @@
             ${detailField("🗑 くず入れ（浴場内）", item.bath_trash_bin_male)}
             ${detailField("🚿 かけ湯", item.pre_rinse_water_male)}
           </div>
-          ${item.shower_note_male ? `<p class="detail-note">${escapeHtml(item.shower_note_male)}</p>` : ""}
+          ${noteBlock(item, "shower_note_male")}
         </section>
 
         <!-- アメニティ -->
@@ -6145,7 +6148,7 @@
               `
               : ""
           }
-          ${item.amenity_note_male ? `<p class="detail-note">${escapeHtml(item.amenity_note_male)}</p>` : ""}
+          ${noteBlock(item, "amenity_note_male")}
         </section>
         <section class="detail-section" data-tab="amenity-female">
           <h3>🚺 女性 シャワー</h3>
@@ -6163,7 +6166,7 @@
             ${detailField("🗑 くず入れ（浴場内）", item.bath_trash_bin_female)}
             ${detailField("🚿 かけ湯", item.pre_rinse_water_female)}
           </div>
-          ${item.shower_note_female ? `<p class="detail-note">${escapeHtml(item.shower_note_female)}</p>` : ""}
+          ${noteBlock(item, "shower_note_female")}
         </section>
 
         <!-- アメニティ -->
@@ -6208,7 +6211,7 @@
               `
               : ""
           }
-          ${item.amenity_note_female ? `<p class="detail-note">${escapeHtml(item.amenity_note_female)}</p>` : ""}
+          ${noteBlock(item, "amenity_note_female")}
         </section>
 
         <!-- ロッカー -->
@@ -6234,7 +6237,7 @@
             ${detailField("🔐 レンタルロッカー", item.locker_rental_male)}
             ${detailField("👜 キャリーケース預け", item.locker_suitcase_male)}
           </div>
-          ${item.locker_note_male ? `<p class="detail-note">${escapeHtml(item.locker_note_male)}</p>` : ""}
+          ${noteBlock(item, "locker_note_male")}
         </section>
 
         <!-- 靴箱 -->
@@ -6248,7 +6251,7 @@
           ${detailTags(item.shoebox_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🔐 靴箱の鍵の仕組み</p>
           ${detailTags(item.shoebox_key_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
-          ${item.shoebox_note_male ? `<p class="detail-note">${escapeHtml(item.shoebox_note_male)}</p>` : ""}
+          ${noteBlock(item, "shoebox_note_male")}
         </section>
         <section class="detail-section" data-tab="locker-female">
           <h3>🚺 女性 ロッカー</h3>
@@ -6272,7 +6275,7 @@
             ${detailField("🔐 レンタルロッカー", item.locker_rental_female)}
             ${detailField("👜 キャリーケース預け", item.locker_suitcase_female)}
           </div>
-          ${item.locker_note_female ? `<p class="detail-note">${escapeHtml(item.locker_note_female)}</p>` : ""}
+          ${noteBlock(item, "locker_note_female")}
         </section>
 
         <!-- 靴箱 -->
@@ -6286,7 +6289,7 @@
           ${detailTags(item.shoebox_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🔐 靴箱の鍵の仕組み</p>
           ${detailTags(item.shoebox_key_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
-          ${item.shoebox_note_female ? `<p class="detail-note">${escapeHtml(item.shoebox_note_female)}</p>` : ""}
+          ${noteBlock(item, "shoebox_note_female")}
         </section>
 
         <!-- 家族・貸切風呂 -->
@@ -6326,7 +6329,7 @@
             ${detailField("♿️ スロープ", item.toilet_slope)}
             ${detailField("🛗 エレベーター・エスカレーター", item.toilet_elevator)}
           </div>
-          ${item.toilet_barrier_free_note ? `<p class="detail-note">${escapeHtml(item.toilet_barrier_free_note)}</p>` : ""}
+          ${noteBlock(item, "toilet_barrier_free_note")}
         </section>
 
 
@@ -6360,7 +6363,7 @@
           ${detailTags(item.restaurant_payment) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🍺 その他の情報</p>
           ${detailTags(item.restaurant_other_info) || `<p class="detail-note-tight">情報がありません。</p>`}
-          ${item.restaurant_note ? `<p class="detail-note">${escapeHtml(item.restaurant_note)}</p>` : ""}
+          ${noteBlock(item, "restaurant_note")}
           ` : ""}
           </div>
 
@@ -6378,7 +6381,7 @@
           ${detailTags(item.vending_machine_types) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🥤 設置場所</p>
           ${detailTags(item.vending_machine_location) || `<p class="detail-note-tight">情報がありません。</p>`}
-          ${item.vending_machine_note ? `<p class="detail-note">${escapeHtml(item.vending_machine_note)}</p>` : ""}
+          ${noteBlock(item, "vending_machine_note")}
           ` : ""}
           </div>
 
@@ -6409,7 +6412,7 @@
           ${detailTags(item.shop_items) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💴 決済方法（売店）</p>
           ${detailTags(item.shop_payment) || `<p class="detail-note-tight">情報がありません。</p>`}
-          ${item.shop_note ? `<p class="detail-note">${escapeHtml(item.shop_note)}</p>` : ""}
+          ${noteBlock(item, "shop_note")}
           ` : ""}
           </div>
         </section>
@@ -6452,7 +6455,7 @@
                   ${detailField("サービス内容", item.afterbath_service_content)}
                   ${detailField("提供時間", pauseRangeText(item.afterbath_service_start, item.afterbath_service_end))}
                 </div>
-                ${item.afterbath_service_note ? `<p class="detail-note">${escapeHtml(item.afterbath_service_note)}</p>` : ""}`
+                ${noteBlock(item, "afterbath_service_note")}`
               : ""
           }
           <div class="detail-gap"></div>
@@ -6464,7 +6467,7 @@
                 : item.rest_space_per_person_type || ""
             )}
           </div>
-          ${item.rest_space_note ? `<p class="detail-note">${escapeHtml(item.rest_space_note)}</p>` : ""}
+          ${noteBlock(item, "rest_space_note")}
           ` : ""}
           </div>
 
@@ -6504,7 +6507,7 @@
           }
           ${additionalHoursText(item.massage_additional_hours) ? detailRow("🕒 追加の営業時間（マッサージ）", `<span class="nowrap">${escapeHtml(additionalHoursText(item.massage_additional_hours))}</span>`) : ""}
           ${pauseRangeText(item.massage_pause_start, item.massage_pause_end) ? `<div class="detail-grid">${detailField("⏸ 休止時間（マッサージ）", pauseRangeText(item.massage_pause_start, item.massage_pause_end))}</div>` : ""}
-          ${item.massage_note ? `<p class="detail-note">${escapeHtml(item.massage_note)}</p>` : ""}
+          ${noteBlock(item, "massage_note")}
           ` : ""}
           </div>
 
@@ -6542,7 +6545,7 @@
           </div>
           <p class="field-subtitle">👩🏻‍💻 レンタル・コワーキングスペースの特徴</p>
           ${detailTags(item.coworking_features) || `<p class="detail-note-tight">情報がありません。</p>`}
-          ${item.coworking_note ? `<p class="detail-note">${escapeHtml(item.coworking_note)}</p>` : ""}
+          ${noteBlock(item, "coworking_note")}
           ` : ""}
           </div>
 
@@ -6598,7 +6601,7 @@
             ${detailField("🚑 AED", item.aed_facility_status)}
             ${detailField("🏥 救護室", item.first_aid_room_status)}
           </div>
-          ${item.other_facility_note ? `<p class="detail-note">${escapeHtml(item.other_facility_note)}</p>` : ""}
+          ${noteBlock(item, "other_facility_note")}
         </section>
 
         <!-- 駐車場・駐輪場 -->
@@ -6622,7 +6625,7 @@
             ${detailField("🏍 バイク駐車場", item.motorcycle_parking)}
             ${detailField("🚲 駐輪場", item.bicycle_parking)}
           </div>
-          ${item.parking_note ? `<p class="detail-note">${escapeHtml(item.parking_note)}</p>` : ""}
+          ${noteBlock(item, "parking_note")}
         </section>
 
         <!-- ユーザー情報 -->
@@ -6790,7 +6793,7 @@
       ${entry || `<p class="detail-note-tight">情報がありません。</p>`}
       <p class="field-subtitle">館内利用時</p>
       ${inside || `<p class="detail-note-tight">情報がありません。</p>`}
-      ${item.usage_notice_note ? `<p class="detail-note">${escapeHtml(item.usage_notice_note)}</p>` : ""}
+      ${noteBlock(item, "usage_notice_note")}
     `;
   }
 
@@ -7063,6 +7066,134 @@
     });
   }
 
+  // ---------------------------------------------------------
+  // 備考・補足事項欄への画像添付
+  //  ・フォーム：各欄の下に「🖼 画像を添付」。送信時に Storage（facility-photos/<ユーザーID>/notes/）へアップロード
+  //  ・保存先：onsen_database.note_images（jsonb：{ 列名: [画像URL, …] }）。他の項目と同じく管理者の承認後に反映
+  // ---------------------------------------------------------
+  const NOTE_FIELD_COLS = {"hoursNote": "hours_note", "closedDayPatternNote": "closed_day_pattern_note", "closedDaysNote": "closed_days_note", "disabilityFeeNote": "disability_fee_note", "discountSupplementaryNote": "discount_supplementary_note", "priceNote": "price_note", "maleBathNote": "bath_note_male", "femaleBathNote": "bath_note_female", "springUsageNote": "spring_usage_note", "springOpenYearNote": "spring_open_year_note", "childMixedBathingNote": "child_mixed_bathing_note", "usageNoticeNote": "usage_notice_note", "maleSaunaLoylyIntervalNote": "sauna_loyly_interval_note_male", "maleSaunaLoylyNote": "sauna_loyly_note_male", "maleSaunaRoomNote": "sauna_room_note_male", "maleColdBathNote": "cold_bath_note_male", "maleToriToiOtherNote": "tori_toi_other_note_male", "maleOutdoorIndoorNote": "outdoor_indoor_note_male", "femaleSaunaLoylyIntervalNote": "sauna_loyly_interval_note_female", "femaleSaunaLoylyNote": "sauna_loyly_note_female", "femaleSaunaRoomNote": "sauna_room_note_female", "femaleColdBathNote": "cold_bath_note_female", "femaleToriToiOtherNote": "tori_toi_other_note_female", "femaleOutdoorIndoorNote": "outdoor_indoor_note_female", "maleShowerNote": "shower_note_male", "maleAmenityNote": "amenity_note_male", "femaleShowerNote": "shower_note_female", "femaleAmenityNote": "amenity_note_female", "maleLockerNote": "locker_note_male", "maleShoeboxNote": "shoebox_note_male", "femaleLockerNote": "locker_note_female", "femaleShoeboxNote": "shoebox_note_female", "pbNote": "private_bath_note", "toiletBarrierFreeNote": "toilet_barrier_free_note", "restaurantNote": "restaurant_note", "vendingMachineNote": "vending_machine_note", "shopNote": "shop_note", "afterBathServiceNote": "afterbath_service_note", "restSpaceNote": "rest_space_note", "massageNote": "massage_note", "coworkingNote": "coworking_note", "accNote": "accommodation_note", "otherFacilityNote": "other_facility_note", "parkingNote": "parking_note", "note": "note"};
+  const NOTE_IMG_MAX = 3;
+  let noteImageState = {}; // 列名 -> [{ url?, file?, preview? }]
+
+  function initNoteAttachments() {
+    Object.entries(NOTE_FIELD_COLS).forEach(([id, col]) => {
+      const ta = $(id);
+      if (!ta || ta.dataset.noteAttach) return;
+      ta.dataset.noteAttach = "1";
+      const box = document.createElement("div");
+      box.className = "note-attach";
+      box.dataset.col = col;
+      box.innerHTML = `<input type="file" accept="image/*" multiple class="note-attach-file hidden"><button type="button" class="note-attach-btn secondary">🖼 画像を添付</button><span class="note-attach-count"></span><div class="note-attach-list"></div>`;
+      (ta.closest("label") || ta).after(box);
+    });
+  }
+
+  function renderNoteAttach(col) {
+    const box = document.querySelector(`.note-attach[data-col="${col}"]`);
+    if (!box) return;
+    const list = noteImageState[col] || [];
+    box.querySelector(".note-attach-list").innerHTML = list.map((e, i) => `
+      <div class="note-thumb"><img src="${escapeHtml(e.url || e.preview)}" alt="添付画像"><button type="button" class="note-attach-del" data-i="${i}" aria-label="この画像を外す">×</button></div>`).join("");
+    box.querySelector(".note-attach-count").textContent = list.length ? `${list.length} / ${NOTE_IMG_MAX}枚` : "";
+    const btn = box.querySelector(".note-attach-btn");
+    if (btn) btn.disabled = list.length >= NOTE_IMG_MAX;
+  }
+
+  function resetNoteImages() {
+    Object.values(noteImageState).flat().forEach((e) => { if (e.preview) URL.revokeObjectURL(e.preview); });
+    noteImageState = {};
+    document.querySelectorAll(".note-attach").forEach((box) => renderNoteAttach(box.dataset.col));
+  }
+
+  function populateNoteImages(item) {
+    resetNoteImages();
+    const src = item && item.note_images && typeof item.note_images === "object" ? item.note_images : {};
+    Object.entries(src).forEach(([col, urls]) => {
+      if (Array.isArray(urls)) noteImageState[col] = urls.filter((u) => /^https?:\/\//i.test(String(u))).map((url) => ({ url }));
+    });
+    document.querySelectorAll(".note-attach").forEach((box) => renderNoteAttach(box.dataset.col));
+  }
+
+  function collectNoteImages() {
+    const out = {};
+    Object.entries(noteImageState).forEach(([col, list]) => {
+      const urls = list.filter((e) => e.url).map((e) => e.url);
+      if (urls.length) out[col] = urls;
+    });
+    return out;
+  }
+
+  function hasPendingNoteFiles() {
+    return Object.values(noteImageState).some((list) => list.some((e) => e.file));
+  }
+
+  async function uploadNoteImages() {
+    const uploaded = [];
+    try {
+      for (const list of Object.values(noteImageState)) {
+        for (const e of list) {
+          if (!e.file) continue;
+          const blob = await compressImageFile(e.file);
+          const uid = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+          const path = `${currentUser.id}/notes/${uid}.jpg`;
+          const up = await supabaseClient.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+          if (up.error) throw up.error;
+          uploaded.push(path);
+          e.url = photoPublicUrl(path);
+          if (e.preview) URL.revokeObjectURL(e.preview);
+          delete e.file; delete e.preview;
+        }
+      }
+    } catch (error) {
+      if (uploaded.length) { try { await supabaseClient.storage.from(PHOTO_BUCKET).remove(uploaded); } catch (e) { /* 後始末の失敗は無視 */ } }
+      throw new Error("備考欄の画像をアップロードできませんでした。" + (error && error.message ? `（${error.message}）` : ""));
+    }
+    return collectNoteImages();
+  }
+
+  function setupNoteAttachEvents() {
+    initNoteAttachments();
+    const form = $("form");
+    if (!form) return;
+    form.addEventListener("click", (event) => {
+      const btn = event.target.closest(".note-attach-btn");
+      if (btn) { btn.closest(".note-attach").querySelector(".note-attach-file").click(); return; }
+      const del = event.target.closest(".note-attach-del");
+      if (del) {
+        const col = del.closest(".note-attach").dataset.col;
+        const e = (noteImageState[col] || []).splice(Number(del.dataset.i), 1)[0];
+        if (e && e.preview) URL.revokeObjectURL(e.preview);
+        renderNoteAttach(col);
+      }
+    });
+    form.addEventListener("change", (event) => {
+      const input = event.target.closest && event.target.closest(".note-attach-file");
+      if (!input) return;
+      const col = input.closest(".note-attach").dataset.col;
+      const list = (noteImageState[col] = noteImageState[col] || []);
+      [...input.files].forEach((file) => {
+        if (list.length >= NOTE_IMG_MAX) return;
+        if (!/^image\//.test(file.type) && !/\.(heic|heif|jpe?g|png|webp)$/i.test(file.name)) return;
+        if (file.size > 25 * 1024 * 1024) { alert(`「${file.name}」は大きすぎます（25MBまで）。`); return; }
+        list.push({ file, preview: URL.createObjectURL(file) });
+      });
+      input.value = "";
+      renderNoteAttach(col);
+    });
+  }
+
+  // 詳細画面：備考の画像（タップで拡大）
+  function noteImgs(item, col) {
+    const urls = item && item.note_images && Array.isArray(item.note_images[col]) ? item.note_images[col] : [];
+    const safe = urls.filter((u) => /^https?:\/\//i.test(String(u)));
+    if (!safe.length) return "";
+    return `<div class="note-images">${safe.map((u) => `<button type="button" class="note-img" data-url="${escapeHtml(u)}"><img src="${escapeHtml(u)}" alt="備考の画像" loading="lazy"></button>`).join("")}</div>`;
+  }
+  function noteBlock(item, col) {
+    const text = item && item[col] ? `<p class="detail-note">${escapeHtml(item[col])}</p>` : "";
+    return text + noteImgs(item, col);
+  }
+
   // ユーザー情報タブ：投稿された写真を横スライドで表示（いいね付き）
   async function renderUserPhotoStrip() {
     const photos = window.__detailPhotos || [];
@@ -7302,7 +7433,7 @@
     document.addEventListener("click", (e) => {
       const like = e.target.closest && e.target.closest("#userPhotoStrip .photo-like");
       if (like) { togglePhotoLike(like); return; }
-      const img = e.target.closest && e.target.closest("#userPhotoStrip .photo-strip-img");
+      const img = e.target.closest && e.target.closest("#userPhotoStrip .photo-strip-img, .note-img");
       if (img) openPhotoLightbox(img.dataset.url);
     });
 
@@ -9167,6 +9298,10 @@
     }
 
     try {
+      if (hasPendingNoteFiles()) {
+        if (!supabaseClient || !currentUser) throw new Error("備考欄への画像添付には、ログインが必要です。ログインしてからもう一度お試しください。");
+        item.note_images = await uploadNoteImages();
+      }
       if (supabaseClient && !isLocalTarget) {
         await submitModerationRequest(
           isEditing ? "update" : "create",
@@ -9291,6 +9426,7 @@
     }
     resetPrivateBath();
     resetAccommodation();
+    resetNoteImages();
     ["ticketFeeRows", "disabilityFeeRows", "privateBathFeeRows", "memberBenefitRows", "specialCouponRows", "restaurantAdditionalHoursRows", "shopAdditionalHoursRows", "massageAdditionalHoursRows", "convenienceStoreHoursRows", "overnightAdditionalHoursRows", "morningBathAdditionalHoursRows", "otherHoursAdditionalHoursRows"].forEach((id) => {
       const el = $(id);
       if (el) el.innerHTML = "";
@@ -9598,6 +9734,7 @@
       if (!button) return;
       button.closest(".rental-row")?.remove();
     });
+    setupNoteAttachEvents();
     $("addAccRoom")?.addEventListener("click", () => addAccRoom());
     $("accRoomRows")?.addEventListener("click", (event) => {
       const del = event.target.closest(".acc-room-del");

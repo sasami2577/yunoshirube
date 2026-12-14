@@ -291,7 +291,16 @@
   // このメールアドレスのアカウントだけが管理者ページに入れます
   const ADMIN_EMAIL = "mr.pain20000525@gmail.com";
 
-  function escapeHtml(text) {
+  // 備考欄に添付された画像を、審査画面で確認できるように表示する
+function noteImagesPreview(payload) {
+  const imgs = payload && payload.note_images && typeof payload.note_images === "object" ? payload.note_images : {};
+  const html = Object.entries(imgs).flatMap(([col, urls]) => (Array.isArray(urls) ? urls : [])
+    .filter((u) => /^https?:\/\//i.test(String(u)))
+    .map((u) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(col)}"><img src="${escapeHtml(u)}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:8px;margin:2px"></a>`)).join("");
+  return html ? `<div class="payload-preview" style="max-height:none"><b>🖼 備考欄の添付画像（タップで拡大）</b><br>${html}</div>` : "";
+}
+
+function escapeHtml(text) {
     return String(text ?? "")
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
@@ -724,8 +733,10 @@
           payloadPreview = diffLines.length
             ? `<div class="payload-preview">${escapeHtml(diffLines.join("\n")).slice(0, 1500)}</div>`
             : `<div class="payload-preview">変更点はありませんでした。</div>`;
+          payloadPreview += noteImagesPreview(row.payload);
         } else if (row.payload) {
           payloadPreview = `<div class="payload-preview">${escapeHtml(JSON.stringify(row.payload, null, 1)).slice(0, 1500)}</div>`;
+          payloadPreview += noteImagesPreview(row.payload);
         }
 
         return `
