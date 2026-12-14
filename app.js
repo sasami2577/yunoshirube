@@ -66,10 +66,27 @@
   let myFacilityStatusMap = {};
   let authMode = "login";
 
+  // ログインなしで評価・感想・写真を投稿できるよう、必要になった時点で「匿名ユーザー」を自動で作る
+  // （メールアドレスなどは不要。端末のブラウザに紐づく一時アカウントで、投稿の本人確認と1人1票の管理に使う）
+  const isRealUser = (u) => !!u && !u.is_anonymous;
+  async function ensureUser() {
+    if (!supabaseClient) return null;
+    if (currentUser) return currentUser;
+    try {
+      const { data } = await supabaseClient.auth.getSession();
+      if (data?.session?.user) { currentUser = data.session.user; return currentUser; }
+      if (typeof supabaseClient.auth.signInAnonymously !== "function") return null;
+      const { data: d2, error } = await supabaseClient.auth.signInAnonymously();
+      if (error || !d2?.user) { console.warn("anonymous sign-in failed", error); return null; }
+      currentUser = d2.user;
+      refreshPhotoSection();
+      return currentUser;
+    } catch (e) { console.warn("ensureUser failed", e); return null; }
+  }
   function updateAuthHeaderUI(user) {
     const btn = $("openAuthButton");
     if (!btn) return;
-    if (user) {
+    if (isRealUser(user)) {
       btn.textContent = "🐥 マイページ";
     } else {
       btn.textContent = "👤 ログイン";
@@ -79,7 +96,7 @@
   function updateUserInfoLoginGate() {
     const banner = $("userInfoLoginBanner");
     const content = $("userInfoGatedContent");
-    if (currentUser) {
+    if (currentUser || supabaseClient) {
       banner?.classList.add("hidden");
       content?.classList.remove("locked");
     } else {
@@ -128,7 +145,7 @@
     $("authModal")?.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
 
-    if (user) {
+    if (isRealUser(user)) {
       $("authLoggedOutView")?.classList.add("hidden");
       $("authLoggedInView")?.classList.remove("hidden");
       $("authModalTitle").textContent = "アカウント";
@@ -353,7 +370,7 @@
 
   async function submitMyImpression(onsenId, impressionText) {
     if (!supabaseClient) return;
-    if (!currentUser) {
+    if (!(await ensureUser())) {
       openAuthModal();
       return;
     }
@@ -6950,7 +6967,7 @@
   function updatePhotoSubmitState() {
     const btn = $("photoSubmitButton");
     if (!btn) return;
-    const ready = !!(supabaseClient && currentUser && editingId) &&
+    const ready = !!(supabaseClient && editingId) &&
       $("photoAgreeFacility")?.checked && $("photoAgreeOwn")?.checked && $("photoAgreePrivacy")?.checked &&
       photoSelection.length > 0;
     btn.disabled = !ready || btn.dataset.busy === "1";
@@ -6961,7 +6978,6 @@
     if (!note) return;
     if (!supabaseClient) note.textContent = "※ オンラインでデータベースに接続している時のみ投稿できます。";
     else if (!editingId) note.textContent = "※ 写真は、施設を登録したあと（その施設の編集画面）から投稿できます。";
-    else if (!currentUser) note.textContent = "※ 写真の投稿にはログインが必要です。";
     else note.textContent = "この施設の写真を1枚ずつ投稿できます。";
     updatePhotoSubmitState();
     loadMyFacilityPhotos();
@@ -7009,7 +7025,8 @@
     const btn = $("photoSubmitButton");
     const msg = $("photoPostMessage");
     const setMsg = (t) => { if (msg) msg.textContent = t; };
-    if (!supabaseClient || !currentUser || !editingId || !photoSelection.length) return;
+    if (!supabaseClient || !editingId || !photoSelection.length) return;
+    if (!(await ensureUser())) { setMsg("投稿できませんでした。ログインしてからお試しください。"); return; }
     if (!$("photoAgreeFacility").checked || !$("photoAgreeOwn").checked || !$("photoAgreePrivacy").checked) {
       setMsg("3つの確認事項すべてにチェックしてください。");
       return;
@@ -7070,7 +7087,7 @@
   async function togglePhotoLike(btn) {
     const id = btn.dataset.likeId;
     if (!supabaseClient || !id) return;
-    if (!currentUser) {
+    if (!(await ensureUser())) {
       alert("いいねするにはログインが必要です。");
       openAuthModal();
       return;
@@ -7399,7 +7416,7 @@
       const msg = $("vvMsg");
       const say = (t, bad) => { msg.textContent = t; msg.classList.toggle("easy-error", !!bad); msg.classList.remove("hidden"); };
       if (!supabaseClient) return say("オンラインでデータベースに接続しているときだけ投票できます。", true);
-      if (!currentUser) return say("投票にはログインが必要です。", true);
+      if (!(await ensureUser())) return say("投票できませんでした。ログインしてからお試しください。", true);
       if (!editingId) return say("投票は、登録済みの施設の編集画面からできます。", true);
       const tr = document.querySelector('input[name="vvTransport"]:checked');
       if (!tr) return say("交通手段を選んでください。", true);
@@ -7550,7 +7567,7 @@
   async function easySubmit() {
     if (easy.busy) return;
     if (!supabaseClient) { easyShowError("現在この機能は利用できません（データベースに接続できません）。"); return; }
-    if (!currentUser) { easyShowError("送信にはログインが必要です。"); return; }
+    if (!(await ensureUser())) { easyShowError("送信できませんでした。通信状態を確認するか、ログインしてからお試しください。"); return; }
     const id = String(easy.onsenId);
     easy.busy = true;
     const btn = $("easySubmit");
@@ -7636,7 +7653,7 @@
   async function openEasyRating(item) {
     if (!item || item.id == null) return;
     if (!supabaseClient) { alert("現在この機能は利用できません（データベースに接続できません）。"); return; }
-    if (!currentUser) { alert("かんたん評価にはログインが必要です。"); openAuthModal(); return; }
+    // ログイン不要：送信時に匿名ユーザーを自動作成する
     easyBuildSpringBox();
     if (String(easy.onsenId) !== String(item.id)) { easyResetForm(); easy.onsenId = item.id; easyGoPage(1); }
     else if (easy.page === 4) easyGoPage(1);
@@ -8739,7 +8756,7 @@
     myPageView.classList.remove("hidden");
     window.scrollTo(0, 0);
 
-    if (!currentUser) {
+    if (!isRealUser(currentUser)) {
       myPageView.innerHTML = `
         <div class="detail-toolbar"><button type="button" id="myPageBack" class="detail-back">← 一覧に戻る</button></div>
         <div class="detail-empty">ログインすると見られます。</div>
@@ -9791,7 +9808,7 @@
 
     try {
       if (hasPendingNoteFiles()) {
-        if (!supabaseClient || !currentUser) throw new Error("備考欄への画像添付には、ログインが必要です。ログインしてからもう一度お試しください。");
+        if (!supabaseClient || !(await ensureUser())) throw new Error("備考欄への画像添付には、ログインが必要です。ログインしてからもう一度お試しください。");
         item.note_images = await uploadNoteImages();
       }
       if (supabaseClient && !isLocalTarget) {
@@ -10614,13 +10631,13 @@
     // ---------------------------------------------------------
 
     document.querySelectorAll("#myRatingStars .rating-star").forEach((star) => {
-      star.addEventListener("click", () => {
+      star.addEventListener("click", async () => {
         const targetOnsenId = editingId;
         if (!targetOnsenId) {
           alert("この施設を登録したあとに評価できます。");
           return;
         }
-        if (!currentUser) {
+        if (!(await ensureUser())) {
           openAuthModal();
           return;
         }
