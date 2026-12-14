@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261214c">
+<link rel="stylesheet" href="styles.css?v=20261214d">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -1102,38 +1102,35 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>♨️ 温泉の状態・特徴</legend>
-<p class="note-inline">※色・匂い・感触は、ログインしている方が1人1つずつ選べます（投票形式）。詳細画面には「さらさら 3人」のように人数が多い順に表示されます。更新ボタンを押すと反映されます。</p>
-<p class="field-title">💧 温泉の色（1人1つ）</p><div class="checks">
-<label><input type="radio" name="springColor" value="" checked>回答しない</label>
-<label><input type="radio" name="springColor" value="無色透明">無色透明</label>
-<label><input type="radio" name="springColor" value="白濁">白濁</label>
-<label><input type="radio" name="springColor" value="茶褐色">茶褐色</label>
-<label><input type="radio" name="springColor" value="__other" id="springColorOtherCheck">その他の色</label>
+<p class="note-inline">※色・匂い・感触は、ログインしている方が当てはまるものをいくつでも選べます（投票形式・1人1投稿まで。選び直すと前の回答は置き換わります）。詳細画面には「さらさら　3人」のように、人数が多い順に表示されます。</p>
+<p class="field-title">💧 温泉の色（複数選択できます）</p><div class="checks">
+<label><input type="checkbox" name="springColor" value="無色透明">無色透明</label>
+<label><input type="checkbox" name="springColor" value="白濁">白濁</label>
+<label><input type="checkbox" name="springColor" value="茶褐色">茶褐色</label>
+<label><input type="checkbox" name="springColor" value="__other" id="springColorOtherCheck">その他の色</label>
 </div>
 <textarea id="springColorOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
-<p class="field-title">👃 温泉の匂い（1人1つ）</p><div class="checks">
-<label><input type="radio" name="springSmell" value="" checked>回答しない</label>
-<label><input type="radio" name="springSmell" value="無臭">無臭</label>
-<label><input type="radio" name="springSmell" value="硫黄臭">硫黄臭</label>
-<label><input type="radio" name="springSmell" value="鉄臭">鉄臭</label>
-<label><input type="radio" name="springSmell" value="__other" id="springSmellOtherCheck">その他の匂い</label>
+<p class="field-title">👃 温泉の匂い（複数選択できます）</p><div class="checks">
+<label><input type="checkbox" name="springSmell" value="無臭">無臭</label>
+<label><input type="checkbox" name="springSmell" value="硫黄臭">硫黄臭</label>
+<label><input type="checkbox" name="springSmell" value="鉄臭">鉄臭</label>
+<label><input type="checkbox" name="springSmell" value="__other" id="springSmellOtherCheck">その他の匂い</label>
 </div>
 <textarea id="springSmellOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
-<p class="field-title">🫧 温泉の感触・肌触り（1人1つ）</p><div class="checks">
-<label><input type="radio" name="springTexture" value="" checked>回答しない</label>
-<label><input type="radio" name="springTexture" value="さらさら">さらさら</label>
-<label><input type="radio" name="springTexture" value="なめらか">なめらか</label>
-<label><input type="radio" name="springTexture" value="つるつる">つるつる</label>
-<label><input type="radio" name="springTexture" value="すべすべ">すべすべ</label>
-<label><input type="radio" name="springTexture" value="しっとり">しっとり</label>
-<label><input type="radio" name="springTexture" value="やわらかい">やわらかい</label>
-<label><input type="radio" name="springTexture" value="まろやか">まろやか</label>
-<label><input type="radio" name="springTexture" value="とろみがある">とろみがある</label>
-<label><input type="radio" name="springTexture" value="ぬるぬる">ぬるぬる</label>
-<label><input type="radio" name="springTexture" value="きしきし">きしきし</label>
-<label><input type="radio" name="springTexture" value="さっぱり">さっぱり</label>
-<label><input type="radio" name="springTexture" value="刺激がある">刺激がある</label>
-<label><input type="radio" name="springTexture" value="__other" id="springTextureOtherCheck">その他</label>
+<p class="field-title">🫧 温泉の感触・肌触り（複数選択できます）</p><div class="checks">
+<label><input type="checkbox" name="springTexture" value="さらさら">さらさら</label>
+<label><input type="checkbox" name="springTexture" value="なめらか">なめらか</label>
+<label><input type="checkbox" name="springTexture" value="つるつる">つるつる</label>
+<label><input type="checkbox" name="springTexture" value="すべすべ">すべすべ</label>
+<label><input type="checkbox" name="springTexture" value="しっとり">しっとり</label>
+<label><input type="checkbox" name="springTexture" value="やわらかい">やわらかい</label>
+<label><input type="checkbox" name="springTexture" value="まろやか">まろやか</label>
+<label><input type="checkbox" name="springTexture" value="とろみがある">とろみがある</label>
+<label><input type="checkbox" name="springTexture" value="ぬるぬる">ぬるぬる</label>
+<label><input type="checkbox" name="springTexture" value="きしきし">きしきし</label>
+<label><input type="checkbox" name="springTexture" value="さっぱり">さっぱり</label>
+<label><input type="checkbox" name="springTexture" value="刺激がある">刺激がある</label>
+<label><input type="checkbox" name="springTexture" value="__other" id="springTextureOtherCheck">その他</label>
 </div>
 <textarea id="springTextureOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
@@ -1409,6 +1406,13 @@
 <label><input type="radio" name="maleSaunaEmergencyButton" value="なし">なし</label>
 </div></fieldset>
 
+<fieldset class="full compact-top"><legend>🧺 備え付けの汗ふきタオル</legend>
+<div class="checks">
+<label><input type="radio" name="maleSaunaSweatTowel" value="不明" checked>不明</label>
+<label><input type="radio" name="maleSaunaSweatTowel" value="あり">あり</label>
+<label><input type="radio" name="maleSaunaSweatTowel" value="なし">なし</label>
+</div></fieldset>
+
 <fieldset class="full compact-top"><legend>🪨 サウナストーン</legend>
 <div class="checks">
 <label><input type="radio" name="maleSaunaStones" value="不明" checked>不明</label>
@@ -1447,6 +1451,14 @@
 <label><input type="radio" name="maleSaunaMatRental" value="なし">なし</label>
 </div></fieldset>
 
+<fieldset class="full compact-top"><legend>🧖‍♀️ サウナマットの持参</legend>
+<div class="checks">
+<label><input type="radio" name="maleSaunaMatBring" value="不明" checked>不明</label>
+<label><input type="radio" name="maleSaunaMatBring" value="持参必須">持参必須</label>
+<label><input type="radio" name="maleSaunaMatBring" value="持参推奨">持参推奨</label>
+<label><input type="radio" name="maleSaunaMatBring" value="持参不要">持参不要</label>
+</div></fieldset>
+
 <details class="fold hidden" id="maleSaunaMatDetailsWrap" open><summary>🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</summary>
 <fieldset class="full compact-top"><legend>サウナマットの種類</legend><div class="checks">
 <label><input type="checkbox" name="maleSaunaMatType" value="ビート板タイプ">ビート板タイプ</label>
@@ -1472,9 +1484,7 @@
 
 <fieldset class="full compact-top"><legend>サウナマットの利用方法</legend><div class="checks">
 <label><input type="checkbox" name="maleSaunaMatUsage" value="自由に利用可能">自由に利用可能</label>
-<label><input type="checkbox" name="maleSaunaMatUsage" value="個人用貸し出し">個人用貸し出し</label>
 <label><input type="checkbox" name="maleSaunaMatUsage" value="持参可能">持参可能</label>
-<label><input type="checkbox" name="maleSaunaMatUsage" value="持参必要">持参必要</label>
 <label><input type="checkbox" name="maleSaunaMatUsage" value="水洗い場所あり">水洗い場所あり</label>
 <label><input type="checkbox" name="maleSaunaMatUsage" value="消毒スプレーあり">消毒スプレーあり</label>
 <label><input type="checkbox" id="maleSaunaMatUsageOtherCheck">その他</label>
@@ -1935,6 +1945,13 @@
 <label><input type="radio" name="femaleSaunaEmergencyButton" value="なし">なし</label>
 </div></fieldset>
 
+<fieldset class="full compact-top"><legend>🧺 備え付けの汗ふきタオル</legend>
+<div class="checks">
+<label><input type="radio" name="femaleSaunaSweatTowel" value="不明" checked>不明</label>
+<label><input type="radio" name="femaleSaunaSweatTowel" value="あり">あり</label>
+<label><input type="radio" name="femaleSaunaSweatTowel" value="なし">なし</label>
+</div></fieldset>
+
 <fieldset class="full compact-top"><legend>🪨 サウナストーン</legend>
 <div class="checks">
 <label><input type="radio" name="femaleSaunaStones" value="不明" checked>不明</label>
@@ -1973,6 +1990,14 @@
 <label><input type="radio" name="femaleSaunaMatRental" value="なし">なし</label>
 </div></fieldset>
 
+<fieldset class="full compact-top"><legend>🧖‍♀️ サウナマットの持参</legend>
+<div class="checks">
+<label><input type="radio" name="femaleSaunaMatBring" value="不明" checked>不明</label>
+<label><input type="radio" name="femaleSaunaMatBring" value="持参必須">持参必須</label>
+<label><input type="radio" name="femaleSaunaMatBring" value="持参推奨">持参推奨</label>
+<label><input type="radio" name="femaleSaunaMatBring" value="持参不要">持参不要</label>
+</div></fieldset>
+
 <details class="fold hidden" id="femaleSaunaMatDetailsWrap" open><summary>🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</summary>
 <fieldset class="full compact-top"><legend>サウナマットの種類</legend><div class="checks">
 <label><input type="checkbox" name="femaleSaunaMatType" value="ビート板タイプ">ビート板タイプ</label>
@@ -1998,9 +2023,7 @@
 
 <fieldset class="full compact-top"><legend>サウナマットの利用方法</legend><div class="checks">
 <label><input type="checkbox" name="femaleSaunaMatUsage" value="自由に利用可能">自由に利用可能</label>
-<label><input type="checkbox" name="femaleSaunaMatUsage" value="個人用貸し出し">個人用貸し出し</label>
 <label><input type="checkbox" name="femaleSaunaMatUsage" value="持参可能">持参可能</label>
-<label><input type="checkbox" name="femaleSaunaMatUsage" value="持参必要">持参必要</label>
 <label><input type="checkbox" name="femaleSaunaMatUsage" value="水洗い場所あり">水洗い場所あり</label>
 <label><input type="checkbox" name="femaleSaunaMatUsage" value="消毒スプレーあり">消毒スプレーあり</label>
 <label><input type="checkbox" id="femaleSaunaMatUsageOtherCheck">その他</label>
@@ -2959,7 +2982,8 @@
 <label class="full compact-top">🔐 その他のロッカーに関する補足事項<textarea id="maleLockerNote" rows="3"></textarea></label>
 
 </section>
-<section class="form-section" data-tab="locker-male"><h3>🚹 男性 靴箱</h3>
+<section class="form-section" id="maleShoeboxSection" data-tab="locker-male"><h3 id="maleShoeboxHeading">🚹 男性 靴箱</h3>
+<div class="shoebox-mode-row"><button type="button" id="shoeboxModeBtn" class="secondary">🔀 男女別に入力する</button><span class="note-inline">基本は男女共通です。男女で違うときだけ切り替えてください。</span></div>
 
 <fieldset class="full"><legend>👟 靴箱数</legend>
 <select id="maleShoeboxCount">
@@ -3008,6 +3032,57 @@
 </div></fieldset>
 
 <label class="full compact-top">👟 その他の靴箱に関する補足事項<textarea id="maleShoeboxNote" rows="3"></textarea></label>
+
+</section>
+<section class="form-section" id="femaleShoeboxSection" data-tab="locker-male"><h3>🚺 女性 靴箱</h3>
+
+<fieldset class="full"><legend>👟 靴箱数</legend>
+<select id="femaleShoeboxCount">
+<option value="">選択してください</option>
+<option>不明</option>
+<option>なし</option>
+<option>1〜50個</option>
+<option>51〜100個</option>
+<option>101〜200個</option>
+<option>201〜300個</option>
+<option>301〜500個</option>
+<option>501個以上</option>
+</select></fieldset>
+
+<fieldset class="full compact-top"><legend>👟 靴箱の仕組み</legend><div class="checks">
+<label><input type="checkbox" name="femaleShoeboxType" value="不明">不明</label>
+<label><input type="checkbox" name="femaleShoeboxType" value="個別靴箱">個別靴箱</label>
+<label><input type="checkbox" name="femaleShoeboxType" value="オープン棚">オープン棚</label>
+<label><input type="checkbox" name="femaleShoeboxType" value="靴カゴ">靴カゴ</label>
+<label><input type="checkbox" name="femaleShoeboxType" value="大型靴箱">大型靴箱</label>
+<label><input type="checkbox" name="femaleShoeboxType" value="車いす・大型荷物対応スペース">車いす・大型荷物対応スペース</label>
+<label><input type="checkbox" id="femaleShoeboxTypeOtherCheck">その他</label>
+</div>
+<textarea id="femaleShoeboxTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
+</fieldset>
+
+<fieldset class="full compact-top"><legend>🔐 鍵の仕組み</legend><div class="checks">
+<label><input type="checkbox" name="femaleShoeboxKeyType" value="不明">不明</label>
+<label><input type="checkbox" name="femaleShoeboxKeyType" value="鍵">鍵</label>
+<label><input type="checkbox" name="femaleShoeboxKeyType" value="リストバンド">リストバンド</label>
+<label><input type="checkbox" name="femaleShoeboxKeyType" value="コイン式">コイン式</label>
+<label><input type="checkbox" name="femaleShoeboxKeyType" value="コイン返却式">コイン返却式</label>
+<label><input type="checkbox" name="femaleShoeboxKeyType" value="IC・電子キー">IC・電子キー</label>
+<label><input type="checkbox" name="femaleShoeboxKeyType" value="暗証番号">暗証番号</label>
+<label><input type="checkbox" name="femaleShoeboxKeyType" value="ダイヤル">ダイヤル</label>
+<label><input type="checkbox" name="femaleShoeboxKeyType" value="施錠なし">施錠なし</label>
+<label><input type="checkbox" id="femaleShoeboxKeyTypeOtherCheck">その他</label>
+</div>
+<textarea id="femaleShoeboxKeyTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
+</fieldset>
+
+<fieldset class="full compact-top"><legend>🪙 利用料金</legend><div class="checks">
+<label><input type="radio" name="femaleShoeboxFee" value="不明" checked>不明</label>
+<label><input type="radio" name="femaleShoeboxFee" value="有料">有料</label>
+<label><input type="radio" name="femaleShoeboxFee" value="無料">無料</label>
+</div></fieldset>
+
+<label class="full compact-top">👟 その他の靴箱に関する補足事項<textarea id="femaleShoeboxNote" rows="3"></textarea></label>
 
 </section>
 <section class="form-section" data-tab="locker-female"><h3>🚺 女性 ロッカー</h3>
@@ -3122,57 +3197,7 @@
 <label class="full compact-top">🔐 その他のロッカーに関する補足事項<textarea id="femaleLockerNote" rows="3"></textarea></label>
 
 </section>
-<section class="form-section" data-tab="locker-female"><h3>🚺 女性 靴箱</h3>
 
-<fieldset class="full"><legend>👟 靴箱数</legend>
-<select id="femaleShoeboxCount">
-<option value="">選択してください</option>
-<option>不明</option>
-<option>なし</option>
-<option>1〜50個</option>
-<option>51〜100個</option>
-<option>101〜200個</option>
-<option>201〜300個</option>
-<option>301〜500個</option>
-<option>501個以上</option>
-</select></fieldset>
-
-<fieldset class="full compact-top"><legend>👟 靴箱の仕組み</legend><div class="checks">
-<label><input type="checkbox" name="femaleShoeboxType" value="不明">不明</label>
-<label><input type="checkbox" name="femaleShoeboxType" value="個別靴箱">個別靴箱</label>
-<label><input type="checkbox" name="femaleShoeboxType" value="オープン棚">オープン棚</label>
-<label><input type="checkbox" name="femaleShoeboxType" value="靴カゴ">靴カゴ</label>
-<label><input type="checkbox" name="femaleShoeboxType" value="大型靴箱">大型靴箱</label>
-<label><input type="checkbox" name="femaleShoeboxType" value="車いす・大型荷物対応スペース">車いす・大型荷物対応スペース</label>
-<label><input type="checkbox" id="femaleShoeboxTypeOtherCheck">その他</label>
-</div>
-<textarea id="femaleShoeboxTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
-</fieldset>
-
-<fieldset class="full compact-top"><legend>🔐 鍵の仕組み</legend><div class="checks">
-<label><input type="checkbox" name="femaleShoeboxKeyType" value="不明">不明</label>
-<label><input type="checkbox" name="femaleShoeboxKeyType" value="鍵">鍵</label>
-<label><input type="checkbox" name="femaleShoeboxKeyType" value="リストバンド">リストバンド</label>
-<label><input type="checkbox" name="femaleShoeboxKeyType" value="コイン式">コイン式</label>
-<label><input type="checkbox" name="femaleShoeboxKeyType" value="コイン返却式">コイン返却式</label>
-<label><input type="checkbox" name="femaleShoeboxKeyType" value="IC・電子キー">IC・電子キー</label>
-<label><input type="checkbox" name="femaleShoeboxKeyType" value="暗証番号">暗証番号</label>
-<label><input type="checkbox" name="femaleShoeboxKeyType" value="ダイヤル">ダイヤル</label>
-<label><input type="checkbox" name="femaleShoeboxKeyType" value="施錠なし">施錠なし</label>
-<label><input type="checkbox" id="femaleShoeboxKeyTypeOtherCheck">その他</label>
-</div>
-<textarea id="femaleShoeboxKeyTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
-</fieldset>
-
-<fieldset class="full compact-top"><legend>🪙 利用料金</legend><div class="checks">
-<label><input type="radio" name="femaleShoeboxFee" value="不明" checked>不明</label>
-<label><input type="radio" name="femaleShoeboxFee" value="有料">有料</label>
-<label><input type="radio" name="femaleShoeboxFee" value="無料">無料</label>
-</div></fieldset>
-
-<label class="full compact-top">👟 その他の靴箱に関する補足事項<textarea id="femaleShoeboxNote" rows="3"></textarea></label>
-
-</section>
 <section class="form-section" data-tab="private"><h3>👨‍👩‍👦 家族・貸切風呂</h3>
 <p class="note-inline">※料金は「料金・決済方法」タブの「👨‍👩‍👦 家族・貸切風呂料金」に入力してください</p>
 
@@ -4142,7 +4167,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261214c"></script>
+<script src="app.js?v=20261214d"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

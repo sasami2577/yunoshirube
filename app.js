@@ -1009,6 +1009,7 @@
   // ---------------------------------------------------------
 
   function collectFormData() {
+    if (!shoeboxSeparate) mirrorShoebox(); // 靴箱が男女共通のときは、男性側の内容を女性側へ反映してから集める
     return {
       name: value("name"),
       prefecture: value("prefecture"),
@@ -1309,6 +1310,8 @@
       sauna_tv_male: radioValue("maleSaunaTv"),
       sauna_tv_remote_male: radioValue("maleSaunaTvRemote"),
       sauna_emergency_button_male: radioValue("maleSaunaEmergencyButton"),
+      sauna_sweat_towel_male: radioValue("maleSaunaSweatTowel"),
+      sauna_mat_bring_male: radioValue("maleSaunaMatBring"),
       sauna_stones_male: radioValue("maleSaunaStones"),
       sauna_stove_type_male:
         radioValue("maleSaunaStoveType") === "その他" && value("maleSaunaStoveTypeOther")
@@ -1471,6 +1474,8 @@
       sauna_tv_female: radioValue("femaleSaunaTv"),
       sauna_tv_remote_female: radioValue("femaleSaunaTvRemote"),
       sauna_emergency_button_female: radioValue("femaleSaunaEmergencyButton"),
+      sauna_sweat_towel_female: radioValue("femaleSaunaSweatTowel"),
+      sauna_mat_bring_female: radioValue("femaleSaunaMatBring"),
       sauna_stones_female: radioValue("femaleSaunaStones"),
       sauna_stove_type_female:
         radioValue("femaleSaunaStoveType") === "その他" && value("femaleSaunaStoveTypeOther")
@@ -2604,6 +2609,8 @@
     setRadioValue("maleSaunaTv", item.sauna_tv_male);
     setRadioValue("maleSaunaTvRemote", item.sauna_tv_remote_male);
     setRadioValue("maleSaunaEmergencyButton", item.sauna_emergency_button_male);
+    setRadioValue("maleSaunaSweatTowel", item.sauna_sweat_towel_male);
+    setRadioValue("maleSaunaMatBring", item.sauna_mat_bring_male);
     setRadioValue("maleSaunaStones", item.sauna_stones_male);
 
     if (["不明", "電気ストーブ", "薪ストーブ", "ガスストーブ", "遠赤外線ストーブ", "ハイブリッド"].includes(item.sauna_stove_type_male)) {
@@ -2635,7 +2642,7 @@
     {
       const matSplit = splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male);
       setCheckboxGroup("maleSaunaMatPlacement", ["サウナ室内に設置", "サウナ室入口前に設置", "浴場内に設置", "浴場入口に設置"], matSplit.place, "maleSaunaMatPlacementOtherCheck", "maleSaunaMatPlacementOther");
-      setCheckboxGroup("maleSaunaMatUsage", ["自由に利用可能", "個人用貸し出し", "持参可能", "持参必要", "水洗い場所あり", "消毒スプレーあり"], matSplit.usage, "maleSaunaMatUsageOtherCheck", "maleSaunaMatUsageOther");
+      setCheckboxGroup("maleSaunaMatUsage", ["自由に利用可能", "持参可能", "水洗い場所あり", "消毒スプレーあり"], matSplit.usage, "maleSaunaMatUsageOtherCheck", "maleSaunaMatUsageOther");
     }
     setRadioValue("maleSaunaGoodsRental", item.sauna_goods_rental_male);
     setRadioValue("maleSaunaGoodsSale", item.sauna_goods_sale_male);
@@ -2751,6 +2758,8 @@
     setRadioValue("femaleSaunaTv", item.sauna_tv_female);
     setRadioValue("femaleSaunaTvRemote", item.sauna_tv_remote_female);
     setRadioValue("femaleSaunaEmergencyButton", item.sauna_emergency_button_female);
+    setRadioValue("femaleSaunaSweatTowel", item.sauna_sweat_towel_female);
+    setRadioValue("femaleSaunaMatBring", item.sauna_mat_bring_female);
     setRadioValue("femaleSaunaStones", item.sauna_stones_female);
 
     if (["不明", "電気ストーブ", "薪ストーブ", "ガスストーブ", "遠赤外線ストーブ", "ハイブリッド"].includes(item.sauna_stove_type_female)) {
@@ -2782,7 +2791,7 @@
     {
       const matSplit = splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female);
       setCheckboxGroup("femaleSaunaMatPlacement", ["サウナ室内に設置", "サウナ室入口前に設置", "浴場内に設置", "浴場入口に設置"], matSplit.place, "femaleSaunaMatPlacementOtherCheck", "femaleSaunaMatPlacementOther");
-      setCheckboxGroup("femaleSaunaMatUsage", ["自由に利用可能", "個人用貸し出し", "持参可能", "持参必要", "水洗い場所あり", "消毒スプレーあり"], matSplit.usage, "femaleSaunaMatUsageOtherCheck", "femaleSaunaMatUsageOther");
+      setCheckboxGroup("femaleSaunaMatUsage", ["自由に利用可能", "持参可能", "水洗い場所あり", "消毒スプレーあり"], matSplit.usage, "femaleSaunaMatUsageOtherCheck", "femaleSaunaMatUsageOther");
     }
     setRadioValue("femaleSaunaGoodsRental", item.sauna_goods_rental_female);
     setRadioValue("femaleSaunaGoodsSale", item.sauna_goods_sale_female);
@@ -3346,6 +3355,7 @@
     }
     applyGenderCommonModeUI();
     updateConditionalGroups();
+    setShoeboxMode(!shoeboxFieldsEqual());
     clearFormErrors();
   }
 
@@ -3493,7 +3503,7 @@
     "sauna_aroma_type_male", "sauna_aufguss_female", "sauna_aufguss_male", 
     "sauna_capacity_number_female", "sauna_capacity_number_male", "sauna_capacity_range_female", 
     "sauna_capacity_range_male", "sauna_clock_female", "sauna_clock_male", 
-    "sauna_door_type_female", "sauna_door_type_male", "sauna_emergency_button_female", 
+    "sauna_door_type_female", "sauna_door_type_male", "sauna_sweat_towel_female", "sauna_sweat_towel_male", "sauna_mat_bring_female", "sauna_mat_bring_male", "sauna_emergency_button_female", 
     "sauna_emergency_button_male", "sauna_exit_direction_female", "sauna_exit_direction_male", 
     "sauna_facility_female", "sauna_facility_location_female", "sauna_facility_location_male", 
     "sauna_facility_male", "sauna_facility_suspended_female", "sauna_facility_suspended_male", 
@@ -4745,6 +4755,7 @@
   };
   const springVoteCache = {};
   let myVotesLoadedFor = null;
+  let myVoteValues = { color: [], smell: [], texture: [] };
 
   function renderSpringVoteRows(item, votes) {
     return Object.entries(SPRING_KINDS).map(([kind, cfg]) => {
@@ -4785,41 +4796,47 @@
     }
   }
 
+  // mine[kind] は自分が選んだ値の配列（複数選択）
   function setSpringVoteRadios(mine) {
     Object.entries(SPRING_KINDS).forEach(([kind, cfg]) => {
-      const radios = [...document.querySelectorAll(`input[name="${cfg.name}"]`)];
-      const val = mine && mine[kind] ? mine[kind] : "";
-      const known = radios.filter((r) => r.value && r.value !== "__other").map((r) => r.value);
-      let target = radios.find((r) => r.value === val && val && val !== "__other");
-      const otherRadio = $(`${cfg.name}OtherCheck`);
-      if (val && !target) { target = otherRadio; setValue(`${cfg.name}Other`, val); }
-      if (!val) target = radios.find((r) => r.value === "");
-      if (target) target.checked = true;
-      $(`${cfg.name}Other`)?.classList.toggle("hidden", !(otherRadio && otherRadio.checked));
-      void known;
+      const boxes = [...document.querySelectorAll(`input[name="${cfg.name}"]`)];
+      const vals = mine && Array.isArray(mine[kind]) ? mine[kind] : [];
+      const known = new Set(boxes.filter((r) => r.value && r.value !== "__other").map((r) => r.value));
+      boxes.forEach((r) => { r.checked = r.value !== "__other" && vals.includes(r.value); });
+      const otherVals = vals.filter((v) => !known.has(v));
+      const otherBox = $(`${cfg.name}OtherCheck`);
+      if (otherBox) otherBox.checked = otherVals.length > 0;
+      setValue(`${cfg.name}Other`, otherVals.join("、"));
+      $(`${cfg.name}Other`)?.classList.toggle("hidden", !(otherBox && otherBox.checked));
     });
   }
 
   function collectSpringVotes() {
     const out = {};
     Object.entries(SPRING_KINDS).forEach(([kind, cfg]) => {
-      const checked = document.querySelector(`input[name="${cfg.name}"]:checked`);
-      let v = checked ? checked.value : "";
-      if (v === "__other") v = (value(`${cfg.name}Other`) || "").trim().slice(0, 30);
-      out[kind] = v || "";
+      const vals = [];
+      document.querySelectorAll(`input[name="${cfg.name}"]:checked`).forEach((el) => {
+        if (el.value === "__other") {
+          // 「その他」は「、」区切りで複数入力できる（1つ30文字まで）
+          String(value(`${cfg.name}Other`) || "").split(/[、,，\n]/).map((x) => x.trim().slice(0, 30)).filter(Boolean).forEach((x) => vals.push(x));
+        } else if (el.value) vals.push(el.value);
+      });
+      out[kind] = [...new Set(vals)];
     });
     return out;
   }
 
   async function loadMySpringVotes(onsenId) {
     myVotesLoadedFor = null;
+    myVoteValues = { color: [], smell: [], texture: [] };
     setSpringVoteRadios({});
     if (!supabaseClient || !currentUser || onsenId == null) return;
     try {
       const { data, error } = await supabaseClient.from("onsen_spring_votes").select("kind, value").eq("onsen_id", String(onsenId)).eq("user_id", currentUser.id);
       if (error) throw error;
-      const mine = {};
-      (data || []).forEach((r) => { mine[r.kind] = r.value; });
+      const mine = { color: [], smell: [], texture: [] };
+      (data || []).forEach((r) => { if (mine[r.kind]) mine[r.kind].push(r.value); });
+      myVoteValues = mine;
       setSpringVoteRadios(mine);
       myVotesLoadedFor = String(onsenId);
     } catch (error) {
@@ -4831,17 +4848,23 @@
     if (!supabaseClient || !currentUser || onsenId == null || String(onsenId).startsWith("local-")) return;
     const id = String(onsenId);
     try {
-      for (const [kind, v] of Object.entries(votes)) {
-        if (v) {
+      for (const [kind, list] of Object.entries(votes)) {
+        const wanted = Array.isArray(list) ? list : (list ? [list] : []);
+        // 選び直したときに前の回答を外す（1人1投稿＝自分の回答は常に最新の1セット）
+        if (myVotesLoadedFor === id) {
+          for (const old of (myVoteValues[kind] || []).filter((x) => !wanted.includes(x))) {
+            const { error } = await supabaseClient.from("onsen_spring_votes").delete().eq("onsen_id", id).eq("user_id", currentUser.id).eq("kind", kind).eq("value", old);
+            if (error) throw error;
+          }
+        }
+        for (const v of wanted) {
           const { error } = await supabaseClient.from("onsen_spring_votes").upsert(
             { onsen_id: id, user_id: currentUser.id, kind, value: v, updated_at: new Date().toISOString() },
-            { onConflict: "onsen_id,user_id,kind" }
+            { onConflict: "onsen_id,user_id,kind,value" }
           );
           if (error) throw error;
-        } else if (myVotesLoadedFor === id) {
-          const { error } = await supabaseClient.from("onsen_spring_votes").delete().eq("onsen_id", id).eq("user_id", currentUser.id).eq("kind", kind);
-          if (error) throw error;
         }
+        myVoteValues[kind] = [...wanted];
       }
       delete springVoteCache[id];
     } catch (error) {
@@ -4851,13 +4874,14 @@
   }
 
   // サウナマット：旧データ（設置場所と利用方法が1つにまとまっていた分）を、設置場所／利用方法に振り分ける
-  const MAT_USAGE_VALUES = ["自由に利用可能", "個人用貸し出し", "持参可能", "持参必要", "水洗い場所あり", "消毒スプレーあり"];
+  const MAT_USAGE_VALUES = ["自由に利用可能", "持参可能", "水洗い場所あり", "消毒スプレーあり"];
   function splitSaunaMat(placement, usage) {
     const p = Array.isArray(placement) ? placement : [];
     const u = Array.isArray(usage) ? usage : [];
+    const REMOVED = ["個人用貸し出し", "持参必要"]; // 選択肢から削除した古い値は表示しない
     return {
       place: p.filter((v) => !MAT_USAGE_VALUES.includes(v)),
-      usage: [...new Set([...u, ...p.filter((v) => MAT_USAGE_VALUES.includes(v))])]
+      usage: [...new Set([...u, ...p.filter((v) => MAT_USAGE_VALUES.includes(v))])].filter((v) => !REMOVED.includes(v))
     };
   }
 
@@ -5232,6 +5256,7 @@
   }
 
   function renderDetailHTML(item) {
+    const shoeSame = ["count", "type", "key_type", "fee", "note"].every((key) => JSON.stringify(item[`shoebox_${key}_male`] ?? null) === JSON.stringify(item[`shoebox_${key}_female`] ?? null));
     const place = [item.prefecture, item.area]
       .filter(Boolean)
       .join(" ");
@@ -5753,6 +5778,7 @@
             ${detailField("📺 テレビ", item.sauna_tv_male)}
             ${detailField("📺 テレビリモコン", item.sauna_tv_remote_male)}
             ${detailField("🚨 サウナ室内の非常ボタン", item.sauna_emergency_button_male)}
+            ${detailField("🧺 備え付けの汗ふきタオル", item.sauna_sweat_towel_male)}
             ${detailField("🪨 サウナストーン", item.sauna_stones_male)}
           </div>
 
@@ -5785,6 +5811,11 @@
             <p class="field-title">サウナマットの利用方法</p>
             ${detailTags(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).usage)}
           </details>` : ""}
+          <div class="detail-grid">
+            ${item.sauna_mat_rental_male && item.sauna_mat_rental_male !== "あり" ? detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_male) : ""}
+            ${detailField("🧖‍♀️ サウナマットの持参", item.sauna_mat_bring_male)}
+          </div>
+          <div class="mat-notice">⚠️サウナマットの貸し出しを行っていない施設では、各自で持参していなければサウナ室の利用が出来ない可能性があるためご注意ください</div>
 
           ${item.sauna_loyly_male === "あり" ? `
           <details class="fold-detail"><summary>🔥 ロウリュ・アウフグース</summary>
@@ -5968,6 +5999,7 @@
             ${detailField("📺 テレビ", item.sauna_tv_female)}
             ${detailField("📺 テレビリモコン", item.sauna_tv_remote_female)}
             ${detailField("🚨 サウナ室内の非常ボタン", item.sauna_emergency_button_female)}
+            ${detailField("🧺 備え付けの汗ふきタオル", item.sauna_sweat_towel_female)}
             ${detailField("🪨 サウナストーン", item.sauna_stones_female)}
           </div>
 
@@ -6000,6 +6032,11 @@
             <p class="field-title">サウナマットの利用方法</p>
             ${detailTags(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).usage)}
           </details>` : ""}
+          <div class="detail-grid">
+            ${item.sauna_mat_rental_female && item.sauna_mat_rental_female !== "あり" ? detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_female) : ""}
+            ${detailField("🧖‍♀️ サウナマットの持参", item.sauna_mat_bring_female)}
+          </div>
+          <div class="mat-notice">⚠️サウナマットの貸し出しを行っていない施設では、各自で持参していなければサウナ室の利用が出来ない可能性があるためご注意ください</div>
 
           ${item.sauna_loyly_female === "あり" ? `
           <details class="fold-detail"><summary>🔥 ロウリュ・アウフグース</summary>
@@ -6244,7 +6281,7 @@
 
         <!-- 靴箱 -->
         <section class="detail-section" data-tab="locker-male">
-          <h3>🚹 男性 靴箱</h3>
+          <h3>${shoeSame ? "👟 靴箱（男女共通）" : "🚹 男性 靴箱"}</h3>
           <div class="detail-grid">
             ${detailField("👟 靴箱数", item.shoebox_count_male)}
             ${detailField("🪙 利用料金", item.shoebox_fee_male)}
@@ -6281,7 +6318,7 @@
         </section>
 
         <!-- 靴箱 -->
-        <section class="detail-section" data-tab="locker-female">
+        ${shoeSame ? "" : `<section class="detail-section" data-tab="locker-female">
           <h3>🚺 女性 靴箱</h3>
           <div class="detail-grid">
             ${detailField("👟 靴箱数", item.shoebox_count_female)}
@@ -6292,7 +6329,7 @@
           <p class="field-subtitle">🔐 靴箱の鍵の仕組み</p>
           ${detailTags(item.shoebox_key_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${noteBlock(item, "shoebox_note_female")}
-        </section>
+        </section>`}
 
         <!-- 家族・貸切風呂 -->
         <section class="detail-section" data-tab="private">
@@ -9396,6 +9433,7 @@
     setTimeout(refreshPhotoSection, 0);
 
     if ($("genderCommonModeToggle")) $("genderCommonModeToggle").checked = true;
+    setShoeboxMode(false);
     applyGenderCommonModeUI();
 
     $("duplicateNameSuggestions")?.classList.add("hidden");
@@ -10548,6 +10586,46 @@
     });
     updateConditionalGroups();
   }
+
+  // ---- 靴箱：基本は男女共通。ボタンで男女別に切り替え ----
+  let shoeboxSeparate = false;
+  function shoeboxFields(g) {
+    const s = $(`${g}ShoeboxSection`);
+    return s ? Array.from(s.querySelectorAll("input, textarea, select")) : [];
+  }
+  function mirrorShoebox() {
+    const m = shoeboxFields("male"), f = shoeboxFields("female");
+    m.forEach((mEl, i) => {
+      const fEl = f[i];
+      if (!fEl) return;
+      if (mEl.type === "checkbox" || mEl.type === "radio") { fEl.checked = mEl.checked; }
+      else if (fEl.value !== mEl.value) { fEl.value = mEl.value; }
+    });
+    updateConditionalGroups();
+  }
+  function shoeboxFieldsEqual() {
+    const m = shoeboxFields("male"), f = shoeboxFields("female");
+    if (m.length !== f.length) return false;
+    return m.every((mEl, i) => (mEl.type === "checkbox" || mEl.type === "radio") ? mEl.checked === f[i].checked : mEl.value === f[i].value);
+  }
+  function setShoeboxMode(separate) {
+    shoeboxSeparate = !!separate;
+    $("femaleShoeboxSection")?.classList.toggle("shoebox-off", !shoeboxSeparate);
+    const head = $("maleShoeboxHeading");
+    if (head) head.textContent = shoeboxSeparate ? "🚹 男性 靴箱" : "👟 靴箱（男女共通）";
+    const btn = $("shoeboxModeBtn");
+    if (btn) btn.textContent = shoeboxSeparate ? "🔗 男女共通に戻す" : "🔀 男女別に入力する";
+    if (!shoeboxSeparate) mirrorShoebox();
+  }
+  $("shoeboxModeBtn")?.addEventListener("click", () => {
+    if (shoeboxSeparate) {
+      if (!shoeboxFieldsEqual() && !confirm("女性側の靴箱の入力内容は、男性側の内容で置き換わります。共通に戻しますか？")) return;
+      setShoeboxMode(false);
+    } else {
+      setShoeboxMode(true);
+    }
+  });
+  ["input", "change"].forEach((ev) => $("maleShoeboxSection")?.addEventListener(ev, () => { if (!shoeboxSeparate) mirrorShoebox(); }));
 
   function mirrorAllGenderSections() {
     GENDER_COMMON_PAIRS.forEach(({ maleTab, femaleTab }) => mirrorGenderSection(maleTab, femaleTab));
