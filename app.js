@@ -518,8 +518,11 @@
     otherOpt.textContent = "その他（一覧にない場合）";
     select.appendChild(otherOpt);
 
-    if (selectedValue && list.includes(selectedValue)) {
-      select.value = selectedValue;
+    // 選択肢の値は「郡」を除いた名前（例：西伯郡南部町 → 南部町）。保存値が郡付きでも一致するようにする
+    const shortOf = (s) => String(s).replace(/^.+郡/, "");
+    const matched = selectedValue ? list.map(shortOf).find((s) => s === selectedValue || s === shortOf(selectedValue)) : "";
+    if (selectedValue && matched) {
+      select.value = matched;
       $("areaOtherWrap")?.classList.add("hidden");
     } else if (selectedValue) {
       // 一覧に無い値（旧データ・自由記述など）は「その他」にして元の値を残す
