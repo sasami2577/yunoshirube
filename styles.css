@@ -773,3 +773,7 @@ textarea.auto-grow.hidden{display:none}
 .vs-top .vs-bar i{background:#ffee00 !important}
 .vs-mark{background:none}
 .vs-top .vs-mark{background:linear-gradient(transparent 55%,#ffee00 55%)}
+
+/* 補足文は画面幅に合わせて文字を縮め、行を折り返さない */
+.vs-note{white-space:nowrap;font-size:min(0.75rem,1.95vw)}
+.photo-gallery-note{white-space:nowrap;font-size:min(0.75rem,2.6vw)}

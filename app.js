@@ -6733,7 +6733,7 @@
           <div id="userPhotosWrap" class="hidden">
             <p class="field-title">📷 投稿された写真</p>
             <div id="userPhotoStrip" class="photo-strip"></div>
-            <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。<br>気に入った写真には「いいね」を押せます</p>
+            <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。<br>個人情報や不適切な写真は「報告する」ボタンからご報告ください。</p>
           </div>
         </section>
 
@@ -7139,7 +7139,7 @@
             <button type="button" class="photo-gallery-item" data-url="${escapeHtml(p.url)}"><img src="${escapeHtml(p.url)}" alt="投稿写真" loading="lazy"></button>
             <button type="button" class="photo-like${p.liked ? " liked" : ""}" data-like-id="${escapeHtml(String(p.id))}">${likeLabel(p.likes)}</button>
           </div>`).join("")}</div>
-        <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。<br>気に入った写真には「いいね」を押せます</p>
+        <p class="photo-gallery-note">写真はユーザーが投稿し、管理者が確認したものです。<br>個人情報や不適切な写真は「報告する」ボタンからご報告ください。</p>
       </div>
       <div class="photo-lightbox hidden"><img alt="拡大した写真"></div>`;
     document.body.appendChild(root);
@@ -7377,7 +7377,7 @@
       busy.length ? `<p class="vs-tip">⚠️ 混みやすそう：${busy.map((e) => `${name(e)}ごろ（${CROWD_LEVELS[e.lv].key}）`).join("、")}</p>` : ""
     ].join("");
     return `${tips}<div class="vs-table-wrap"><table class="vs-table">${head}${body}</table></div>
-      <p class="vs-note">${rows.length}件の投票をもとにした目安です<br>（投票が少ないうちは、実際と違うことがあります）</p>`;
+      <p class="vs-note">${rows.length}件の投票をもとにした目安です（投票が少ないうちは、実際と違うことがあります）</p>`;
   }
 
   async function hydrateVisitStats(onsenId) {
