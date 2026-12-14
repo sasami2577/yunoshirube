@@ -562,6 +562,23 @@
     }
   }
 
+  // 詳細画面（料金タブ）：レンタル品を「左：品名／右：料金」の1行表示にする
+  function renderRentalItemsDetail(item) {
+    const male = Array.isArray(item.rental_items_male) ? item.rental_items_male : [];
+    const female = Array.isArray(item.rental_items_female) ? item.rental_items_female : [];
+    if (!male.length && !female.length) return "";
+    const rows = (list) => list.map((text) => {
+      const m = String(text).match(/^(.*?)[（(]\s*([\d,，.]+)\s*円\s*[）)]\s*$/);
+      return m ? detailRow(`🧴 ${escapeHtml(m[1] || "レンタル品")}`, `${escapeHtml(m[2])}円`)
+               : detailRow(`🧴 ${escapeHtml(String(text))}`, "—");
+    }).join("");
+    const same = JSON.stringify(male) === JSON.stringify(female);
+    if (same || !female.length || !male.length) {
+      return `<div class="detail-gap"></div>${detailSubhead("🧴 レンタル品")}${rows(male.length ? male : female)}`;
+    }
+    return `<div class="detail-gap"></div>${detailSubhead("🧴 レンタル品")}<p class="field-subtitle">男性</p>${rows(male)}<p class="field-subtitle">女性</p>${rows(female)}`;
+  }
+
   function collectRentalItems(containerId) {
     const rows = $(containerId);
     if (!rows) return [];
@@ -5474,6 +5491,8 @@
           ${detailSubhead("🎫 優待券")}
           ${renderBenefitList(item.special_coupons, true)}
 
+          ${renderRentalItemsDetail(item)}
+
           ${noteBlock(item, "discount_supplementary_note")}
 
           <div class="detail-gap"></div>
@@ -6141,16 +6160,6 @@
             ${detailField("👶🏻 ベビーチェア", item.baby_chair_male)}
             ${detailField("👶🏻 ベビーベッド", item.baby_bed_male)}
           </div>
-          ${
-            Array.isArray(item.rental_items_male) && item.rental_items_male.length
-              ? `
-                <p class="field-title">🧴 レンタル品</p>
-                <ul class="rental-list">
-                  ${item.rental_items_male.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
-                </ul>
-              `
-              : ""
-          }
           ${noteBlock(item, "amenity_note_male")}
         </section>
         <section class="detail-section" data-tab="amenity-female">
@@ -6204,16 +6213,6 @@
             ${detailField("👶🏻 ベビーチェア", item.baby_chair_female)}
             ${detailField("👶🏻 ベビーベッド", item.baby_bed_female)}
           </div>
-          ${
-            Array.isArray(item.rental_items_female) && item.rental_items_female.length
-              ? `
-                <p class="field-title">🧴 レンタル品</p>
-                <ul class="rental-list">
-                  ${item.rental_items_female.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
-                </ul>
-              `
-              : ""
-          }
           ${noteBlock(item, "amenity_note_female")}
         </section>
 
