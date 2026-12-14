@@ -69,6 +69,8 @@
   // ログインなしで評価・感想・写真を投稿できるよう、必要になった時点で「匿名ユーザー」を自動で作る
   // （メールアドレスなどは不要。端末のブラウザに紐づく一時アカウントで、投稿の本人確認と1人1票の管理に使う）
   const isRealUser = (u) => !!u && !u.is_anonymous;
+  let lastAnonError = "";
+  const anonHint = () => (lastAnonError ? `（原因：${lastAnonError}）` : "");
   async function ensureUser() {
     if (!supabaseClient) return null;
     if (currentUser) return currentUser;
@@ -77,11 +79,11 @@
       if (data?.session?.user) { currentUser = data.session.user; return currentUser; }
       if (typeof supabaseClient.auth.signInAnonymously !== "function") return null;
       const { data: d2, error } = await supabaseClient.auth.signInAnonymously();
-      if (error || !d2?.user) { console.warn("anonymous sign-in failed", error); return null; }
+      if (error || !d2?.user) { console.warn("anonymous sign-in failed", error); lastAnonError = error ? (error.message || String(error)) : "unknown"; return null; }
       currentUser = d2.user;
       refreshPhotoSection();
       return currentUser;
-    } catch (e) { console.warn("ensureUser failed", e); return null; }
+    } catch (e) { console.warn("ensureUser failed", e); lastAnonError = (e && e.message) || String(e); return null; }
   }
   function updateAuthHeaderUI(user) {
     const btn = $("openAuthButton");
@@ -7026,7 +7028,7 @@
     const msg = $("photoPostMessage");
     const setMsg = (t) => { if (msg) msg.textContent = t; };
     if (!supabaseClient || !editingId || !photoSelection.length) return;
-    if (!(await ensureUser())) { setMsg("投稿できませんでした。ログインしてからお試しください。"); return; }
+    if (!(await ensureUser())) { setMsg("投稿できませんでした。ログインしてからお試しください。" + anonHint()); return; }
     if (!$("photoAgreeFacility").checked || !$("photoAgreeOwn").checked || !$("photoAgreePrivacy").checked) {
       setMsg("3つの確認事項すべてにチェックしてください。");
       return;
@@ -7416,7 +7418,7 @@
       const msg = $("vvMsg");
       const say = (t, bad) => { msg.textContent = t; msg.classList.toggle("easy-error", !!bad); msg.classList.remove("hidden"); };
       if (!supabaseClient) return say("オンラインでデータベースに接続しているときだけ投票できます。", true);
-      if (!(await ensureUser())) return say("投票できませんでした。ログインしてからお試しください。", true);
+      if (!(await ensureUser())) return say("投票できませんでした。ログインしてからお試しください。" + anonHint(), true);
       if (!editingId) return say("投票は、登録済みの施設の編集画面からできます。", true);
       const tr = document.querySelector('input[name="vvTransport"]:checked');
       if (!tr) return say("交通手段を選んでください。", true);
@@ -7567,7 +7569,7 @@
   async function easySubmit() {
     if (easy.busy) return;
     if (!supabaseClient) { easyShowError("現在この機能は利用できません（データベースに接続できません）。"); return; }
-    if (!(await ensureUser())) { easyShowError("送信できませんでした。通信状態を確認するか、ログインしてからお試しください。"); return; }
+    if (!(await ensureUser())) { easyShowError("送信できませんでした。通信状態を確認するか、ログインしてからお試しください。" + anonHint()); return; }
     const id = String(easy.onsenId);
     easy.busy = true;
     const btn = $("easySubmit");
