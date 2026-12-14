@@ -699,3 +699,43 @@ textarea.auto-grow.hidden{display:none}
 .shoebox-mode-row .secondary{width:100%}
 /* サウナマットの注意書き */
 .mat-notice{background:#fff6d6;border:1px solid #f0d98a;border-radius:12px;padding:10px 12px;margin:8px 0 12px;font-size:.8125rem;font-weight:700;color:#6b5200;line-height:1.6}
+
+/* ✨ かんたん評価 */
+.detail-action-easy{background:#fff3b8;color:#6b5200;border-color:#ecd777}
+#easyRatingModal{position:fixed;left:0;right:0;top:var(--app-vv-top,0px);height:var(--app-vv-height,100vh);background:#0008;z-index:2100;display:grid;place-items:center;padding:16px;overflow:auto}
+#easyRatingModal.hidden{display:none}
+.easy-dialog{max-height:calc(100% - 8px);overflow:auto}
+#easyClose{position:absolute;right:10px;top:8px;background:none;color:#555;font-size:1.75rem;padding:5px;border:0}
+.easy-head{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.easy-head h2{margin:0;font-size:1.125rem}.easy-head p{margin:2px 0 0;font-size:.8125rem;color:#7a7168}
+.easy-steps{display:flex;gap:8px;margin:6px 0 14px}
+.easy-steps span{flex:1;text-align:center;padding:5px 0;border-radius:999px;background:#f2efed;color:#9a9086;font-size:.75rem;font-weight:800}
+.easy-steps span.on{background:#f5c518;color:#4a3a00}.easy-steps span.done{background:#fbe9a3;color:#7a6200}
+.easy-q{font-size:1.0625rem;font-weight:800;margin:4px 0 10px}
+.easy-page .req{font-style:normal;font-size:.6875rem;color:#b5473c;margin-left:4px}
+.easy-choices{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.easy-choices.multi{flex-direction:row;flex-wrap:wrap}
+.easy-choices label{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border:1px solid #e1d7cf;border-radius:12px;background:#faf7f4;font-weight:700;font-size:.875rem}
+.easy-choices.multi label{display:inline-flex}
+.easy-choices label:has(input:checked){background:#fff3b8;border-color:#e0b800}
+.easy-choices input{width:auto;margin:0;display:inline-block}
+.easy-crowd{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.easy-crowd button{flex:0 0 auto;padding:9px 14px;border-radius:999px;border:2px solid transparent;font-weight:800;font-size:.8125rem;cursor:pointer}
+.crowd-blue{background:#dbeafe;color:#1d4ed8}.crowd-green{background:#d9f2e0;color:#1f7a45}.crowd-lime{background:#eaf5c8;color:#5b7a12}.crowd-yellow{background:#fff3c2;color:#8a6a00}.crowd-orange{background:#ffe0c2;color:#b35900}.crowd-red{background:#ffd6d2;color:#b3261e}.crowd-purple{background:#e9dcf9;color:#6b2fa8}
+.easy-crowd button.on{border-color:currentColor;box-shadow:0 0 0 2px #fff inset}
+.easy-crowd button.on::before{content:"✓ "}
+.easy-nospring{width:100%;margin:6px 0 14px;padding:11px;border-radius:12px;border:1px dashed #bdb3a9;background:#faf7f4;color:#5c534b;font-weight:800}
+.easy-nospring.on{background:#403730;color:#fff;border-style:solid}
+.easy-disabled{opacity:.35;pointer-events:none}
+.easy-nav{display:flex;gap:10px;margin-top:16px}
+.easy-nav button{flex:1;margin:0!important;width:auto!important;padding:12px}
+.easy-error{background:#fff4f2;border:1px solid #f0c9c5;color:#b5473c;border-radius:10px;padding:9px 11px;font-size:.8125rem;font-weight:700;margin:10px 0 0}
+.easy-error.hidden{display:none}
+.easy-file{display:block;margin:6px 0!important;padding:11px;border:1px dashed #bdb3a9;border-radius:12px;text-align:center;cursor:pointer;background:#faf7f4}
+.easy-file input{display:none!important}
+.easy-thanks{text-align:center;padding:10px 0}
+.easy-thanks-main{font-size:1.1875rem;font-weight:800;margin:14px 0}
+.easy-thanks-sub{font-weight:700;margin:22px 0 10px}
+.easy-thanks button{width:100%;margin-top:10px;padding:13px}
+.easy-dialog textarea{width:100%}
+.easy-steps.hidden{display:none}

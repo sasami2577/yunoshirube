@@ -5287,12 +5287,13 @@
         <div class="detail-toolbar-row">
           <button type="button" id="detailBack" class="detail-back">← 一覧に戻る</button>
           <div class="detail-toolbar-right">
+            <button type="button" id="detailShare" class="detail-action">↗️ 共有する</button>
             <button type="button" id="detailReport" class="detail-action">⚠️ 報告する</button>
           </div>
         </div>
         <div class="detail-toolbar-actions">
           <button type="button" id="detailEdit" class="detail-action">✏️ 情報を編集する</button>
-          <button type="button" id="detailShare" class="detail-action">↗️ 共有する</button>
+          <button type="button" id="detailEasyRate" class="detail-action detail-action-easy">✨ かんたん評価</button>
           ${
             detailDirectionsUrl
               ? `<a href="${escapeHtml(detailDirectionsUrl)}" target="_blank" rel="noopener" class="detail-action detail-action-route detail-action-push-right">🚗 経路を確認する</a>`
@@ -7254,6 +7255,270 @@
     wrap.classList.remove("hidden");
   }
 
+
+  // ---------------------------------------------------------
+  // ✨ かんたん評価（3ページのポップアップ）
+  //  1: 訪問日・時間帯・交通手段  2: 温泉の状態・特徴／混雑具合  3: 評価・感想・写真
+  //  保存先：ratings（評価・感想）／onsen_visit_reports（訪問・交通手段・混雑）／onsen_spring_votes（色・匂い・感触）／onsen_photos（写真・審査待ち）
+  // ---------------------------------------------------------
+  const easy = { onsenId: null, name: "", page: 1, crowd: "", noSpring: false, rating: 0, photos: [], busy: false };
+
+  function easyEl() { return $("easyRatingModal"); }
+  function easyShowError(msg) {
+    const box = easyEl()?.querySelector(`.easy-page[data-page="${easy.page}"] .easy-error`);
+    if (!box) return;
+    box.textContent = msg || "";
+    box.classList.toggle("hidden", !msg);
+  }
+  function easyGoPage(n) {
+    easy.page = n;
+    easyEl()?.querySelectorAll(".easy-page").forEach((p) => p.classList.toggle("hidden", Number(p.dataset.page) !== n));
+    easyEl()?.querySelectorAll("#easySteps span").forEach((s) => {
+      s.classList.toggle("on", Number(s.dataset.step) === n);
+      s.classList.toggle("done", Number(s.dataset.step) < n);
+    });
+    $("easySteps")?.classList.toggle("hidden", n === 4);
+    easyShowError("");
+    const dlg = easyEl()?.querySelector(".dialog");
+    if (dlg) dlg.scrollTop = 0;
+  }
+
+  function easyBuildSpringBox() {
+    const box = $("easySpringBox");
+    if (!box || box.dataset.built) return;
+    box.dataset.built = "1";
+    const groups = [
+      ["springColor", "💧 温泉の色", "easyColor", "その他の色"],
+      ["springSmell", "👃 温泉の匂い", "easySmell", "その他の匂い"],
+      ["springTexture", "🫧 温泉の感触・肌触り", "easyTexture", "その他"]
+    ];
+    box.innerHTML = groups.map(([src, title, id, otherLabel]) => {
+      const vals = [...document.querySelectorAll(`input[name="${src}"]`)].map((e) => e.value).filter((v) => v && v !== "__other");
+      return `<div class="easy-group" data-group="${id}"><p class="field-title">${title} <em class="req">必須</em></p>
+        <div class="easy-choices multi">${vals.map((v) => `<label><input type="checkbox" name="${id}" value="${escapeHtml(v)}">${escapeHtml(v)}</label>`).join("")}
+        <label><input type="checkbox" name="${id}" value="__other" id="${id}OtherCheck">${otherLabel}</label></div>
+        <textarea id="${id}Other" class="auto-grow hidden" rows="1" placeholder="その他の内容を入力（複数は「、」で区切る）"></textarea></div>`;
+    }).join("");
+  }
+
+  function easyResetForm() {
+    easy.crowd = ""; easy.noSpring = false; easy.rating = 0;
+    easy.photos.forEach((p) => URL.revokeObjectURL(p.url)); easy.photos = [];
+    const m = easyEl();
+    if (!m) return;
+    m.querySelectorAll("input[type=checkbox], input[type=radio]").forEach((e) => { e.checked = false; });
+    m.querySelectorAll("textarea").forEach((t) => { t.value = ""; });
+    m.querySelectorAll("#easyTransportOther, #easyColorOther, #easySmellOther, #easyTextureOther").forEach((t) => t.classList.add("hidden"));
+    ["easyVisitYear", "easyVisitMonth", "easyVisitDay", "easyVisitHour"].forEach((id) => { if ($(id)) $(id).value = ""; });
+    if ($("easyPhotoFile")) $("easyPhotoFile").value = "";
+    easyRenderStatic();
+    refreshWheelFields();
+  }
+
+  function easyRenderStatic() {
+    $("easyCrowd")?.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.crowd === easy.crowd));
+    const ns = $("easyNoSpring");
+    if (ns) { ns.classList.toggle("on", easy.noSpring); ns.setAttribute("aria-pressed", String(easy.noSpring)); }
+    $("easySpringBox")?.classList.toggle("easy-disabled", easy.noSpring);
+    $("easyStars")?.setAttribute("data-rating", String(easy.rating));
+    $("easyStars")?.querySelectorAll(".rating-star").forEach((s) => s.classList.toggle("filled", Number(s.dataset.star) <= easy.rating));
+    $("easyPhotoPreview").innerHTML = easy.photos.map((p, i) => `<div class="photo-preview-item"><img src="${p.url}" alt="選んだ写真 ${i + 1}"><button type="button" class="photo-preview-remove" data-easy-photo-remove="${i}" aria-label="この写真を外す">✕</button></div>`).join("");
+    $("easyPhotoAgree")?.classList.toggle("hidden", !easy.photos.length);
+  }
+
+  function easyCollectSpring() {
+    const out = {};
+    [["color", "easyColor"], ["smell", "easySmell"], ["texture", "easyTexture"]].forEach(([kind, id]) => {
+      const vals = [];
+      document.querySelectorAll(`input[name="${id}"]:checked`).forEach((el) => {
+        if (el.value === "__other") String($(`${id}Other`)?.value || "").split(/[、,，\n]/).map((x) => x.trim().slice(0, 30)).filter(Boolean).forEach((x) => vals.push(x));
+        else vals.push(el.value);
+      });
+      out[kind] = [...new Set(vals)];
+    });
+    return out;
+  }
+
+  function easyValidate(page) {
+    if (page === 1) {
+      if (!$("easyVisitYear").value || !$("easyVisitMonth").value || !$("easyVisitDay").value) return "訪問日を選んでください。";
+      const d = new Date(Number($("easyVisitYear").value), Number($("easyVisitMonth").value) - 1, Number($("easyVisitDay").value));
+      if (d.getTime() > Date.now()) return "訪問日に未来の日付は選べません。";
+      if ($("easyVisitHour").value === "") return "訪問した時間帯を選んでください。";
+      const tr = document.querySelector('input[name="easyTransport"]:checked');
+      if (!tr) return "施設までの交通手段を選んでください。";
+      if (tr.value === "その他" && !$("easyTransportOther").value.trim()) return "その他の交通手段を入力してください。";
+    }
+    if (page === 2) {
+      if (!easy.noSpring) {
+        const s = easyCollectSpring();
+        const kinds = { color: "温泉の色", smell: "温泉の匂い", texture: "温泉の感触・肌触り" };
+        for (const [k, label] of Object.entries(kinds)) {
+          if (!s[k].length) return `「${label}」を1つ以上選んでください。温泉がない施設の場合は「温泉施設ではない」を押してください。`;
+        }
+      }
+      if (!easy.crowd) return "混雑具合を選んでください。";
+    }
+    if (page === 3) {
+      if (!easy.rating) return "星の数（評価）を選んでください。";
+      if (easy.photos.length && !($("easyAgree1").checked && $("easyAgree2").checked && $("easyAgree3").checked)) return "写真を投稿するには、3つの確認事項すべてにチェックしてください。";
+    }
+    return "";
+  }
+
+  async function easySubmit() {
+    if (easy.busy) return;
+    if (!supabaseClient) { easyShowError("現在この機能は利用できません（データベースに接続できません）。"); return; }
+    if (!currentUser) { easyShowError("送信にはログインが必要です。"); return; }
+    const id = String(easy.onsenId);
+    easy.busy = true;
+    const btn = $("easySubmit");
+    if (btn) { btn.disabled = true; btn.textContent = "送信中…"; }
+    const failed = [];
+    const yyyy = $("easyVisitYear").value, mm = String($("easyVisitMonth").value).padStart(2, "0"), dd = String($("easyVisitDay").value).padStart(2, "0");
+    const tr = document.querySelector('input[name="easyTransport"]:checked').value;
+    const spring = easyCollectSpring();
+
+    // ① 評価・感想
+    try {
+      const row = { onsen_id: id, user_id: currentUser.id, rating: easy.rating, display_name: currentUser.user_metadata?.display_name || currentUser.email || "名無しさん", updated_at: new Date().toISOString() };
+      const text = $("easyImpression").value.trim();
+      if (text) row.impression = text;
+      const { error } = await supabaseClient.from("ratings").upsert(row, { onConflict: "onsen_id,user_id" });
+      if (error) throw error;
+      myCurrentRating = easy.rating;
+      loadRatingSummary();
+    } catch (e) { failed.push("評価・感想"); console.error(e); }
+
+    // ② 訪問情報（訪問日・時間帯・交通手段・混雑具合）
+    try {
+      const { error } = await supabaseClient.from("onsen_visit_reports").upsert({
+        onsen_id: id, user_id: currentUser.id, visit_date: `${yyyy}-${mm}-${dd}`, visit_hour: Number($("easyVisitHour").value),
+        transport: tr, transport_other: tr === "その他" ? $("easyTransportOther").value.trim().slice(0, 60) : null,
+        crowd: easy.crowd, not_onsen: easy.noSpring, updated_at: new Date().toISOString()
+      }, { onConflict: "onsen_id,user_id,visit_date" });
+      if (error) throw error;
+    } catch (e) { failed.push("訪問情報・混雑具合"); console.error(e); }
+
+    // ③ 温泉の色・匂い・感触（1人1投稿：自分の前回の回答は新しい選択で置き換え）
+    if (!easy.noSpring) {
+      try {
+        const { data: mine, error: e0 } = await supabaseClient.from("onsen_spring_votes").select("kind, value").eq("onsen_id", id).eq("user_id", currentUser.id);
+        if (e0) throw e0;
+        for (const kind of ["color", "smell", "texture"]) {
+          for (const old of (mine || []).filter((r) => r.kind === kind && !spring[kind].includes(r.value))) {
+            const { error } = await supabaseClient.from("onsen_spring_votes").delete().eq("onsen_id", id).eq("user_id", currentUser.id).eq("kind", kind).eq("value", old.value);
+            if (error) throw error;
+          }
+          for (const v of spring[kind]) {
+            const { error } = await supabaseClient.from("onsen_spring_votes").upsert({ onsen_id: id, user_id: currentUser.id, kind, value: v, updated_at: new Date().toISOString() }, { onConflict: "onsen_id,user_id,kind,value" });
+            if (error) throw error;
+          }
+        }
+        delete springVoteCache[id];
+      } catch (e) { failed.push("温泉の色・匂い・感触"); console.error(e); }
+    }
+
+    // ④ 写真（審査待ちとして投稿）
+    let photoDone = 0;
+    for (const p of easy.photos.slice()) {
+      try {
+        const blob = await compressImageFile(p.file);
+        const uid = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+        const path = `${currentUser.id}/${uid}.jpg`;
+        const up = await supabaseClient.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+        if (up.error) throw up.error;
+        const ins = await supabaseClient.from("onsen_photos").insert({ onsen_id: id, user_id: currentUser.id, storage_path: path, status: "pending" });
+        if (ins.error) { await supabaseClient.storage.from(PHOTO_BUCKET).remove([path]); throw ins.error; }
+        photoDone++;
+        URL.revokeObjectURL(p.url); easy.photos.splice(easy.photos.indexOf(p), 1);
+      } catch (e) { failed.push("写真（審査待ちが10枚までなど）"); console.error(e); break; }
+    }
+
+    easy.busy = false;
+    if (btn) { btn.disabled = false; btn.textContent = "送信する"; }
+    const note = $("easyResultNote");
+    if (failed.length) {
+      note.textContent = `一部を保存できませんでした：${failed.join("、")}。もう一度「戻る」から送信し直すか、時間をおいてお試しください。`;
+      if (failed.length >= 2 || failed[0] === "評価・感想") { easyShowError(note.textContent); return; }
+    } else {
+      note.textContent = photoDone ? `写真は管理者が確認したあとに掲載されます。` : "";
+    }
+    easyGoPage(4);
+    if (!failed.length) {
+      // 次に開いたときは空の状態から始める
+      const keepId = easy.onsenId; easyResetForm(); easy.onsenId = keepId;
+      if (document.getElementById("onsenReviewsList")) loadOnsenReviews(id);
+    }
+  }
+
+  async function openEasyRating(item) {
+    if (!item || item.id == null) return;
+    if (!supabaseClient) { alert("現在この機能は利用できません（データベースに接続できません）。"); return; }
+    if (!currentUser) { alert("かんたん評価にはログインが必要です。"); openAuthModal(); return; }
+    easyBuildSpringBox();
+    if (String(easy.onsenId) !== String(item.id)) { easyResetForm(); easy.onsenId = item.id; easyGoPage(1); }
+    else if (easy.page === 4) easyGoPage(1);
+    $("easyTarget").textContent = `「${item.name || "この施設"}」の評価`;
+    const ym = $("easyVisitYear"); if (ym) { /* 年の選択範囲を直近に */ }
+    easyRenderStatic();
+    refreshWheelFields();
+    const m = easyEl();
+    m.classList.remove("hidden"); m.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeEasyRating() {
+    const m = easyEl();
+    if (!m) return;
+    m.classList.add("hidden"); m.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+  }
+
+  function setupEasyRating() {
+    const m = easyEl();
+    if (!m) return;
+    easyBuildSpringBox();
+    m.addEventListener("click", (event) => {
+      const t = event.target;
+      const nav = t.closest("[data-easy]");
+      if (nav) {
+        const act = nav.dataset.easy;
+        if (act === "close") closeEasyRating();
+        else if (act === "back") easyGoPage(Math.max(1, easy.page - 1));
+        else if (act === "next") { const err = easyValidate(easy.page); if (err) easyShowError(err); else easyGoPage(easy.page + 1); }
+        else if (act === "submit") { const err = easyValidate(3); if (err) easyShowError(err); else easySubmit(); }
+        return;
+      }
+      if (t.closest("#easyClose")) { closeEasyRating(); return; }
+      const crowd = t.closest("#easyCrowd button");
+      if (crowd) { easy.crowd = crowd.dataset.crowd; easyRenderStatic(); easyShowError(""); return; }
+      if (t.closest("#easyNoSpring")) { easy.noSpring = !easy.noSpring; easyRenderStatic(); easyShowError(""); return; }
+      const star = t.closest("#easyStars .rating-star");
+      if (star) { easy.rating = Number(star.dataset.star); easyRenderStatic(); easyShowError(""); return; }
+      const rm = t.closest("[data-easy-photo-remove]");
+      if (rm) { const p = easy.photos.splice(Number(rm.dataset.easyPhotoRemove), 1)[0]; if (p) URL.revokeObjectURL(p.url); easyRenderStatic(); return; }
+      if (t.closest("#easyGoEdit")) { closeEasyRating(); $("detailEdit")?.click(); }
+    });
+    m.addEventListener("change", (event) => {
+      const t = event.target;
+      if (t.name === "easyTransport") $("easyTransportOther").classList.toggle("hidden", document.querySelector('input[name="easyTransport"]:checked')?.value !== "その他");
+      if (t.id && t.id.endsWith("OtherCheck")) $(t.id.replace("Check", ""))?.classList.toggle("hidden", !t.checked);
+      if (t.id === "easyPhotoFile") {
+        Array.from(t.files || []).forEach((f) => {
+          if (!/^image\//.test(f.type) || f.size > PHOTO_MAX_BYTES || easy.photos.length >= PHOTO_MAX_BATCH) return;
+          if (easy.photos.some((p) => p.file.name === f.name && p.file.size === f.size && p.file.lastModified === f.lastModified)) return;
+          easy.photos.push({ file: f, url: URL.createObjectURL(f) });
+        });
+        t.value = "";
+        easyRenderStatic();
+      }
+      easyShowError("");
+    });
+    // 日付・時間のホイールで値が入ったら、エラー表示を消す
+    m.addEventListener("input", () => easyShowError(""));
+  }
+
   function openPhotoLightbox(url) {
     let box = document.getElementById("photoLightboxSolo");
     if (!box) {
@@ -7537,6 +7802,8 @@
       const submitButton = document.querySelector('#form button[type="submit"]');
       if (submitButton) submitButton.textContent = "更新する";
     });
+
+    $("detailEasyRate")?.addEventListener("click", () => openEasyRating(item));
 
     $("detailShare")?.addEventListener("click", async () => {
       const shareData = {
@@ -8604,6 +8871,7 @@
     childBoyAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "男児の年齢制限（歳以下）", def: 12 },
     childGirlAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "女児の年齢制限（歳以下）", def: 12 },
     childBoyGradeLimit: { min: 1, max: 6, itemFormat: "{n}年生", format: "小学{n}年生まで", title: "男児（小学〇年生まで）", def: 6 },
+    easyVisitHour: { min: 0, max: 23, itemFormat: "{n}時", format: "{n}時台", title: "訪問した時間帯", def: 12 },
     childGirlGradeLimit: { min: 1, max: 6, itemFormat: "{n}年生", format: "小学{n}年生まで", title: "女児（小学〇年生まで）", def: 6 }
   };
   let wheelRoot = null;
@@ -9775,6 +10043,7 @@
       button.closest(".rental-row")?.remove();
     });
     setupNoteAttachEvents();
+    setupEasyRating();
     $("addAccRoom")?.addEventListener("click", () => addAccRoom());
     $("accRoomRows")?.addEventListener("click", (event) => {
       const del = event.target.closest(".acc-room-del");

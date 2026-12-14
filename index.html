@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261214d">
+<link rel="stylesheet" href="styles.css?v=20261214e">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -171,6 +171,85 @@
 <div class="form-actions">
 <button type="button" id="reportCancel" class="secondary">キャンセル</button>
 <button type="button" id="reportSubmit" class="primary submit">報告する</button>
+</div>
+</div>
+</div>
+
+
+<div id="easyRatingModal" class="hidden" aria-hidden="true">
+<div class="dialog easy-dialog" role="dialog" aria-modal="true" aria-labelledby="easyTitle">
+<button id="easyClose" class="close" type="button" aria-label="閉じる">×</button>
+<div class="easy-head"><span class="modal-icon">✨</span><div><h2 id="easyTitle">かんたん評価</h2><p id="easyTarget"></p></div></div>
+<div class="easy-steps" id="easySteps"><span data-step="1">1</span><span data-step="2">2</span><span data-step="3">3</span></div>
+
+<div class="easy-page" data-page="1">
+<p class="easy-q">いつ、どうやって行きましたか？</p>
+<p class="field-title">📅 訪問日 <em class="req">必須</em></p>
+<div class="date-wheel-field" data-date-prefix="easyVisit" data-date-title="訪問日" data-year-min="2000"><button type="button" class="date-wheel-btn is-empty">日付を選択</button><div class="hidden" style="display:none"><input id="easyVisitYear" type="hidden"><input id="easyVisitMonth" type="hidden"><input id="easyVisitDay" type="hidden"></div></div>
+<p class="field-title">🕒 訪問した時間帯 <em class="req">必須</em></p>
+<button type="button" class="date-wheel-btn is-empty" data-number-id="easyVisitHour">選択してください</button><input id="easyVisitHour" type="hidden">
+<p class="field-title">🚉 施設までの交通手段（1つ） <em class="req">必須</em></p>
+<div class="easy-choices" id="easyTransport">
+<label><input type="radio" name="easyTransport" value="自家用車">🚗 自家用車</label>
+<label><input type="radio" name="easyTransport" value="公共交通機関">🚃 公共交通機関</label>
+<label><input type="radio" name="easyTransport" value="タクシー">🚕 タクシー</label>
+<label><input type="radio" name="easyTransport" value="バス（ツアーなど）">🚌 バス（ツアーなど公共交通機関ではないもの）</label>
+<label><input type="radio" name="easyTransport" value="自転車">🚲 自転車</label>
+<label><input type="radio" name="easyTransport" value="徒歩">🚶 徒歩</label>
+<label><input type="radio" name="easyTransport" value="その他">その他</label>
+</div>
+<textarea id="easyTransportOther" class="auto-grow hidden" rows="1" placeholder="交通手段を入力してください"></textarea>
+<p class="easy-error hidden"></p>
+<div class="easy-nav"><button type="button" class="secondary" data-easy="close">← 閉じる</button><button type="button" class="primary" data-easy="next">次へ →</button></div>
+</div>
+
+<div class="easy-page hidden" data-page="2">
+<p class="easy-q">温泉の状態・特徴はどうでしたか？</p>
+<p class="note-inline">当てはまるものを、いくつでも選べます。</p>
+<div id="easySpringBox"></div>
+<button type="button" id="easyNoSpring" class="easy-nospring" aria-pressed="false">♨️ 温泉施設ではない</button>
+<p class="field-title">👥 混雑具合 <em class="req">必須</em></p>
+<div class="easy-crowd" id="easyCrowd">
+<button type="button" data-crowd="誰もいない" class="crowd-blue">誰もいない</button>
+<button type="button" data-crowd="ゆったり利用できる" class="crowd-green">ゆったり利用できる</button>
+<button type="button" data-crowd="比較的空いている" class="crowd-lime">比較的空いている</button>
+<button type="button" data-crowd="通常程度" class="crowd-yellow">通常程度</button>
+<button type="button" data-crowd="やや混雑" class="crowd-orange">やや混雑</button>
+<button type="button" data-crowd="混雑している" class="crowd-red">混雑している</button>
+<button type="button" data-crowd="入場制限あり" class="crowd-purple">入場制限あり</button>
+</div>
+<p class="easy-error hidden"></p>
+<div class="easy-nav"><button type="button" class="secondary" data-easy="back">← 戻る</button><button type="button" class="primary" data-easy="next">次へ →</button></div>
+</div>
+
+<div class="easy-page hidden" data-page="3">
+<p class="easy-q">あなたの評価を教えてください</p>
+<p class="field-title">⭐️ 評価（星5つ中） <em class="req">必須</em></p>
+<div id="easyStars" class="rating-stars" data-rating="0">
+<button type="button" class="rating-star" data-star="1" aria-label="星1">★</button><button type="button" class="rating-star" data-star="2" aria-label="星2">★</button><button type="button" class="rating-star" data-star="3" aria-label="星3">★</button><button type="button" class="rating-star" data-star="4" aria-label="星4">★</button><button type="button" class="rating-star" data-star="5" aria-label="星5">★</button>
+</div>
+<label class="full compact-top">📝 感想（任意）<textarea id="easyImpression" rows="4" placeholder="感想をご自由にどうぞ（投稿者名は表示されません）"></textarea></label>
+<p class="field-title">📷 写真投稿（任意）</p>
+<p class="note-inline">ご自身で撮影した、この施設の写真のみ投稿できます。人の顔・車のナンバーなど、個人が特定できるものが写っていない写真にしてください。浴室内・脱衣所では撮影しないでください。投稿は管理者が確認してから掲載されます。</p>
+<label class="easy-file"><input type="file" id="easyPhotoFile" accept="image/*" multiple>📷 写真を選ぶ（1回10枚まで）</label>
+<div id="easyPhotoPreview" class="photo-preview-list"></div>
+<div id="easyPhotoAgree" class="checks photo-agree hidden">
+<label><input type="checkbox" id="easyAgree1">この施設の写真です</label>
+<label><input type="checkbox" id="easyAgree2">自分で撮影した写真です</label>
+<label><input type="checkbox" id="easyAgree3">個人情報（人の顔・車のナンバー等）が写っていません</label>
+</div>
+<p class="easy-error hidden"></p>
+<div class="easy-nav"><button type="button" class="secondary" data-easy="back">← 戻る</button><button type="button" class="primary" id="easySubmit" data-easy="submit">送信する</button></div>
+</div>
+
+<div class="easy-page hidden" data-page="4">
+<div class="easy-thanks">
+<p class="easy-thanks-main">ご協力いただきありがとうございました！🙇🏻‍♀️</p>
+<p id="easyResultNote" class="note-inline"></p>
+<p class="easy-thanks-sub">さらに情報を提供していただける方はこちら！</p>
+<button type="button" id="easyGoEdit" class="primary">✏️ 情報を編集する</button>
+<button type="button" class="secondary" data-easy="close">閉じる</button>
+</div>
 </div>
 </div>
 </div>
@@ -4167,7 +4246,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261214d"></script>
+<script src="app.js?v=20261214e"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
