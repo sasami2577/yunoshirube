@@ -739,3 +739,31 @@ textarea.auto-grow.hidden{display:none}
 .easy-thanks button{width:100%;margin-top:10px;padding:13px}
 .easy-dialog textarea{width:100%}
 .easy-steps.hidden{display:none}
+
+/* サウナマットの持参：バッジ */
+.bring-badges{display:flex;flex-wrap:wrap;gap:8px}
+.bring-badges label{position:relative;margin:0;padding:8px 14px;border-radius:999px;border:2px solid transparent;font-weight:800;font-size:.8125rem;cursor:pointer;display:inline-flex}
+.bring-badges input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.bring-badges label:has(input[value="不明"]){background:#e6e3e0;color:#5c554e}
+.bring-badges label:has(input[value="持参必須"]){background:#ffd6d2;color:#b3261e}
+.bring-badges label:has(input[value="持参推奨"]){background:#fff3c2;color:#8a6a00}
+.bring-badges label:has(input[value="持参不要"]){background:#dbeafe;color:#1d4ed8}
+.bring-badges label:has(input:checked){border-color:#d93025}
+.usage-chip.b-red{background:#ffd6d2;color:#b3261e}.usage-chip.b-yellow{background:#fff3c2;color:#8a6a00}.usage-chip.b-blue{background:#dbeafe;color:#1d4ed8}
+/* みんなの交通手段／混雑状況の目安 */
+.visit-stats{margin:4px 0 14px}
+.vs-row{display:grid;grid-template-columns:minmax(0,38%) 1fr auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e1d7cf}
+.vs-label{font-weight:700;font-size:.8125rem}
+.vs-bar{height:10px;background:#f2efed;border-radius:6px;overflow:hidden}.vs-bar i{display:block;height:100%;background:#d9a441;border-radius:6px}
+.vs-val{font-weight:800;font-size:.875rem;text-align:right;white-space:nowrap}.vs-val small{font-weight:600;color:#8a8076;margin-left:3px}
+.vs-total{margin-top:6px;color:#8a8076}
+.vs-tip{margin:4px 0;font-size:.8125rem;font-weight:700;line-height:1.6}
+.vs-table-wrap{overflow-x:auto;margin-top:8px}
+.vs-table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:.6875rem}
+.vs-table th{font-weight:800;color:#6b6259;padding:4px 2px;text-align:center}
+.vs-table td{text-align:center;padding:2px 0}
+.vs-crowd{display:block;padding:7px 0;border-radius:8px;font-weight:800;font-size:.6875rem}
+.vs-empty{color:#c8c0b8}
+#visitVoteBox .easy-choices label{font-size:.8125rem}
+#easyRatingModal,#easyRatingModal .dialog{overscroll-behavior:contain}
+#easyRatingModal{touch-action:pan-y}

@@ -562,6 +562,11 @@
     }
   }
 
+  function bringChip(v) {
+    const map = { "持参必須": "b-red", "持参推奨": "b-yellow", "持参不要": "b-blue" };
+    return map[v] ? `<span class="usage-chip ${map[v]}">${escapeHtml(v)}</span>` : DETAIL_UNKNOWN_CHIP;
+  }
+
   // 詳細画面（料金タブ）：レンタル品を「左：品名／右：料金」の1行表示にする
   function renderRentalItemsDetail(item) {
     const male = Array.isArray(item.rental_items_male) ? item.rental_items_male : [];
@@ -3811,6 +3816,25 @@
     if (filters.kidsMixedBathing && item.child_mixed_bathing !== "あり") return false;
     if (!passesKidsAgeFilter(item, filters.kidsAge)) return false;
 
+    // アメニティ検索（男湯・女湯のどちらかにあればOK／選んだものはすべて満たすこと）
+    if (filters.amenities && filters.amenities.length) {
+      const both = (fn) => ["male", "female"].some((g) => fn(g));
+      const rentalOf = (g) => (Array.isArray(item[`rental_items_${g}`]) ? item[`rental_items_${g}`] : []).filter((s) => String(s).includes("タオル"));
+      const hasPrice = (s) => /[（(]\s*[1-9][\d,，]*\s*円/.test(String(s));
+      const amenityMatchers = {
+        "シャンプーとリンス両方あり": () => both((g) => item[`shampoo_conditioner_${g}`] === "両方別々に設置"),
+        "シャンプーのみあり": () => both((g) => item[`shampoo_conditioner_${g}`] === "シャンプーのみ"),
+        "リンスインシャンプーあり": () => both((g) => item[`shampoo_conditioner_${g}`] === "リンスインシャンプー"),
+        "ボディソープあり": () => both((g) => item[`body_soap_${g}`] === "あり"),
+        "ドライヤーあり": () => both((g) => item[`dryer_status_${g}`] === "あり"),
+        // 料金の記載がない（または0円の）タオルのレンタル品＝無料などの貸し出し
+        "タオル貸し出しあり": () => both((g) => rentalOf(g).some((s) => !hasPrice(s))),
+        // 料金つきのタオルのレンタル品
+        "レンタルタオルあり": () => both((g) => rentalOf(g).some(hasPrice))
+      };
+      if (!filters.amenities.every((key) => (amenityMatchers[key] ? amenityMatchers[key]() : true))) return false;
+    }
+
     // 駐車場検索
     if (filters.parking && filters.parking.length) {
       const parkingMatchers = {
@@ -3950,6 +3974,7 @@
       kidsOk: checkedBool("filterKidsOk"),
       kidsMixedBathing: checkedBool("filterKidsMixedBathing"),
       kidsAge: kidsAgeValue === "" ? null : Number(kidsAgeValue),
+      amenities: Array.from(document.querySelectorAll(".filter-amenity:checked")).map((el) => el.value),
       parking
     };
 
@@ -3962,6 +3987,7 @@
       !filters.kidsOk &&
       !filters.kidsMixedBathing &&
       filters.kidsAge == null &&
+      !filters.amenities.length &&
       !filters.parking.length;
 
     return isEmpty ? null : filters;
@@ -3985,6 +4011,7 @@
     if ($("filterKidsMixedBathing")) $("filterKidsMixedBathing").checked = false;
     if ($("filterKidsAge")) $("filterKidsAge").value = "";
     if ($("filterOpenNow")) $("filterOpenNow").checked = false;
+    document.querySelectorAll(".filter-amenity").forEach((el) => (el.checked = false));
     document.querySelectorAll(".filter-parking").forEach((el) => (el.checked = false));
     if ($("filterParkingAll")) $("filterParkingAll").checked = false;
   }
@@ -5814,7 +5841,7 @@
           </details>` : ""}
           <div class="detail-grid">
             ${item.sauna_mat_rental_male && item.sauna_mat_rental_male !== "あり" ? detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_male) : ""}
-            ${detailField("🧖‍♀️ サウナマットの持参", item.sauna_mat_bring_male)}
+            ${detailRow("🧖‍♀️ サウナマットの持参", bringChip(item.sauna_mat_bring_male))}
           </div>
           <div class="mat-notice">⚠️サウナマットの貸し出しを行っていない施設では、各自で持参していなければサウナ室の利用が出来ない可能性があるためご注意ください</div>
 
@@ -6035,7 +6062,7 @@
           </details>` : ""}
           <div class="detail-grid">
             ${item.sauna_mat_rental_female && item.sauna_mat_rental_female !== "あり" ? detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_female) : ""}
-            ${detailField("🧖‍♀️ サウナマットの持参", item.sauna_mat_bring_female)}
+            ${detailRow("🧖‍♀️ サウナマットの持参", bringChip(item.sauna_mat_bring_female))}
           </div>
           <div class="mat-notice">⚠️サウナマットの貸し出しを行っていない施設では、各自で持参していなければサウナ室の利用が出来ない可能性があるためご注意ください</div>
 
@@ -6671,6 +6698,10 @@
         <!-- ユーザー情報 -->
         <section class="detail-section" data-tab="user">
           <h3>⭐️ ユーザー情報</h3>
+          <p class="field-title">🚗 みんなの交通手段</p>
+          <div id="transportStats" class="visit-stats"><p class="detail-note-tight">読み込んでいます…</p></div>
+          <p class="field-title">🥵 混雑状況の目安</p>
+          <div id="crowdStats" class="visit-stats"><p class="detail-note-tight">読み込んでいます…</p></div>
           ${detailRow("✍️ 情報源", detailTags(item.user_info_source))}
           ${(() => {
             const summary = window.__ratingSummary?.[item.id];
@@ -7256,6 +7287,142 @@
   }
 
 
+
+  // ---------------------------------------------------------
+  // みんなの交通手段／混雑状況の目安（onsen_visit_reports から集計）
+  // ---------------------------------------------------------
+  const TRANSPORT_ICONS = { "自家用車": "🚗", "公共交通機関": "🚃", "タクシー": "🚕", "バス（ツアーなど）": "🚌", "自転車": "🚲", "徒歩": "🚶", "その他": "❓" };
+  const CROWD_LEVELS = [
+    { key: "誰もいない", short: "ガラガラ", cls: "crowd-blue" },
+    { key: "ゆったり利用できる", short: "ゆったり", cls: "crowd-green" },
+    { key: "比較的空いている", short: "やや空き", cls: "crowd-lime" },
+    { key: "通常程度", short: "普通", cls: "crowd-yellow" },
+    { key: "やや混雑", short: "やや混雑", cls: "crowd-orange" },
+    { key: "混雑している", short: "混雑", cls: "crowd-red" },
+    { key: "入場制限あり", short: "入場制限", cls: "crowd-purple" }
+  ];
+  const CROWD_BANDS = [
+    { label: "〜10時台", test: (h) => h <= 10 },
+    { label: "11〜15時台", test: (h) => h >= 11 && h <= 15 },
+    { label: "16〜19時台", test: (h) => h >= 16 && h <= 19 },
+    { label: "20時以降", test: (h) => h >= 20 }
+  ];
+  const WEEK_JA = ["日", "月", "火", "水", "木", "金", "土"];
+  const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; // 月曜はじまり
+
+  function renderTransportStats(rows) {
+    if (!rows.length) return `<p class="detail-note-tight">まだ投票がありません。「✨ かんたん評価」や編集画面から投票できます。</p>`;
+    const counts = {};
+    rows.forEach((r) => { counts[r.transport] = (counts[r.transport] || 0) + 1; });
+    const total = rows.length;
+    const list = Object.entries(counts).sort((x, y) => y[1] - x[1]);
+    return list.map(([name, n]) => {
+      const pct = Math.round((n / total) * 100);
+      return `<div class="vs-row"><span class="vs-label">${TRANSPORT_ICONS[name] || "❓"} ${escapeHtml(name === "バス（ツアーなど）" ? "バス（ツアーなど）" : name)}</span><span class="vs-bar"><i style="width:${pct}%"></i></span><span class="vs-val">${pct}%<small>（${n}票）</small></span></div>`;
+    }).join("") + `<p class="detail-note-tight vs-total">全${total}票</p>`;
+  }
+
+  function renderCrowdStats(rows) {
+    if (!rows.length) return `<p class="detail-note-tight">まだ投票がありません。「✨ かんたん評価」や編集画面から投票できます。</p>`;
+    const cell = {}; // `${曜日}-${帯}` -> { sum, n }
+    rows.forEach((r) => {
+      const lv = CROWD_LEVELS.findIndex((l) => l.key === r.crowd);
+      if (lv < 0 || r.visit_hour == null || !r.visit_date) return;
+      const wd = new Date(`${String(r.visit_date).slice(0, 10)}T00:00:00`).getDay();
+      const bi = CROWD_BANDS.findIndex((b) => b.test(Number(r.visit_hour)));
+      if (Number.isNaN(wd) || bi < 0) return;
+      const k = `${wd}-${bi}`;
+      (cell[k] = cell[k] || { sum: 0, n: 0 });
+      cell[k].sum += lv; cell[k].n += 1;
+    });
+    const entries = Object.entries(cell).map(([k, v]) => {
+      const [wd, bi] = k.split("-").map(Number);
+      return { wd, bi, n: v.n, lv: Math.round(v.sum / v.n), avg: v.sum / v.n };
+    });
+    if (!entries.length) return `<p class="detail-note-tight">まだ投票がありません。</p>`;
+    const head = `<tr><th></th>${CROWD_BANDS.map((b) => `<th>${b.label}</th>`).join("")}</tr>`;
+    const body = WEEK_ORDER.map((wd) => `<tr><th>${WEEK_JA[wd]}</th>${CROWD_BANDS.map((_, bi) => {
+      const e = entries.find((x) => x.wd === wd && x.bi === bi);
+      if (!e) return `<td class="vs-empty">−</td>`;
+      const L = CROWD_LEVELS[e.lv];
+      return `<td><span class="vs-crowd ${L.cls}" title="${escapeHtml(L.key)}（${e.n}票）">${L.short}</span></td>`;
+    }).join("")}</tr>`).join("");
+    const name = (e) => `${WEEK_JA[e.wd]}曜 ${CROWD_BANDS[e.bi].label}`;
+    const sorted = entries.slice().sort((x, y) => x.avg - y.avg || y.n - x.n);
+    const quiet = sorted.filter((e) => e.avg <= 2.4).slice(0, 3);
+    const busy = sorted.slice().reverse().filter((e) => e.avg >= 3.6).slice(0, 3);
+    const tips = [
+      quiet.length ? `<p class="vs-tip">👍 空いていそう：${quiet.map((e) => `${name(e)}ごろ（${CROWD_LEVELS[e.lv].key}）`).join("、")}</p>` : "",
+      busy.length ? `<p class="vs-tip">⚠️ 混みやすそう：${busy.map((e) => `${name(e)}ごろ（${CROWD_LEVELS[e.lv].key}）`).join("、")}</p>` : ""
+    ].join("");
+    return `${tips}<div class="vs-table-wrap"><table class="vs-table">${head}${body}</table></div>
+      <p class="detail-note-tight vs-total">${rows.length}件の投票をもとにした目安です（投票が少ないうちは、実際と違うことがあります）</p>`;
+  }
+
+  async function hydrateVisitStats(onsenId) {
+    const tBox = $("transportStats"), cBox = $("crowdStats");
+    if (!tBox && !cBox) return;
+    if (!supabaseClient) {
+      if (tBox) tBox.innerHTML = `<p class="detail-note-tight">オンライン時に表示されます。</p>`;
+      if (cBox) cBox.innerHTML = `<p class="detail-note-tight">オンライン時に表示されます。</p>`;
+      return;
+    }
+    try {
+      const { data, error } = await supabaseClient.from("onsen_visit_reports").select("visit_date, visit_hour, transport, crowd").eq("onsen_id", String(onsenId)).limit(3000);
+      if (error) throw error;
+      const rows = data || [];
+      if ($("transportStats")) $("transportStats").innerHTML = renderTransportStats(rows);
+      if ($("crowdStats")) $("crowdStats").innerHTML = renderCrowdStats(rows);
+    } catch (e) {
+      if (tBox) tBox.innerHTML = `<p class="detail-note-tight">読み込めませんでした。</p>`;
+      if (cBox) cBox.innerHTML = `<p class="detail-note-tight">読み込めませんでした。</p>`;
+    }
+  }
+
+  // 編集画面：「今日訪問した」ボタンでの投票（1人1日1票。別の日にまた訪問したら、もう一度押して投票できる）
+  const vv = { crowd: "" };
+  function localTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function setupVisitVoteBox() {
+    const box = $("visitVoteBox");
+    if (!box) return;
+    box.addEventListener("click", async (event) => {
+      const cb = event.target.closest("#vvCrowd button");
+      if (cb) {
+        vv.crowd = cb.dataset.crowd;
+        $("vvCrowd").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.crowd === vv.crowd));
+        return;
+      }
+      if (!event.target.closest("#vvSubmit")) return;
+      const msg = $("vvMsg");
+      const say = (t, bad) => { msg.textContent = t; msg.classList.toggle("easy-error", !!bad); msg.classList.remove("hidden"); };
+      if (!supabaseClient) return say("オンラインでデータベースに接続しているときだけ投票できます。", true);
+      if (!currentUser) return say("投票にはログインが必要です。", true);
+      if (!editingId) return say("投票は、登録済みの施設の編集画面からできます。", true);
+      const tr = document.querySelector('input[name="vvTransport"]:checked');
+      if (!tr) return say("交通手段を選んでください。", true);
+      if ($("visitVoteHour").value === "") return say("訪問した時間帯を選んでください。", true);
+      if (!vv.crowd) return say("混雑具合を選んでください。", true);
+      const btn = $("vvSubmit"); btn.disabled = true;
+      try {
+        const { error } = await supabaseClient.from("onsen_visit_reports").upsert({
+          onsen_id: String(editingId), user_id: currentUser.id, visit_date: localTodayStr(), visit_hour: Number($("visitVoteHour").value),
+          transport: tr.value, transport_other: null, crowd: vv.crowd, not_onsen: false, updated_at: new Date().toISOString()
+        }, { onConflict: "onsen_id,user_id,visit_date" });
+        if (error) throw error;
+        say("📍 今日の訪問を投票しました。ありがとうございます！（同じ日にもう一度押すと、今日の投票が上書きされます）");
+      } catch (e) {
+        say("投票できませんでした：" + (e && e.message ? e.message : "不明なエラー"), true);
+      }
+      btn.disabled = false;
+    });
+    // 時間帯の初期値は「いま」の時間
+    if ($("visitVoteHour") && $("visitVoteHour").value === "") { $("visitVoteHour").value = String(new Date().getHours()); }
+    refreshWheelFields();
+  }
+
   // ---------------------------------------------------------
   // ✨ かんたん評価（3ページのポップアップ）
   //  1: 訪問日・時間帯・交通手段  2: 温泉の状態・特徴／混雑具合  3: 評価・感想・写真
@@ -7264,6 +7431,20 @@
   const easy = { onsenId: null, name: "", page: 1, crowd: "", noSpring: false, rating: 0, photos: [], busy: false };
 
   function easyEl() { return $("easyRatingModal"); }
+  // ポップアップ表示中は、背面のページが動かないように固定する（iPhoneのSafariでも動かない方式）
+  let easyScrollY = 0;
+  function lockPageScroll() {
+    if (document.body.dataset.pageLocked) return;
+    easyScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    document.body.dataset.pageLocked = "1";
+    Object.assign(document.body.style, { position: "fixed", top: `-${easyScrollY}px`, left: "0", right: "0", width: "100%" });
+  }
+  function unlockPageScroll() {
+    if (!document.body.dataset.pageLocked) return;
+    delete document.body.dataset.pageLocked;
+    Object.assign(document.body.style, { position: "", top: "", left: "", right: "", width: "" });
+    window.scrollTo(0, easyScrollY);
+  }
   function easyShowError(msg) {
     const box = easyEl()?.querySelector(`.easy-page[data-page="${easy.page}"] .easy-error`);
     if (!box) return;
@@ -7466,6 +7647,7 @@
     const m = easyEl();
     m.classList.remove("hidden"); m.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
+    lockPageScroll();
   }
 
   function closeEasyRating() {
@@ -7473,6 +7655,7 @@
     if (!m) return;
     m.classList.add("hidden"); m.setAttribute("aria-hidden", "true");
     document.body.classList.remove("modal-open");
+    unlockPageScroll();
   }
 
   function setupEasyRating() {
@@ -7734,6 +7917,7 @@
     loadOnsenReviews(item.id);
     loadDetailHeroPhoto(item.id);
     hydrateSpringVotes(item);
+    hydrateVisitStats(item.id);
     document.addEventListener("click", (e) => {
       const like = e.target.closest && e.target.closest("#userPhotoStrip .photo-like");
       if (like) { togglePhotoLike(like); return; }
@@ -8871,6 +9055,7 @@
     childBoyAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "男児の年齢制限（歳以下）", def: 12 },
     childGirlAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "女児の年齢制限（歳以下）", def: 12 },
     childBoyGradeLimit: { min: 1, max: 6, itemFormat: "{n}年生", format: "小学{n}年生まで", title: "男児（小学〇年生まで）", def: 6 },
+    visitVoteHour: { min: 0, max: 23, itemFormat: "{n}時", format: "{n}時台", title: "訪問した時間帯", def: 12 },
     easyVisitHour: { min: 0, max: 23, itemFormat: "{n}時", format: "{n}時台", title: "訪問した時間帯", def: 12 },
     childGirlGradeLimit: { min: 1, max: 6, itemFormat: "{n}年生", format: "小学{n}年生まで", title: "女児（小学〇年生まで）", def: 6 }
   };
@@ -8921,7 +9106,7 @@
     wheelRoot.setAttribute("aria-hidden", "true");
     wheelCloseHandler = null;
     // 他のモーダルが開いていなければ、背景のスクロール固定を解除
-    if (!document.querySelector("#modal:not(.hidden), #filterModal:not(.hidden), #feedbackModal:not(.hidden), #areasFilterModal:not(.hidden)")) {
+    if (!document.querySelector("#modal:not(.hidden), #filterModal:not(.hidden), #feedbackModal:not(.hidden), #areasFilterModal:not(.hidden), #easyRatingModal:not(.hidden)")) {
       document.body.classList.remove("modal-open");
     }
   }
@@ -10044,6 +10229,7 @@
     });
     setupNoteAttachEvents();
     setupEasyRating();
+    setupVisitVoteBox();
     $("addAccRoom")?.addEventListener("click", () => addAccRoom());
     $("accRoomRows")?.addEventListener("click", (event) => {
       const del = event.target.closest(".acc-room-del");

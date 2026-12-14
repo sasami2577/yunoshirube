@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261214e">
+<link rel="stylesheet" href="styles.css?v=20261214f">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -406,6 +406,16 @@
 </div>
 <label class="compact-top">混浴可能年齢（歳まで）<select id="filterKidsAge"><option value="">指定しない</option><option value="0">0歳</option><option value="1">1歳</option><option value="2">2歳</option><option value="3">3歳</option><option value="4">4歳</option><option value="5">5歳</option><option value="6">6歳</option><option value="7">7歳</option><option value="8">8歳</option><option value="9">9歳</option><option value="10">10歳</option><option value="11">11歳</option><option value="12">12歳</option></select></label>
 </section>
+
+<section class="form-section"><h3>🧴 アメニティ選択</h3><div class="checks">
+<label><input type="checkbox" class="filter-amenity" value="シャンプーとリンス両方あり">シャンプーとリンス両方あり</label>
+<label><input type="checkbox" class="filter-amenity" value="シャンプーのみあり">シャンプーのみあり</label>
+<label><input type="checkbox" class="filter-amenity" value="リンスインシャンプーあり">リンスインシャンプーあり</label>
+<label><input type="checkbox" class="filter-amenity" value="ボディソープあり">ボディソープあり</label>
+<label><input type="checkbox" class="filter-amenity" value="ドライヤーあり">ドライヤーあり</label>
+<label><input type="checkbox" class="filter-amenity" value="タオル貸し出しあり">タオル貸し出しあり</label>
+<label><input type="checkbox" class="filter-amenity" value="レンタルタオルあり">レンタルタオルあり</label>
+</div></section>
 
 <section class="form-section"><h3>🅿️ 駐車場検索</h3><div class="checks">
 <label><input type="checkbox" id="filterParkingAll">すべて</label>
@@ -1531,8 +1541,8 @@
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナマットの持参</legend>
-<div class="checks">
-<label><input type="radio" name="maleSaunaMatBring" value="不明" checked>不明</label>
+<div class="checks bring-badges">
+<label><input type="radio" name="maleSaunaMatBring" value="不明" checked>🤷🏻‍♀️ 不明</label>
 <label><input type="radio" name="maleSaunaMatBring" value="持参必須">持参必須</label>
 <label><input type="radio" name="maleSaunaMatBring" value="持参推奨">持参推奨</label>
 <label><input type="radio" name="maleSaunaMatBring" value="持参不要">持参不要</label>
@@ -2070,8 +2080,8 @@
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナマットの持参</legend>
-<div class="checks">
-<label><input type="radio" name="femaleSaunaMatBring" value="不明" checked>不明</label>
+<div class="checks bring-badges">
+<label><input type="radio" name="femaleSaunaMatBring" value="不明" checked>🤷🏻‍♀️ 不明</label>
 <label><input type="radio" name="femaleSaunaMatBring" value="持参必須">持参必須</label>
 <label><input type="radio" name="femaleSaunaMatBring" value="持参推奨">持参推奨</label>
 <label><input type="radio" name="femaleSaunaMatBring" value="持参不要">持参不要</label>
@@ -4138,11 +4148,11 @@
 <div id="userInfoGatedContent">
 
 <fieldset class="full"><p class="field-title">🗓 最終訪問日</p>
-<div class="grid two">
+<div class="date-wheel-field" data-date-prefix="lastVisitDate" data-date-title="最終訪問日" data-year-min="2011"><button type="button" class="date-wheel-btn is-empty">日付を選択</button><div class="hidden" style="display:none"><div class="grid two">
 <label>年<select id="lastVisitDateYear"><option value="">--</option><option value="2011">2011</option><option value="2012">2012</option><option value="2013">2013</option><option value="2014">2014</option><option value="2015">2015</option><option value="2016">2016</option><option value="2017">2017</option><option value="2018">2018</option><option value="2019">2019</option><option value="2020">2020</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select></label>
 <label>月<select id="lastVisitDateMonth"><option value="">--</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
 <label>日<select id="lastVisitDateDay"><option value="">--</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select></label>
-</div>
+</div></div></div>
 <div class="checks compact-top">
 <button type="button" class="secondary" data-quickdate-prefix="lastVisitDate" data-quickdate-offset="0">今日</button>
 <button type="button" class="secondary" data-quickdate-prefix="lastVisitDate" data-quickdate-offset="-1">昨日</button>
@@ -4161,6 +4171,34 @@
 <button type="button" class="secondary" data-quickdate-prefix="lastInfoCheckDate" data-quickdate-offset="-1">昨日</button>
 <button type="button" class="secondary" data-quickdate-prefix="lastInfoCheckDate" data-quickdate-offset="-2">一昨日</button>
 </div>
+</fieldset>
+
+<fieldset class="full compact-top" id="visitVoteBox"><legend>🗳 今日の訪問を投票（交通手段・混雑状況）</legend>
+<p class="note-inline">1人1日1回まで投票できます。後日また訪問したときは、もう一度「今日訪問した」ボタンを押して投票してください。「みんなの交通手段」「混雑状況の目安」に反映されます。</p>
+<p class="field-title">🚉 施設までの交通手段</p>
+<div class="easy-choices">
+<label><input type="radio" name="vvTransport" value="自家用車">🚗 自家用車</label>
+<label><input type="radio" name="vvTransport" value="公共交通機関">🚃 公共交通機関</label>
+<label><input type="radio" name="vvTransport" value="タクシー">🚕 タクシー</label>
+<label><input type="radio" name="vvTransport" value="バス（ツアーなど）">🚌 バス（ツアーなど公共交通機関ではないもの）</label>
+<label><input type="radio" name="vvTransport" value="自転車">🚲 自転車</label>
+<label><input type="radio" name="vvTransport" value="徒歩">🚶 徒歩</label>
+<label><input type="radio" name="vvTransport" value="その他">❓ その他</label>
+</div>
+<p class="field-title">🕒 訪問した時間帯</p>
+<button type="button" class="date-wheel-btn is-empty" data-number-id="visitVoteHour">選択してください</button><input id="visitVoteHour" type="hidden">
+<p class="field-title">👥 混雑具合</p>
+<div class="easy-crowd" id="vvCrowd">
+<button type="button" data-crowd="誰もいない" class="crowd-blue">誰もいない</button>
+<button type="button" data-crowd="ゆったり利用できる" class="crowd-green">ゆったり利用できる</button>
+<button type="button" data-crowd="比較的空いている" class="crowd-lime">比較的空いている</button>
+<button type="button" data-crowd="通常程度" class="crowd-yellow">通常程度</button>
+<button type="button" data-crowd="やや混雑" class="crowd-orange">やや混雑</button>
+<button type="button" data-crowd="混雑している" class="crowd-red">混雑している</button>
+<button type="button" data-crowd="入場制限あり" class="crowd-purple">入場制限あり</button>
+</div>
+<button type="button" id="vvSubmit" class="primary">📍 今日訪問した（投票する）</button>
+<p id="vvMsg" class="note-inline hidden"></p>
 </fieldset>
 
 <fieldset class="full compact-top"><legend>✍️ 情報源</legend><div class="checks">
@@ -4246,7 +4284,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261214e"></script>
+<script src="app.js?v=20261214f"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
