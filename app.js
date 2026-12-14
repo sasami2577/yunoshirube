@@ -10613,7 +10613,7 @@
     // ⭐️ 自分の評価（星レーティング）
     // ---------------------------------------------------------
 
-    document.querySelectorAll(".rating-star").forEach((star) => {
+    document.querySelectorAll("#myRatingStars .rating-star").forEach((star) => {
       star.addEventListener("click", () => {
         const targetOnsenId = editingId;
         if (!targetOnsenId) {
