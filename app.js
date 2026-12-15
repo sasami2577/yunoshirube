@@ -4955,7 +4955,7 @@
     if (!Array.isArray(list) || !list.length) return "";
     return `
       <div class="detail-tags">
-        ${list.map((v) => `<span class="badge">${escapeHtml(v)}</span>`).join("")}
+        ${list.map((v) => `<span class="badge${v === "特になし" ? " badge-gray" : ""}">${escapeHtml(v)}</span>`).join("")}
       </div>
     `;
   }
@@ -5589,7 +5589,7 @@
           <div class="detail-gap"></div>
 
           ${detailRow("💳 購入方法", detailTags(item.purchase_method))}
-          ${detailRow("👛 決済方法", detailTags(item.payment))}
+          ${detailRow("👛 決済方法", detailTags(item.payment), "stack")}
 
           <div class="detail-gap"></div>
 
@@ -6459,8 +6459,7 @@
               : ""
           }
           ${additionalHoursText(item.restaurant_additional_hours) ? detailRow("🕒 追加の営業時間（お食事処）", `<span class="nowrap">${escapeHtml(additionalHoursText(item.restaurant_additional_hours))}</span>`) : ""}
-          <p class="field-subtitle">💴 決済方法（お食事処）</p>
-          ${detailTags(item.restaurant_payment) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailRow("💴 決済方法（お食事処）", detailTags(item.restaurant_payment) || `<span class="detail-note-tight">情報がありません。</span>`, "stack")}
           <p class="field-subtitle">🍺 その他の情報</p>
           ${detailTags(item.restaurant_other_info) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${noteBlock(item, "restaurant_note")}
@@ -6510,8 +6509,7 @@
           </div>` : ""}
           <p class="field-subtitle">🛍 売店コーナーの品揃え</p>
           ${detailTags(item.shop_items) || `<p class="detail-note-tight">情報がありません。</p>`}
-          <p class="field-subtitle">💴 決済方法（売店）</p>
-          ${detailTags(item.shop_payment) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailRow("💴 決済方法（売店）", detailTags(item.shop_payment) || `<span class="detail-note-tight">情報がありません。</span>`, "stack")}
           ${noteBlock(item, "shop_note")}
           ` : ""}
           </div>
@@ -6531,8 +6529,7 @@
             ${detailField("🪙 利用料金", item.rest_space_fee_type)}
             ${detailField("別料金", item.rest_space_fee_amount != null ? `${item.rest_space_fee_amount}円` : "")}
           </div>
-          <p class="field-subtitle">🛋 休憩スペースの形式</p>
-          ${detailTags(item.rest_space_type) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailRow("🛋 休憩スペースの形式", detailTags(item.rest_space_type) || `<span class="detail-note-tight">情報がありません。</span>`, "stack")}
           <div class="detail-gap"></div>
           <div class="detail-grid">
             ${detailField("🕒 利用時間（休憩スペース）", item.rest_space_hours_type)}
@@ -6717,7 +6714,7 @@
           ${detailTags(item.parking_conditions) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🅿️ 駐車場の種類</p>
           ${detailTags(item.parking_types) || `<p class="detail-note-tight">情報がありません。</p>`}
-          <p class="field-subtitle">♿️ バリアフリー・大型車対応</p>
+          <p class="field-subtitle">♿️ ﾊﾞﾘｱﾌﾘｰ・大型車対応</p>
           ${detailTags(item.parking_accessible) || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-gap"></div>
           <div class="detail-grid">
