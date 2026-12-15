@@ -603,6 +603,19 @@
     return `<div class="detail-gap"></div>${detailSubhead("🧴 レンタル品")}<p class="field-subtitle">男性</p>${rows(male)}<p class="field-subtitle">女性</p>${rows(female)}`;
   }
 
+  // レンタル品：基本は男女共通（男性欄の内容を女性にも適用）。切り替えたときだけ男女別
+  let rentalSeparate = false;
+  function setRentalMode(separate) {
+    rentalSeparate = !!separate;
+    $("femaleRentalFieldset")?.classList.toggle("shoebox-off", !rentalSeparate);
+    const lg = $("maleRentalLegend");
+    if (lg) lg.textContent = rentalSeparate ? "🧴 レンタル品（男性）" : "🧴 レンタル品（男女共通）";
+    const btn = $("rentalModeBtn");
+    if (btn) btn.textContent = rentalSeparate ? "🔗 男女共通に戻す" : "🔀 男女別に入力する";
+  }
+  function rentalSetsEqual() {
+    return JSON.stringify(collectRentalItems("maleRentalRows")) === JSON.stringify(collectRentalItems("femaleRentalRows"));
+  }
   function collectRentalItems(containerId) {
     const rows = $(containerId);
     if (!rows) return [];
@@ -1697,7 +1710,7 @@
       basin_female: radioValue("femaleBasin"),
       bath_chair_female: radioValue("femaleBathChair"),
       shower_chair_female: radioValue("femaleShowerChair"),
-      rental_items_female: collectRentalItems("femaleRentalRows"),
+      rental_items_female: collectRentalItems(rentalSeparate ? "femaleRentalRows" : "maleRentalRows"),
       dryer_status_female: radioValue("femaleDryerStatus"),
       dryer_count_female: value("femaleDryerCount"),
       dryer_fee_female: radioValue("femaleDryerFee"),
@@ -2944,6 +2957,7 @@
     setRadioValue("femaleBathChair", item.bath_chair_female);
     setRadioValue("femaleShowerChair", item.shower_chair_female);
     populateRentalItems("femaleRentalRows", item.rental_items_female);
+    setRentalMode(!rentalSetsEqual());
     setRadioValue("femaleDryerStatus", item.dryer_status_female);
     setValue("femaleDryerCount", item.dryer_count_female);
     setRadioValue("femaleDryerFee", item.dryer_fee_female);
@@ -3314,7 +3328,7 @@
     }
     setValue("parkingFeeAmount", item.parking_fee_amount);
     if (Array.isArray(item.parking_conditions)) {
-      const knownConditions = ["施設利用者無料", "サービス券あり", "駐車券タイプ", "ナンバー読み取りタイプ"];
+      const knownConditions = ["施設利用者無料", "サービス券あり", "駐車券タイプ", "ナンバー読み取りタイプ", "特になし"];
       document.querySelectorAll('input[name="parkingConditions"]').forEach((el) => {
         el.checked = item.parking_conditions.includes(el.value);
       });
@@ -8128,11 +8142,12 @@
   const AREA_INDICATION_GROUPS = [
     ["筋肉・関節等の痛み", ["筋肉痛", "関節痛", "神経痛", "腰痛", "四十肩・五十肩", "打撲・捻挫", "運動麻痺", "関節リウマチ", "関節拘縮"]],
     ["冷え・血行", ["冷え症", "血行促進", "慢性的な循環器系不全", "動脈硬化症", "高血圧"]],
-    ["疲労・ストレス", ["疲労回復", "健康増進", "自律神経の調整"]],
+    ["疲労・ストレス", ["疲労回復", "健康増進", "自律神経の調整", "病後回復期"]],
+    ["こころ・睡眠", ["不眠症", "うつ状態"]],
     ["消化器系", ["胃腸機能の低下", "食欲不振", "慢性的な消化器症状", "痔疾"]],
-    ["皮膚", ["乾燥肌", "やけど", "切り傷、擦り傷", "慢性的な皮膚疾患", "美肌効果"]],
+    ["皮膚", ["乾燥肌", "やけど", "切り傷、擦り傷", "慢性的な皮膚疾患", "美肌効果", "アトピー皮膚炎"]],
     ["婦人系", ["月経に関連する症状", "慢性的な婦人系症状"]],
-    ["呼吸器系", ["慢性的な呼吸器症状"]],
+    ["呼吸器系", ["慢性的な呼吸器症状", "喘息疾患"]],
     ["代謝性系", ["痛風（高尿酸血症）", "糖尿病", "脂質異常症", "高コレステロール血症"]]
   ];
   const AREA_COLORS = ["無色透明", "白濁", "茶褐色"];
@@ -9930,6 +9945,7 @@
     if (femaleRentalRows) {
       femaleRentalRows.innerHTML = "";
     }
+    setRentalMode(false);
     const bathFeeRows = $("bathFeeRows");
     if (bathFeeRows) {
       bathFeeRows.innerHTML = "";
@@ -10178,6 +10194,26 @@
     });
 
     $("maleAddRental")?.addEventListener("click", () => addRentalRow("maleRentalRows"));
+    $("rentalModeBtn")?.addEventListener("click", () => {
+      if (rentalSeparate) {
+        if (!rentalSetsEqual() && !confirm("女性側のレンタル品は、男性欄（共通）の内容で置き換わります。共通に戻しますか？")) return;
+        // 共通に戻す＝男性欄の内容を共通として使う
+        $("femaleRentalRows").innerHTML = "";
+        collectRentalItems("maleRentalRows").forEach((entry) => {
+          const m = /^(.*)（(\d+)円）$/.exec(entry);
+          addRentalRow("femaleRentalRows", m ? m[1] : entry, m ? m[2] : "", { focus: false });
+        });
+        setRentalMode(false);
+      } else {
+        // 男女別にする＝いまの共通内容を女性欄にも引き継ぐ
+        $("femaleRentalRows").innerHTML = "";
+        collectRentalItems("maleRentalRows").forEach((entry) => {
+          const m = /^(.*)（(\d+)円）$/.exec(entry);
+          addRentalRow("femaleRentalRows", m ? m[1] : entry, m ? m[2] : "", { focus: false });
+        });
+        setRentalMode(true);
+      }
+    });
     $("femaleAddRental")?.addEventListener("click", () => addRentalRow("femaleRentalRows"));
     $("addBathFee")?.addEventListener("click", () => addFeeRow("bathFeeRows"));
     $("addRestaurantAdditionalHours")?.addEventListener("click", () =>

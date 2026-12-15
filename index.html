@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261214i">
+<link rel="stylesheet" href="styles.css?v=20261215a">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -740,8 +740,8 @@
 <button type="button" id="addSpecialCoupon" class="secondary">＋ 追加</button>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🧴 レンタル品（男性）</legend><div id="maleRentalRows"></div><button type="button" id="maleAddRental" class="secondary">＋ レンタル品を追加</button></fieldset>
-<fieldset class="full compact-top"><legend>🧴 レンタル品（女性）</legend><div id="femaleRentalRows"></div><button type="button" id="femaleAddRental" class="secondary">＋ レンタル品を追加</button></fieldset>
+<fieldset class="full compact-top" id="maleRentalFieldset"><legend id="maleRentalLegend">🧴 レンタル品（男女共通）</legend><div class="shoebox-mode-row"><button type="button" id="rentalModeBtn" class="secondary">🔀 男女別に入力する</button><span class="note-inline">基本は男女共通です。男女で違うときだけ切り替えてください。</span></div><div id="maleRentalRows"></div><button type="button" id="maleAddRental" class="secondary">＋ レンタル品を追加</button></fieldset>
+<fieldset class="full compact-top" id="femaleRentalFieldset"><legend>🧴 レンタル品（女性）</legend><div id="femaleRentalRows"></div><button type="button" id="femaleAddRental" class="secondary">＋ レンタル品を追加</button></fieldset>
 
 <label class="full compact-top">その他 割引・優待内容に関する補足事項<textarea id="discountSupplementaryNote" rows="2"></textarea></label>
 
@@ -1139,6 +1139,11 @@
 <label><input type="checkbox" name="indications" value="疲労回復">疲労回復</label>
 <label><input type="checkbox" name="indications" value="健康増進">健康増進</label>
 <label><input type="checkbox" name="indications" value="自律神経の調整">自律神経の調整</label>
+<label><input type="checkbox" name="indications" value="病後回復期">病後回復期</label>
+</div>
+<p class="field-title">こころ・睡眠</p><div class="checks">
+<label><input type="checkbox" name="indications" value="不眠症">不眠症</label>
+<label><input type="checkbox" name="indications" value="うつ状態">うつ状態</label>
 </div>
 <p class="field-title">消化器系</p><div class="checks">
 <label><input type="checkbox" name="indications" value="胃腸機能の低下">胃腸機能の低下</label>
@@ -1152,6 +1157,7 @@
 <label><input type="checkbox" name="indications" value="切り傷、擦り傷">切り傷、擦り傷</label>
 <label><input type="checkbox" name="indications" value="慢性的な皮膚疾患">慢性的な皮膚疾患</label>
 <label><input type="checkbox" name="indications" value="美肌効果">美肌効果</label>
+<label><input type="checkbox" name="indications" value="アトピー皮膚炎">アトピー皮膚炎</label>
 </div>
 <p class="field-title">婦人系</p><div class="checks">
 <label><input type="checkbox" name="indications" value="月経に関連する症状">月経に関連する症状</label>
@@ -1159,6 +1165,7 @@
 </div>
 <p class="field-title">呼吸器系</p><div class="checks">
 <label><input type="checkbox" name="indications" value="慢性的な呼吸器症状">慢性的な呼吸器症状</label>
+<label><input type="checkbox" name="indications" value="喘息疾患">喘息疾患</label>
 </div>
 <p class="field-title">代謝性系</p><div class="checks">
 <label><input type="checkbox" name="indications" value="痛風（高尿酸血症）">痛風（高尿酸血症）</label>
@@ -4095,6 +4102,7 @@
 <label><input type="checkbox" name="parkingConditions" value="サービス券あり">サービス券あり</label>
 <label><input type="checkbox" name="parkingConditions" value="駐車券タイプ">駐車券タイプ</label>
 <label><input type="checkbox" name="parkingConditions" value="ナンバー読み取りタイプ">ナンバー読み取りタイプ</label>
+<label><input type="checkbox" name="parkingConditions" value="特になし">特になし</label>
 <label><input type="checkbox" id="parkingConditionsOtherCheck">その他</label>
 </div>
 <textarea id="parkingConditionsOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
@@ -4284,7 +4292,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261214i"></script>
+<script src="app.js?v=20261215a"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
