@@ -780,3 +780,7 @@ textarea.auto-grow.hidden{display:none}
 
 .detail-tags .badge.badge-gray{background:#e6e3e0;color:#5c554e}
 .detail-info-row.stack .detail-tags{justify-content:flex-start}
+/* 決済方法・休憩スペースの形式：ほかの項目見出し（購入方法など）と同じ文字サイズ・色にそろえる */
+.detail-info-row.stack.stack-tags{gap:8px}
+.detail-info-row.stack.stack-tags .dir-label{color:inherit;font-size:0.875rem;font-weight:inherit;padding:0}
+.detail-info-row.stack.stack-tags .dir-value{padding-top:0}
