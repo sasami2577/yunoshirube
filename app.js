@@ -9601,26 +9601,9 @@
     location.reload();
   }
 
-  // トップページ上部のデザイン切り替え（和モダン／夜の露天風呂）。選んだ内容はこの端末に保存
-  (function setupHeroTheme() {
-    const hero = $("heroSection");
-    if (!hero) return;
-    const apply = (t) => {
-      const theme = t === "night" ? "night" : "wa";
-      hero.classList.toggle("hero-wa", theme === "wa");
-      hero.classList.toggle("hero-night", theme === "night");
-      hero.querySelectorAll(".theme-switch button").forEach((b) => b.classList.toggle("on", b.dataset.theme === theme));
-      // 夜の露天風呂：サイト全体（詳細画面・温泉地まとめ・各ポップアップなど）をダーク表示にする
-      document.documentElement.classList.toggle("theme-night", theme === "night");
-    };
-    let saved = "wa";
-    try { saved = localStorage.getItem("yunoHeroTheme") || "wa"; } catch (e) {}
-    apply(saved);
-    hero.querySelectorAll(".theme-switch button").forEach((b) => b.addEventListener("click", () => {
-      apply(b.dataset.theme);
-      try { localStorage.setItem("yunoHeroTheme", b.dataset.theme); } catch (e) {}
-    }));
-  })();
+  // 以前の「夜の露天風呂」設定が端末に残っていても、和モダンに統一する
+  try { localStorage.removeItem("yunoHeroTheme"); } catch (e) {}
+  document.documentElement.classList.remove("theme-night");
 
   // 「ただいま ロード中…」の表示（「情報を編集する」を押してから編集画面に切り替わるまで）
   function setPageLoading(on) {
