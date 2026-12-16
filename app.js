@@ -4367,7 +4367,7 @@
                     : item.address || item.name;
                 if (!destination) return `<span class="card-action-half"></span>`;
                 const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
-                return `<a href="${escapeHtml(directionsUrl)}" target="_blank" rel="noopener" class="card-action-half card-action-route">🚗 経路を確認する</a>`;
+                return `<a href="${escapeHtml(directionsUrl)}" target="_blank" rel="noopener" class="card-action-half card-action-route" data-onsen-id="${escapeHtml(String(item.id))}" data-onsen-name="${escapeHtml(item.name || "")}">🚗 経路を確認する</a>`;
               })()}
               ${
                 item.lat != null && item.lng != null
@@ -5356,7 +5356,7 @@
           <button type="button" id="detailEasyRate" class="detail-action detail-action-easy">✨ かんたん評価</button>
           ${
             detailDirectionsUrl
-              ? `<a href="${escapeHtml(detailDirectionsUrl)}" target="_blank" rel="noopener" class="detail-action detail-action-route detail-action-push-right">🚗 経路を確認する</a>`
+              ? `<a href="${escapeHtml(detailDirectionsUrl)}" target="_blank" rel="noopener" class="detail-action detail-action-route detail-action-push-right" data-onsen-id="${escapeHtml(String(item.id))}" data-onsen-name="${escapeHtml(item.name || "")}">🚗 経路を確認する</a>`
               : ""
           }
         </div>
@@ -7906,6 +7906,51 @@
       box.innerHTML = "";
     });
   }
+
+  // ---------------------------------------------------------
+  // 「経路を確認する」でGoogleマップへ移動 → サイトに戻ってきたときに、かんたん評価をお願いするポップアップ
+  // ---------------------------------------------------------
+  const VISIT_PROMPT_KEY = "yunoVisitPrompt";
+  const visitPromptEl = () => $("visitPromptModal");
+  function maybeShowVisitPrompt() {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(VISIT_PROMPT_KEY) || "null"); } catch (e) { data = null; }
+    if (!data || !data.id) return;
+    const age = Date.now() - Number(data.ts || 0);
+    if (age > 24 * 3600 * 1000) { try { localStorage.removeItem(VISIT_PROMPT_KEY); } catch (e) {} return; }
+    if (age < 8000) return; // まだ移動していない（すぐ戻ってきた）場合は出さない
+    const m = visitPromptEl();
+    if (!m || !m.classList.contains("hidden")) return;
+    if (easyEl() && !easyEl().classList.contains("hidden")) return;
+    try { localStorage.removeItem(VISIT_PROMPT_KEY); } catch (e) {}
+    m.dataset.onsenId = String(data.id);
+    $("visitPromptName").textContent = data.name || "この施設";
+    m.classList.remove("hidden"); m.setAttribute("aria-hidden", "false");
+  }
+  function closeVisitPrompt() {
+    const m = visitPromptEl();
+    if (!m) return;
+    m.classList.add("hidden"); m.setAttribute("aria-hidden", "true");
+  }
+  document.addEventListener("click", async (event) => {
+    const route = event.target.closest && event.target.closest("a.card-action-route, a.detail-action-route");
+    if (route && route.dataset.onsenId) {
+      try { localStorage.setItem(VISIT_PROMPT_KEY, JSON.stringify({ id: route.dataset.onsenId, name: route.dataset.onsenName || "", ts: Date.now() })); } catch (e) {}
+      return;
+    }
+    if (event.target.closest && event.target.closest("#visitPromptClose, #visitPromptX")) { closeVisitPrompt(); return; }
+    if (event.target.closest && event.target.closest("#visitPromptGo")) {
+      const id = visitPromptEl()?.dataset.onsenId;
+      closeVisitPrompt();
+      if (!id) return;
+      const item = await fetchItemById(id);
+      if (item) openEasyRating(item);
+    }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") maybeShowVisitPrompt(); });
+  window.addEventListener("pageshow", () => setTimeout(maybeShowVisitPrompt, 300));
+  window.addEventListener("focus", () => setTimeout(maybeShowVisitPrompt, 300));
+  setTimeout(maybeShowVisitPrompt, 1500);
 
   async function showDetail(id) {
     const listView = $("listView");

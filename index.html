@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261216a">
+<link rel="stylesheet" href="styles.css?v=20261216d">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -175,6 +175,18 @@
 </div>
 </div>
 
+
+<div id="visitPromptModal" class="hidden" aria-hidden="true">
+<div class="dialog visit-prompt-dialog" role="dialog" aria-modal="true" aria-labelledby="visitPromptTitle">
+<button id="visitPromptX" class="close" type="button" aria-label="閉じる">×</button>
+<p id="visitPromptTitle" class="visit-prompt-main">実際に「<span id="visitPromptName"></span>」に訪問されましたか？<br>もしよろしければかんたんな評価をお願い致します🙇🏻‍♀️</p>
+<p class="visit-prompt-sub">温泉詳細画面からも ✨ かんたん評価 を行うこともできます</p>
+<div class="visit-prompt-actions">
+<button id="visitPromptGo" type="button" class="primary">✨ かんたん評価をする</button>
+<button id="visitPromptClose" type="button" class="secondary">閉じる</button>
+</div>
+</div>
+</div>
 
 <div id="easyRatingModal" class="hidden" aria-hidden="true">
 <div class="dialog easy-dialog" role="dialog" aria-modal="true" aria-labelledby="easyTitle">
@@ -4292,7 +4304,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261216a"></script>
+<script src="app.js?v=20261216d"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
