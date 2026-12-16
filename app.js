@@ -2249,7 +2249,7 @@
     const list = Array.isArray(item.spring_ph_nature) ? item.spring_ph_nature : [];
     const natures = list.includes("不明") ? ["不明"] : SPRING_PH_NATURES.filter((n) => list.includes(n));
     const chips = natures.map(phChip).join('<span class="ph-sep">〜</span>');
-    return `${num ? `<span class="ph-num">${num}</span>` : ""}${chips}`;
+    return `<span class="ph-wrap">${num ? `<span class="ph-num">${num}</span>` : ""}<span class="ph-chips">${chips}</span></span>`;
   }
   function springPhDisplay(item) {
     const num = item.spring_ph !== null && item.spring_ph !== undefined && item.spring_ph !== "" ? String(item.spring_ph) : "";
@@ -8388,7 +8388,7 @@
       [lo, hi].forEach((x) => { const n = x === null ? "" : phNatureOf(x); if (n && !natures.includes(n)) natures.push(n); });
       natures.sort((p, q) => SPRING_PH_NATURES.indexOf(p) - SPRING_PH_NATURES.indexOf(q));
       const chips = natures.map(phChip).join('<span class="ph-sep">〜</span>');
-      rows.push(line("🚰 pH値", `<span class="ph-num">${escapeHtml(ph)}</span>${chips}`));
+      rows.push(line("🚰 pH値", `<span class="ph-wrap"><span class="ph-num">${escapeHtml(ph)}</span><span class="ph-chips">${chips}</span></span>`));
     }
 
     const count = areaNumberOrNull(area.source_count);

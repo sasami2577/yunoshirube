@@ -834,3 +834,14 @@ textarea.auto-grow.hidden{display:none}
 .ph-num{font-weight:800;margin-right:8px}
 .ph-sep{margin:0 4px;font-weight:800;color:#807972}
 .area-info-line-value .ph-num{margin-right:0}
+
+/* pH値：数値とバッジを中央にそろえ、数値とバッジの間は広め・バッジ間の「〜」は狭めに */
+.ph-wrap{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px}
+.ph-chips{display:inline-flex;align-items:center;gap:0}
+.ph-chips .ph-sep{margin:0 2px}
+.ph-wrap .ph-num{margin-right:0;line-height:1}
+.ph-chip{display:inline-flex;align-items:center}
+/* 温泉地情報：行の上下をコンパクトに */
+.area-info-line{padding:3px 0}
+.area-info-line-value,.area-info-line-label{line-height:1.4}
+.area-info-line-value .area-info-tag{padding:1px 9px}
