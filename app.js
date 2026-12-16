@@ -4234,7 +4234,7 @@
     const filterActive = window.__activeFacetFilters != null;
     const statusEl = $("status");
     if (statusEl) {
-      statusEl.innerHTML = `現在 ${filtered.length}件の施設を表示中です （🔎 絞り込み検索　${filterActive ? "起動中" : "解除中"}）`;
+      statusEl.innerHTML = `現在 ${filtered.length}件の施設を表示中です （<span class="filter-mark ${filterActive ? "on" : "off"}">🔎 絞り込み検索　${filterActive ? "起動中" : "解除中"}</span>）`;
       statusEl.className = "status ok";
     }
 
@@ -9577,7 +9577,20 @@
     location.reload();
   }
 
-  async function loadAll() {
+  // 画面のロード中は「ただいま ロード中…」を表示（登録／更新ボタンのあとの再読み込みでは出さない）
+  function setPageLoading(on) {
+    const el = $("pageLoading");
+    if (!el) return;
+    el.classList.toggle("hidden", !on);
+    el.setAttribute("aria-hidden", on ? "false" : "true");
+  }
+  setTimeout(() => setPageLoading(false), 20000); // 念のため（通信が止まっても画面を塞がない）
+  async function loadAll(opts) {
+    const silent = !!(opts && opts.silent);
+    if (!silent) setPageLoading(true);
+    try { await loadAllInner(); } finally { setPageLoading(false); }
+  }
+  async function loadAllInner() {
     setStatus("温泉一覧を読み込んでいます…");
     updateMigrateBanner();
 
@@ -9907,7 +9920,7 @@
         editingId = null;
         resetForm();
         closeModal();
-        await loadAll();
+        await loadAll({ silent: true });
 
         if (isEditing) {
           await showDetail(targetId);
@@ -9927,7 +9940,7 @@
         // 新規登録時のみ、失敗しても入力内容をローカルへ退避
         try {
           addLocalData(item);
-          await loadAll();
+          await loadAll({ silent: true });
         } catch (_) {}
       }
 
