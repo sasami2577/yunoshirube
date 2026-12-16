@@ -9601,6 +9601,25 @@
     location.reload();
   }
 
+  // トップページ上部のデザイン切り替え（和モダン／夜の露天風呂）。選んだ内容はこの端末に保存
+  (function setupHeroTheme() {
+    const hero = $("heroSection");
+    if (!hero) return;
+    const apply = (t) => {
+      const theme = t === "night" ? "night" : "wa";
+      hero.classList.toggle("hero-wa", theme === "wa");
+      hero.classList.toggle("hero-night", theme === "night");
+      hero.querySelectorAll(".theme-switch button").forEach((b) => b.classList.toggle("on", b.dataset.theme === theme));
+    };
+    let saved = "wa";
+    try { saved = localStorage.getItem("yunoHeroTheme") || "wa"; } catch (e) {}
+    apply(saved);
+    hero.querySelectorAll(".theme-switch button").forEach((b) => b.addEventListener("click", () => {
+      apply(b.dataset.theme);
+      try { localStorage.setItem("yunoHeroTheme", b.dataset.theme); } catch (e) {}
+    }));
+  })();
+
   // 「ただいま ロード中…」の表示（「情報を編集する」を押してから編集画面に切り替わるまで）
   function setPageLoading(on) {
     const el = $("pageLoading");

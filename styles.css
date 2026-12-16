@@ -845,3 +845,39 @@ textarea.auto-grow.hidden{display:none}
 .area-info-line{padding:3px 0}
 .area-info-line-value,.area-info-line-label{line-height:1.4}
 .area-info-line-value .area-info-tag{padding:1px 9px}
+
+/* ===== トップページ上部のデザイン（和モダン／夜の露天風呂） ===== */
+.hero-corner{position:absolute;top:10px;right:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:1}
+.hero-corner .app-version{position:static}
+.theme-switch{display:inline-flex;background:#0000001a;border-radius:99px;padding:2px}
+.theme-switch button{border:none;background:transparent;font-size:.6875rem;font-weight:800;padding:4px 10px;border-radius:99px;cursor:pointer;color:inherit;opacity:.65}
+.theme-switch button.on{background:#fff;color:#4a2c14;opacity:1;box-shadow:0 1px 4px #0002}
+.hero.hero-wa,.hero.hero-night{padding:44px 22px 8px}
+.hero.hero-wa h1,.hero.hero-night h1{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:800;font-size:min(1.3125rem,5.4vw);line-height:1.5;margin:0 0 8px;letter-spacing:.02em;white-space:nowrap}
+.hero.hero-wa p.sub-copy,.hero.hero-night p.sub-copy{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500;font-size:.8125rem;letter-spacing:.08em;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.hero.hero-wa p.sub-copy:before,.hero.hero-night p.sub-copy:before{content:"";width:22px;height:1px;flex:none}
+/* 和モダン */
+.hero.hero-wa{background:radial-gradient(circle at 85% 8%,#fff 0,#fff0 38%),linear-gradient(160deg,#f3e6d8,#fbf7f2)}
+.hero.hero-wa h1{color:#4a2c14}
+.hero.hero-wa h1 em{font-style:normal;background:linear-gradient(transparent 68%,#f6d27a 68%)}
+.hero.hero-wa p.sub-copy{color:#7a6652}.hero.hero-wa p.sub-copy:before{background:#b0793f}
+.hero.hero-wa .app-version{color:#a08a74}
+.hero.hero-wa .hero-add-button{background:linear-gradient(135deg,#8a5224,#6f3f19)}
+/* 夜の露天風呂 */
+.hero.hero-night{background:radial-gradient(circle at 80% 0,#3b4a63 0,#0000 55%),linear-gradient(170deg,#1e2433,#2b2430)}
+.hero.hero-night h1{color:#fff3dc;text-shadow:0 2px 12px #0006}
+.hero.hero-night p.sub-copy{color:#e0c48c}.hero.hero-night p.sub-copy:before{background:#e0c48c}
+.hero.hero-night .app-version{color:#8d93a6}
+.hero.hero-night .facility-count{color:#cfd3e0}
+.hero.hero-night .facility-count #facilityCount{color:#ffe3a6}
+.hero.hero-night .hero-add-button{background:linear-gradient(135deg,#d8a24a,#b97d2c);color:#2a1a08}
+.hero.hero-night input{background:#ffffff26;border-color:#ffffff59;color:#fff}
+.hero.hero-night input::placeholder{color:#ffffffa6}
+.hero.hero-night .theme-switch{background:#ffffff26}.hero.hero-night .theme-switch button{color:#fff}
+.hero.hero-night .theme-switch button.on{color:#2a1a08}
+.hero.hero-night .info-disclaimer-box{background:#ffffff1f;border-color:#e0c48c66;color:#f2e6c9}
+.hero.hero-wa,.hero.hero-night{padding-top:72px}
+.hero.hero-wa h1 em,.hero.hero-night h1 em{font-style:normal}
+.hero-corner{flex-direction:row;align-items:center;gap:10px;top:14px}
+.hero-corner{flex-direction:column;align-items:flex-end;gap:6px;top:12px}
+.hero.hero-wa,.hero.hero-night{padding-top:82px}
