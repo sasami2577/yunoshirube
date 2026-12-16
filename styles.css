@@ -881,3 +881,12 @@ textarea.auto-grow.hidden{display:none}
 .hero-corner{flex-direction:row;align-items:center;gap:10px;top:14px}
 .hero-corner{flex-direction:column;align-items:flex-end;gap:6px;top:12px}
 .hero.hero-wa,.hero.hero-night{padding-top:82px}
+
+/* ===== 夜の露天風呂：サイト全体のダーク表示（色を反転して暗くする方式） ===== */
+html.theme-night{background:#f8f6f5;filter:invert(1) hue-rotate(180deg) brightness(.92)}
+/* 写真・地図・広告などは、色が変わらないように反転を打ち消す */
+html.theme-night img,html.theme-night video,html.theme-night iframe,html.theme-night canvas,
+html.theme-night .leaflet-container .leaflet-tile-pane,html.theme-night .maplibregl-canvas,
+html.theme-night ins,html.theme-night [style*="background-image"],html.theme-night .hero-banner{filter:invert(1) hue-rotate(180deg)}
+/* トップの上部は、もともと夜用に作った配色なので、反転を打ち消して元の見た目に戻す */
+html.theme-night .hero.hero-night{filter:invert(1) hue-rotate(180deg)}
