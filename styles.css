@@ -817,3 +817,20 @@ textarea.auto-grow.hidden{display:none}
 .area-info-line-label{font-size:0.875rem;font-weight:800;color:#403730;white-space:nowrap}
 .area-info-line-value{font-size:0.875rem;font-weight:800;text-align:right;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;min-width:0}
 .area-info-line-value .area-info-tags{justify-content:flex-end}
+
+/* pH値の性質バッジ */
+.ph-badges{display:flex;flex-wrap:wrap;gap:8px}
+.ph-badges label{position:relative;margin:0;padding:8px 14px;border-radius:999px;border:2px solid transparent;font-weight:800;font-size:.8125rem;cursor:pointer;display:inline-flex}
+.ph-badges input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.ph-badges label:has(input:disabled){opacity:.4;cursor:not-allowed}
+.ph-badges label:has(input:checked){border-color:#d93025}
+.ph-badges label:has(input[value="アルカリ性"]){background:#cfe0ff;color:#1d4ed8}
+.ph-badges label:has(input[value="弱アルカリ性"]){background:#d4f0fb;color:#0b6f93}
+.ph-badges label:has(input[value="中性"]){background:#d6f3dc;color:#1f7a3d}
+.ph-badges label:has(input[value="弱酸性"]){background:#ffe0bd;color:#b45309}
+.ph-badges label:has(input[value="酸性"]){background:#ffd3e3;color:#be185d}
+.ph-badges label:has(input[value="不明"]){background:#e6e3e0;color:#5c554e}
+.ph-chip.ph-blue{background:#cfe0ff;color:#1d4ed8}.ph-chip.ph-sky{background:#d4f0fb;color:#0b6f93}.ph-chip.ph-green{background:#d6f3dc;color:#1f7a3d}.ph-chip.ph-orange{background:#ffe0bd;color:#b45309}.ph-chip.ph-pink{background:#ffd3e3;color:#be185d}.ph-chip.ph-gray{background:#e6e3e0;color:#5c554e}
+.ph-num{font-weight:800;margin-right:8px}
+.ph-sep{margin:0 4px;font-weight:800;color:#807972}
+.area-info-line-value .ph-num{margin-right:0}

@@ -2231,6 +2231,26 @@
     // アルカリ性 → 酸性 の順に並べ、2つなら「アルカリ性〜中性」のように表示する
     return SPRING_PH_NATURES.filter((n) => list.includes(n)).join("〜");
   }
+  const PH_CLASS = { "アルカリ性": "ph-blue", "弱アルカリ性": "ph-sky", "中性": "ph-green", "弱酸性": "ph-orange", "酸性": "ph-pink", "不明": "ph-gray" };
+  const phChip = (n) => `<span class="usage-chip ph-chip ${PH_CLASS[n] || "ph-gray"}">${escapeHtml(n)}</span>`;
+  // 数値からの区分（温泉の分類：酸性 pH3未満／弱酸性 3以上6未満／中性 6以上7.5未満／弱アルカリ性 7.5以上8.5未満／アルカリ性 8.5以上）
+  function phNatureOf(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return "";
+    if (n < 3) return "酸性";
+    if (n < 6) return "弱酸性";
+    if (n < 7.5) return "中性";
+    if (n < 8.5) return "弱アルカリ性";
+    return "アルカリ性";
+  }
+  // 詳細：「7.2　［中性］」のように、数値とバッジを並べる
+  function springPhHtml(item) {
+    const num = item.spring_ph !== null && item.spring_ph !== undefined && item.spring_ph !== "" ? escapeHtml(String(item.spring_ph)) : "";
+    const list = Array.isArray(item.spring_ph_nature) ? item.spring_ph_nature : [];
+    const natures = list.includes("不明") ? ["不明"] : SPRING_PH_NATURES.filter((n) => list.includes(n));
+    const chips = natures.map(phChip).join('<span class="ph-sep">〜</span>');
+    return `${num ? `<span class="ph-num">${num}</span>` : ""}${chips}`;
+  }
   function springPhDisplay(item) {
     const num = item.spring_ph !== null && item.spring_ph !== undefined && item.spring_ph !== "" ? String(item.spring_ph) : "";
     const nature = springPhNatureText(item.spring_ph_nature);
@@ -4823,7 +4843,7 @@
       const html = list && list.length
         ? `<div class="detail-tags">${list.map((v) => `<span class="badge vote-badge">${escapeHtml(v.value)}　${v.count}人</span>`).join("")}</div>`
         : detailTags(item[cfg.legacy]);
-      return detailRow(cfg.label, html);
+      return detailRow(cfg.label, html, kind === "texture" ? "stack stack-tags" : "");
     }).join("");
   }
 
@@ -5729,7 +5749,7 @@
           <div class="detail-rows">
             ${detailRowT("🌡 泉温", item.spring_temperature != null && item.spring_temperature !== "" ? `${item.spring_temperature}℃` : "")}
             ${detailRowT("🌡 源泉温度", item.source_temperature != null && item.source_temperature !== "" ? `${item.source_temperature}℃` : "")}
-            ${detailRowT("🚰 pH値", springPhDisplay(item))}
+            ${detailRow("🚰 pH値", springPhHtml(item))}
             ${detailRowT("♨️ 源泉名・温泉地名", item.spring_source_name)}
             ${detailRowT("♨️ 開湯年", item.spring_open_year)}
           </div>
@@ -8361,7 +8381,15 @@
     const temp = areaRangeText(area.spring_temp_min, area.spring_temp_max, "℃", 0, !!area.spring_temp_min_unknown);
     const ph = areaRangeText(area.spring_ph_min, area.spring_ph_max, "", "ph", !!area.spring_ph_min_unknown);
     if (temp) rows.push(line("🌡 泉温", escapeHtml(temp)));
-    if (ph) rows.push(line("🚰 pH値", escapeHtml(ph)));
+    if (ph) {
+      const los = [areaNumberOrNull(area.spring_ph_min), areaNumberOrNull(area.spring_ph_max)].filter((x) => x !== null);
+      const lo = los.length ? Math.min(...los) : null, hi = los.length ? Math.max(...los) : null;
+      const natures = [];
+      [lo, hi].forEach((x) => { const n = x === null ? "" : phNatureOf(x); if (n && !natures.includes(n)) natures.push(n); });
+      natures.sort((p, q) => SPRING_PH_NATURES.indexOf(p) - SPRING_PH_NATURES.indexOf(q));
+      const chips = natures.map(phChip).join('<span class="ph-sep">〜</span>');
+      rows.push(line("🚰 pH値", `<span class="ph-num">${escapeHtml(ph)}</span>${chips}`));
+    }
 
     const count = areaNumberOrNull(area.source_count);
     if (area.source_count_unknown) rows.push(line("♨️ 源泉数", "不詳"));
