@@ -8018,7 +8018,7 @@
       location.hash = "";
     });
 
-    $("detailEdit")?.addEventListener("click", () => {
+    $("detailEdit")?.addEventListener("click", async () => {
       editingId = item.id;
 
       const draft = getDraft();
@@ -8041,6 +8041,10 @@
         }
       }
 
+      // 編集画面に切り替わるまでの間、「ロード中」を表示する（先に画面へ描画させてから重い処理を行う）
+      setPageLoading(true);
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 30)));
+      try {
       if (!resumed) {
         resetForm();
         populateForm(item);
@@ -8062,6 +8066,10 @@
 
       const submitButton = document.querySelector('#form button[type="submit"]');
       if (submitButton) submitButton.textContent = "更新する";
+      } finally {
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+        setPageLoading(false);
+      }
     });
 
     $("detailEasyRate")?.addEventListener("click", () => openEasyRating(item));
@@ -9577,7 +9585,7 @@
     location.reload();
   }
 
-  // 画面のロード中は「ただいま ロード中…」を表示（登録／更新ボタンのあとの再読み込みでは出さない）
+  // 「ただいま ロード中…」の表示（「情報を編集する」を押してから編集画面に切り替わるまで）
   function setPageLoading(on) {
     const el = $("pageLoading");
     if (!el) return;
@@ -9585,10 +9593,8 @@
     el.setAttribute("aria-hidden", on ? "false" : "true");
   }
   setTimeout(() => setPageLoading(false), 20000); // 念のため（通信が止まっても画面を塞がない）
-  async function loadAll(opts) {
-    const silent = !!(opts && opts.silent);
-    if (!silent) setPageLoading(true);
-    try { await loadAllInner(); } finally { setPageLoading(false); }
+  async function loadAll() {
+    await loadAllInner();
   }
   async function loadAllInner() {
     setStatus("温泉一覧を読み込んでいます…");
@@ -9920,7 +9926,7 @@
         editingId = null;
         resetForm();
         closeModal();
-        await loadAll({ silent: true });
+        await loadAll();
 
         if (isEditing) {
           await showDetail(targetId);
@@ -9940,7 +9946,7 @@
         // 新規登録時のみ、失敗しても入力内容をローカルへ退避
         try {
           addLocalData(item);
-          await loadAll({ silent: true });
+          await loadAll();
         } catch (_) {}
       }
 

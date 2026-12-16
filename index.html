@@ -39,7 +39,7 @@
 })();
 </script>
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
-<link rel="stylesheet" href="styles.css?v=20261216e">
+<link rel="stylesheet" href="styles.css?v=20261216f">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -51,7 +51,7 @@
   </div>
 </header>
 <section class="hero" id="heroSection">
-  <span class="app-version" id="appVersion">Ver.1.00</span>
+  <span class="app-version" id="appVersion">Ver.1.01</span>
   <h1>行きたい温泉・サウナを探そう。</h1>
   <p>全国の温泉施設を、みんなで記録・共有。</p>
   <p class="facility-count">現在 登録されている施設数　<span id="facilityCount">読み込み中…</span><span class="count-unit">件</span><br>ご協力いただきありがとうございます🙇🏻‍♀️</p>
@@ -177,7 +177,7 @@
 </div>
 
 
-<div id="pageLoading" aria-live="polite"><div class="page-loading-box"><p class="pl-emoji">🙇🏻‍♀️</p><p class="pl-text">ただいま ロード中…</p></div></div>
+<div id="pageLoading" class="hidden" aria-hidden="true" aria-live="polite"><div class="page-loading-box"><p class="pl-emoji">🙇🏻‍♀️</p><p class="pl-text">ただいま ロード中…</p></div></div>
 
 <div id="visitPromptModal" class="hidden" aria-hidden="true">
 <div class="dialog visit-prompt-dialog" role="dialog" aria-modal="true" aria-labelledby="visitPromptTitle">
@@ -4307,7 +4307,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261216e"></script>
+<script src="app.js?v=20261216f"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
