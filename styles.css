@@ -879,3 +879,15 @@ textarea.auto-grow.hidden{display:none}
 .osm-badges label:has(input[value="高張性"]){background:#cfe0ff;color:#1d4ed8}
 /* 数値の位置がそろうよう、pH・泉温のバッジは同じ幅（中央寄せ）にする */
 .ph-chips .usage-chip{min-width:106px;justify-content:center;text-align:center}
+
+/* 備考欄などの添付画像：1枚=全幅／2〜4枚=幅に合わせて全部表示／5枚以上=4枚のときと同じ大きさで横スライド */
+.note-images{display:grid!important;gap:6px!important;flex-wrap:nowrap!important}
+.note-images .note-img{width:100%!important;height:auto!important;aspect-ratio:1/1;min-height:0!important}
+.note-images.cnt-1{grid-template-columns:1fr}
+.note-images.cnt-1 .note-img{aspect-ratio:auto;background:transparent}
+.note-images.cnt-1 .note-img img{width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:10px}
+.note-images.cnt-2{grid-template-columns:repeat(2,1fr)}
+.note-images.cnt-3{grid-template-columns:repeat(3,1fr)}
+.note-images.cnt-4{grid-template-columns:repeat(4,1fr)}
+.note-images.cnt-more{display:flex!important;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.note-images.cnt-more .note-img{flex:none;width:calc((100% - 18px)/4)!important;scroll-snap-align:start}

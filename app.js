@@ -7224,7 +7224,7 @@
   //  ・保存先：onsen_database.note_images（jsonb：{ 列名: [画像URL, …] }）。他の項目と同じく管理者の承認後に反映
   // ---------------------------------------------------------
   const NOTE_FIELD_COLS = {"hoursNote": "hours_note", "closedDayPatternNote": "closed_day_pattern_note", "closedDaysNote": "closed_days_note", "disabilityFeeNote": "disability_fee_note", "discountSupplementaryNote": "discount_supplementary_note", "priceNote": "price_note", "maleBathNote": "bath_note_male", "femaleBathNote": "bath_note_female", "springUsageNote": "spring_usage_note", "springOpenYearNote": "spring_open_year_note", "childMixedBathingNote": "child_mixed_bathing_note", "usageNoticeNote": "usage_notice_note", "maleSaunaLoylyIntervalNote": "sauna_loyly_interval_note_male", "maleSaunaLoylyNote": "sauna_loyly_note_male", "maleSaunaRoomNote": "sauna_room_note_male", "maleColdBathNote": "cold_bath_note_male", "maleToriToiOtherNote": "tori_toi_other_note_male", "maleOutdoorIndoorNote": "outdoor_indoor_note_male", "femaleSaunaLoylyIntervalNote": "sauna_loyly_interval_note_female", "femaleSaunaLoylyNote": "sauna_loyly_note_female", "femaleSaunaRoomNote": "sauna_room_note_female", "femaleColdBathNote": "cold_bath_note_female", "femaleToriToiOtherNote": "tori_toi_other_note_female", "femaleOutdoorIndoorNote": "outdoor_indoor_note_female", "maleShowerNote": "shower_note_male", "maleAmenityNote": "amenity_note_male", "femaleShowerNote": "shower_note_female", "femaleAmenityNote": "amenity_note_female", "maleLockerNote": "locker_note_male", "maleShoeboxNote": "shoebox_note_male", "femaleLockerNote": "locker_note_female", "femaleShoeboxNote": "shoebox_note_female", "pbNote": "private_bath_note", "toiletBarrierFreeNote": "toilet_barrier_free_note", "restaurantNote": "restaurant_note", "vendingMachineNote": "vending_machine_note", "shopNote": "shop_note", "afterBathServiceNote": "afterbath_service_note", "restSpaceNote": "rest_space_note", "massageNote": "massage_note", "coworkingNote": "coworking_note", "accNote": "accommodation_note", "otherFacilityNote": "other_facility_note", "parkingNote": "parking_note", "note": "note"};
-  const NOTE_IMG_MAX = 3;
+  const NOTE_IMG_MAX = 10;
   let noteImageState = {}; // 列名 -> [{ url?, file?, preview? }]
 
   function initNoteAttachments() {
@@ -7339,7 +7339,8 @@
     const urls = item && item.note_images && Array.isArray(item.note_images[col]) ? item.note_images[col] : [];
     const safe = urls.filter((u) => /^https?:\/\//i.test(String(u)));
     if (!safe.length) return "";
-    return `<div class="note-images">${safe.map((u) => `<button type="button" class="note-img" data-url="${escapeHtml(u)}"><img src="${escapeHtml(u)}" alt="備考の画像" loading="lazy"></button>`).join("")}</div>`;
+    const cnt = safe.length >= 5 ? "more" : String(safe.length);
+    return `<div class="note-images cnt-${cnt}">${safe.map((u) => `<button type="button" class="note-img" data-url="${escapeHtml(u)}"><img src="${escapeHtml(u)}" alt="備考の画像" loading="lazy"></button>`).join("")}</div>`;
   }
   function noteBlock(item, col) {
     const text = item && item[col] ? `<p class="detail-note">${escapeHtml(item[col])}</p>` : "";
