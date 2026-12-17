@@ -866,3 +866,16 @@ textarea.auto-grow.hidden{display:none}
 .hero-corner{flex-direction:column;align-items:flex-end;gap:6px;top:12px}
 .hero.hero-wa,.hero.hero-night{padding-top:82px}
 .hero.hero-wa{padding-top:50px}
+
+/* 泉温の分類バッジ・浸透圧バッジ */
+.temp-chip.tp-sky{background:#d4f0fb;color:#0b6f93}.temp-chip.tp-green{background:#d6f3dc;color:#1f7a3d}.temp-chip.tp-yellow{background:#fff0b3;color:#8a6a00}.temp-chip.tp-orange{background:#ffe0bd;color:#b45309}
+.osm-chip.osm-red{background:#ffd6d2;color:#b3261e}.osm-chip.osm-yellow{background:#fff0b3;color:#8a6a00}.osm-chip.osm-blue{background:#cfe0ff;color:#1d4ed8}
+.osm-badges{display:flex;flex-wrap:wrap;gap:8px}
+.osm-badges label{position:relative;margin:0;padding:8px 14px;border-radius:999px;border:2px solid transparent;font-weight:800;font-size:.8125rem;cursor:pointer;display:inline-flex}
+.osm-badges input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.osm-badges label:has(input:checked){border-color:#d93025}
+.osm-badges label:has(input[value="低張性"]){background:#ffd6d2;color:#b3261e}
+.osm-badges label:has(input[value="等張性"]){background:#fff0b3;color:#8a6a00}
+.osm-badges label:has(input[value="高張性"]){background:#cfe0ff;color:#1d4ed8}
+/* 数値の位置がそろうよう、pH・泉温のバッジは同じ幅（中央寄せ）にする */
+.ph-chips .usage-chip{min-width:106px;justify-content:center;text-align:center}

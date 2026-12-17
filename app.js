@@ -1276,6 +1276,7 @@
       source_temperature: numberValue("sourceTemperature"),
       spring_ph: numberValue("springPh"),
       spring_ph_nature: checkedValues("springPhNature"),
+      spring_osmotic: (checkedValues("springOsmotic")[0] || null),
       spring_source_name: value("springSourceName"),
       spring_open_year: numberValue("springOpenYear"),
       spring_open_year_note: value("springOpenYearNote"),
@@ -2224,6 +2225,34 @@
   document.querySelectorAll('input[name="springPhNature"]').forEach((box) => {
     box.addEventListener("change", () => updateSpringPhNatureUI(box));
   });
+  // 浸透圧：1つだけ選択（もう一度押すと解除）
+  document.querySelectorAll('input[name="springOsmotic"]').forEach((box) => {
+    box.addEventListener("change", () => {
+      if (box.checked) document.querySelectorAll('input[name="springOsmotic"]').forEach((o) => { if (o !== box) o.checked = false; });
+    });
+  });
+  const OSM_CLASS = { "低張性": "osm-red", "等張性": "osm-yellow", "高張性": "osm-blue" };
+  const osmChip = (n) => `<span class="usage-chip osm-chip ${OSM_CLASS[n] || ""}">${escapeHtml(n)}</span>`;
+
+  // 泉温の分類（温泉法の区分）：25℃未満 冷鉱泉／25〜34℃未満 低温泉／34〜42℃未満 温泉／42℃以上 高温泉
+  function tempNatureOf(v) {
+    const n = Number(v);
+    if (v === null || v === undefined || v === "" || !Number.isFinite(n)) return "";
+    if (n < 25) return "冷鉱泉";
+    if (n < 34) return "低温泉";
+    if (n < 42) return "温泉";
+    return "高温泉";
+  }
+  const TEMP_CLASS = { "冷鉱泉": "tp-sky", "低温泉": "tp-green", "温泉": "tp-yellow", "高温泉": "tp-orange" };
+  const TEMP_ORDER = ["冷鉱泉", "低温泉", "温泉", "高温泉"];
+  const tempChip = (n) => `<span class="usage-chip temp-chip ${TEMP_CLASS[n] || ""}">${escapeHtml(n)}</span>`;
+  // 数値＋バッジ（範囲のときは、両端の区分を「〜」でつなぐ）
+  function tempValueHtml(numText, values) {
+    const natures = [];
+    values.forEach((v) => { const n = tempNatureOf(v); if (n && !natures.includes(n)) natures.push(n); });
+    natures.sort((p, q) => TEMP_ORDER.indexOf(p) - TEMP_ORDER.indexOf(q));
+    return `<span class="ph-wrap"><span class="ph-num">${escapeHtml(numText)}</span><span class="ph-chips">${natures.map(tempChip).join('<span class="ph-sep">〜</span>')}</span></span>`;
+  }
 
   function springPhNatureText(list) {
     if (!Array.isArray(list) || !list.length) return "";
@@ -2579,6 +2608,7 @@
     setValue("springTemperature", item.spring_temperature);
     setValue("sourceTemperature", item.source_temperature);
     setValue("springPh", item.spring_ph);
+    document.querySelectorAll('input[name="springOsmotic"]').forEach((el) => { el.checked = el.value === item.spring_osmotic; });
     {
       const natures = Array.isArray(item.spring_ph_nature) ? item.spring_ph_nature : [];
       document.querySelectorAll('input[name="springPhNature"]').forEach((el) => {
@@ -3605,7 +3635,7 @@
     "spring_color", "spring_dilution", "spring_disinfection", "spring_heating", 
     "spring_info_check_date", "spring_info_source", "spring_open_year", "spring_open_year_note", 
     "spring_ph", "spring_smell", "spring_source_name", "spring_takeaway_status", 
-    "spring_temperature", "spring_texture", "spring_types", "spring_usage_note", 
+    "spring_temperature", "spring_osmotic", "spring_texture", "spring_types", "spring_usage_note", 
     "sun_shade_female", "sun_shade_male", "tissue_female", "tissue_male", "toilet_accessible", 
     "toilet_baby_chair_in_toilet", "toilet_barrier_free_note", "toilet_diaper_table", 
     "toilet_elevator", "toilet_location_lobby", "toilet_location_other", 
@@ -5747,9 +5777,10 @@
           ${noteBlock(item, "spring_usage_note")}
 
           <div class="detail-rows">
-            ${detailRowT("🌡 泉温", item.spring_temperature != null && item.spring_temperature !== "" ? `${item.spring_temperature}℃` : "")}
-            ${detailRowT("🌡 源泉温度", item.source_temperature != null && item.source_temperature !== "" ? `${item.source_temperature}℃` : "")}
+            ${detailRow("🌡 泉温", item.spring_temperature != null && item.spring_temperature !== "" ? tempValueHtml(`${item.spring_temperature}℃`, [item.spring_temperature]) : "")}
+            ${detailRow("🌡 源泉温度", item.source_temperature != null && item.source_temperature !== "" ? tempValueHtml(`${item.source_temperature}℃`, [item.source_temperature]) : "")}
             ${detailRow("🚰 pH値", springPhHtml(item))}
+            ${detailRow("🛀 浸透圧", OSM_CLASS[item.spring_osmotic] ? osmChip(item.spring_osmotic) : "")}
             ${detailRowT("♨️ 源泉名・温泉地名", item.spring_source_name)}
             ${detailRowT("♨️ 開湯年", item.spring_open_year)}
           </div>
@@ -8384,7 +8415,10 @@
 
     const temp = areaRangeText(area.spring_temp_min, area.spring_temp_max, "℃", 0, !!area.spring_temp_min_unknown);
     const ph = areaRangeText(area.spring_ph_min, area.spring_ph_max, "", "ph", !!area.spring_ph_min_unknown);
-    if (temp) rows.push(line("🌡 泉温", escapeHtml(temp)));
+    if (temp) {
+      const tv = area.spring_temp_min_unknown ? [areaNumberOrNull(area.spring_temp_max)] : [areaNumberOrNull(area.spring_temp_min), areaNumberOrNull(area.spring_temp_max)];
+      rows.push(line("🌡 泉温", tempValueHtml(temp, tv)));
+    }
     if (ph) {
       const los = [areaNumberOrNull(area.spring_ph_min), areaNumberOrNull(area.spring_ph_max)].filter((x) => x !== null);
       const lo = los.length ? Math.min(...los) : null, hi = los.length ? Math.max(...los) : null;
