@@ -7483,6 +7483,10 @@
   const easy = { onsenId: null, name: "", page: 1, crowd: "", noSpring: false, rating: 0, photos: [], busy: false };
 
   function easyEl() { return $("easyRatingModal"); }
+  // マイページ・ご意見BOX・編集画面など、ポップアップ（modal-open）が開いている間は、背面のページをすべて固定する
+  new MutationObserver(() => {
+    if (document.body.classList.contains("modal-open")) lockPageScroll(); else unlockPageScroll();
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   // ポップアップ表示中は、背面のページが動かないように固定する（iPhoneのSafariでも動かない方式）
   let easyScrollY = 0;
   function lockPageScroll() {
@@ -13004,6 +13008,16 @@
 
   window.__userLocation = null;
   let currentLocationMarker = null;
+  // 位置情報を共有している場合、最初の地図は広域ではなく現在地まわりにする
+  let mapCenteredOnUser = false;
+  let mapTouchedByUser = false;
+  document.addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("#mapContainer")) mapTouchedByUser = true; }, true);
+  function centerMapOnUserOnce() {
+    if (mapCenteredOnUser || mapTouchedByUser || !leafletMap || !window.__userLocation) return false;
+    mapCenteredOnUser = true;
+    leafletMap.setView([window.__userLocation.lat, window.__userLocation.lng], 13);
+    return true;
+  }
 
   function requestUserLocation({ recenter = false } = {}) {
     if (!navigator.geolocation) return;
@@ -13040,7 +13054,10 @@
             .addTo(leafletMap);
 
           if (recenter) {
+            mapCenteredOnUser = true;
             leafletMap.setView([window.__userLocation.lat, window.__userLocation.lng], 13);
+          } else {
+            centerMapOnUserOnce();
           }
         }
       },
@@ -13261,8 +13278,10 @@
       leafletMap.setView(highlightedMarker.getLatLng(), 15);
       setTimeout(() => highlightedMarker.openPopup(), 300);
     } else if (items.length) {
-      const bounds = L.latLngBounds(items.map((item) => [Number(item.lat), Number(item.lng)]));
-      leafletMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 12 });
+      if (!centerMapOnUserOnce()) {
+        const bounds = L.latLngBounds(items.map((item) => [Number(item.lat), Number(item.lng)]));
+        leafletMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 12 });
+      }
     } else {
       leafletMap.setView([36.5, 138.0], 5);
     }
