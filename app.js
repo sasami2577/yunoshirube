@@ -1056,7 +1056,7 @@
         value("businessType") === "その他" && value("businessTypeOther")
           ? value("businessTypeOther")
           : value("businessType"),
-      phone: value("phone"),
+      phone: formatPhoneNumber(value("phone")),
       spring_type:
         radioValue("springType") === "その他" && value("springTypeOther")
           ? value("springTypeOther")
@@ -9644,6 +9644,41 @@
   try { localStorage.removeItem("yunoHeroTheme"); } catch (e) {}
   document.documentElement.classList.remove("theme-night");
 
+
+  // 営業時間：「時」を選んだら、「分」が未選択のときは自動で 00 にする（手動で選んだ分はそのまま）
+  document.addEventListener("change", (event) => {
+    const sel = event.target;
+    if (!sel || sel.tagName !== "SELECT") return;
+    const box = sel.closest(".time-select");
+    if (!box) return;
+    const selects = box.querySelectorAll("select");
+    if (selects.length < 2 || selects[0] !== sel || sel.value === "") return;
+    const minute = selects[1];
+    if (minute.value === "" && [...minute.options].some((o) => o.value === "00")) {
+      minute.value = "00";
+      minute.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+
+  // 電話番号：ハイフンがない番号には自動でハイフンを入れる（すでにハイフンがあるものはそのまま）
+  const PHONE_AREA3 = new Set("011 015 017 018 019 022 023 024 025 026 027 028 029 042 043 044 045 046 047 048 049 052 053 054 055 058 059 072 073 075 076 077 078 079 082 083 084 086 087 088 089 092 093 095 096 097 098 099".split(" "));
+  function formatPhoneNumber(raw) {
+    const s = String(raw || "").trim();
+    if (!s || /[-‐-‒–—―ー－]/.test(s)) return s; // すでにハイフンあり
+    const d = s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[\s()（）]/g, "");
+    if (!/^0\d{9,10}$/.test(d)) return s;
+    const cut = (...n) => { let p = 0; return n.map((x) => { const t = d.slice(p, p + x); p += x; return t; }).join("-"); };
+    if (d.length === 11) return cut(3, 4, 4); // 090・080・070・050 など
+    if (/^(0120|0800|0570|0990)/.test(d)) return cut(4, 3, 3);
+    if (/^0[36]/.test(d)) return cut(2, 4, 4);
+    if (PHONE_AREA3.has(d.slice(0, 3))) return cut(3, 3, 4);
+    return cut(4, 2, 4);
+  }
+  document.addEventListener("focusout", (event) => {
+    const el = event.target;
+    if (el && el.id === "phone") { const f = formatPhoneNumber(el.value); if (f !== el.value) el.value = f; }
+  });
+
   // 「ただいま ロード中…」の表示（「情報を編集する」を押してから編集画面に切り替わるまで）
   function setPageLoading(on) {
     const el = $("pageLoading");
@@ -13075,14 +13110,12 @@
           if (currentLocationMarker) {
             currentLocationMarker.remove();
           }
-          currentLocationMarker = L.circleMarker(
+          // 現在地：青い丸ではなく、ゆのしるべのひよこ（やわらかい光の輪つき）
+          currentLocationMarker = L.marker(
             [window.__userLocation.lat, window.__userLocation.lng],
             {
-              radius: 8,
-              color: "#fff",
-              weight: 2,
-              fillColor: "#3b6fd6",
-              fillOpacity: 1
+              icon: L.divIcon({ className: "me-marker-wrap", html: '<div class="me-marker"><span class="me-ring"></span><span class="me-face">🐥</span></div>', iconSize: [40, 40], iconAnchor: [20, 20] }),
+              zIndexOffset: 1000
             }
           )
             .bindPopup("📍 現在地")
