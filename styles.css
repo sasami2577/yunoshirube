@@ -892,9 +892,7 @@ textarea.auto-grow.hidden{display:none}
 .note-images.cnt-more{display:flex!important;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:4px}
 .note-images.cnt-more .note-img{flex:none;width:calc((100% - 18px)/4)!important;scroll-snap-align:start}
 
-/* 現在地マーカー（ひよこ） */
+/* 現在地マーカー（📍・ピンクのふち） */
 .me-marker-wrap{background:none!important;border:none!important}
-.me-marker{position:relative;width:40px;height:40px}
-.me-ring{position:absolute;inset:0;border-radius:50%;background:rgba(240,201,60,.35);animation:me-pulse 2s ease-out infinite}
-.me-face{position:absolute;inset:6px;border-radius:50%;background:#fff;border:2px solid #f0c93c;box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
-@keyframes me-pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.me-pin{font-size:30px;line-height:36px;width:36px;height:40px;text-align:center;
+  filter:drop-shadow(1.5px 0 0 #ff4f9a) drop-shadow(-1.5px 0 0 #ff4f9a) drop-shadow(0 1.5px 0 #ff4f9a) drop-shadow(0 -1.5px 0 #ff4f9a) drop-shadow(0 0 4px rgba(255,79,154,.8))}

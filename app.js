@@ -13110,11 +13110,11 @@
           if (currentLocationMarker) {
             currentLocationMarker.remove();
           }
-          // 現在地：青い丸ではなく、ゆのしるべのひよこ（やわらかい光の輪つき）
+          // 現在地：📍のみ（ふちはピンク）
           currentLocationMarker = L.marker(
             [window.__userLocation.lat, window.__userLocation.lng],
             {
-              icon: L.divIcon({ className: "me-marker-wrap", html: '<div class="me-marker"><span class="me-ring"></span><span class="me-face">🐥</span></div>', iconSize: [40, 40], iconAnchor: [20, 20] }),
+              icon: L.divIcon({ className: "me-marker-wrap", html: '<div class="me-pin">📍</div>', iconSize: [36, 40], iconAnchor: [18, 36], popupAnchor: [0, -34] }),
               zIndexOffset: 1000
             }
           )
