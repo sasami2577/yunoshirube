@@ -11150,6 +11150,14 @@
       alert(`緯度・経度を入力しました。\n緯度：${coords.lat}\n経度：${coords.lng}`);
     });
 
+    $("clearGoogleMapsUrlButton")?.addEventListener("click", () => {
+      if (!value("googleMapsUrl")) {
+        alert("削除するリンクが入力されていません。");
+        return;
+      }
+      setValue("googleMapsUrl", "");
+    });
+
     $("close")?.addEventListener("click", closeModal);
     $("cancel")?.addEventListener("click", closeModal);
 
