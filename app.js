@@ -8946,6 +8946,8 @@
     if (myPageView.dataset.type) showMyPageList(myPageView.dataset.type);
   }
 
+  let listScrollSaved = null;
+
   function showList() {
     const listView = $("listView");
     const detailView = $("detailView");
@@ -8961,6 +8963,14 @@
     $("heroSection")?.classList.remove("hidden");
     if (leafletMap) {
       setTimeout(() => leafletMap.invalidateSize(), 0);
+    }
+    // 詳細を開く直前のスクロール位置に戻す
+    if (listScrollSaved != null) {
+      const y = listScrollSaved;
+      listScrollSaved = null;
+      window.scrollTo(0, y);
+      requestAnimationFrame(() => window.scrollTo(0, y));
+      setTimeout(() => window.scrollTo(0, y), 120);
     }
   }
 
@@ -9545,6 +9555,11 @@
   });
 
   function route() {
+    // 一覧から別ページへ移る直前に、一覧のスクロール位置を保存する
+    const lv = $("listView");
+    if (lv && !lv.classList.contains("hidden") && location.hash) {
+      listScrollSaved = window.scrollY || document.documentElement.scrollTop || 0;
+    }
     const match = location.hash.match(/^#detail-(.+)$/);
     if (match) {
       trackPageView("detail", decodeURIComponent(match[1]));
