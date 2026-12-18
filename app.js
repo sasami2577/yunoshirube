@@ -593,14 +593,14 @@
     if (!male.length && !female.length) return "";
     const rows = (list) => list.map((text) => {
       const m = String(text).match(/^(.*?)[（(]\s*([\d,，.]+)\s*円\s*[）)]\s*$/);
-      return m ? detailRow(`🧴 ${escapeHtml(m[1] || "レンタル品")}`, `${escapeHtml(m[2])}円`)
-               : detailRow(`🧴 ${escapeHtml(String(text))}`, "—");
+      return m ? detailRow(`🧴 ${escapeHtml(m[1] || "レンタル品")}`, `${escapeHtml(m[2])}円`, "rental-d")
+               : detailRow(`🧴 ${escapeHtml(String(text))}`, "—", "rental-d");
     }).join("");
     const same = JSON.stringify(male) === JSON.stringify(female);
     if (same || !female.length || !male.length) {
-      return `<div class="detail-gap"></div>${detailSubhead("🧴 レンタル品")}${rows(male.length ? male : female)}`;
+      return `<div class="detail-gap"></div>${detailSubhead("🧴 レンタル・購入品")}${rows(male.length ? male : female)}`;
     }
-    return `<div class="detail-gap"></div>${detailSubhead("🧴 レンタル品")}<p class="field-subtitle">男性</p>${rows(male)}<p class="field-subtitle">女性</p>${rows(female)}`;
+    return `<div class="detail-gap"></div>${detailSubhead("🧴 レンタル・購入品")}<p class="field-subtitle">男性</p>${rows(male)}<p class="field-subtitle">女性</p>${rows(female)}`;
   }
 
   // レンタル品：基本は男女共通（男性欄の内容を女性にも適用）。切り替えたときだけ男女別
@@ -609,7 +609,7 @@
     rentalSeparate = !!separate;
     $("femaleRentalFieldset")?.classList.toggle("shoebox-off", !rentalSeparate);
     const lg = $("maleRentalLegend");
-    if (lg) lg.textContent = rentalSeparate ? "🧴 レンタル品（男性）" : "🧴 レンタル品（男女共通）";
+    if (lg) lg.textContent = rentalSeparate ? "🧴 レンタル・購入品（男性）" : "🧴 レンタル・購入品（男女共通）";
     const btn = $("rentalModeBtn");
     if (btn) btn.textContent = rentalSeparate ? "🔗 男女共通に戻す" : "🔀 男女別に入力する";
   }
@@ -13165,7 +13165,23 @@
     return null;
   }
 
-  function buildMapPinIcon(businessType, name, highlighted = false) {
+  // 利用条件・営業状況に応じたマップピンの縁どり色
+  function mapPinOutlineColors(item) {
+    const colors = [];
+    if (!item) return colors;
+    if (item.is_closed) colors.push("#1a1a1a");
+    else if (item.is_temp_closed) colors.push("#d64545");
+    const u = Array.isArray(item.usage) ? item.usage : [];
+    if (u.includes("会員制")) colors.push("#e8c300");
+    if (u.includes("宿泊者のみ")) colors.push("#7c5cbf");
+    if (u.includes("男性専用")) colors.push("#3b6fd6");
+    if (u.includes("女性専用")) colors.push("#e0629c");
+    if (u.includes("要予約")) colors.push("#e0761f");
+    if (u.includes("要確認")) colors.push("#17a2a2");
+    return colors;
+  }
+
+  function buildMapPinIcon(businessType, name, highlighted = false, item = null) {
     const style = BUSINESS_TYPE_STYLES[businessType] || {
       emoji: "📍",
       bg: "#8a968f"
@@ -13173,7 +13189,7 @@
 
     const html = `
       <div class="map-pin${highlighted ? " map-pin-highlighted" : ""}">
-        <div class="map-pin-head" style="background:${style.bg}">${style.emoji}</div>
+        <div class="map-pin-head" style="background:${style.bg}${(() => { const oc = mapPinOutlineColors(item); return oc.length ? `;box-shadow:${oc.map((c, i) => `0 0 0 ${3 * (i + 1)}px ${c}`).join(",")},0 2px 6px rgba(0,0,0,.35)` : ""; })()}">${style.emoji}</div>
         <div class="map-pin-tip" style="border-top-color:${style.bg}"></div>
       </div>
     `;
@@ -13239,7 +13255,7 @@
     function addIndividualPin(item) {
       const isHighlighted = String(item.id) === String(highlightedFacilityId);
       const marker = L.marker([Number(item.lat), Number(item.lng)], {
-        icon: buildMapPinIcon(item.business_type, item.name || "名称未設定", isHighlighted),
+        icon: buildMapPinIcon(item.business_type, item.name || "名称未設定", isHighlighted, item),
         zIndexOffset: isHighlighted ? 1000 : 0
       });
 

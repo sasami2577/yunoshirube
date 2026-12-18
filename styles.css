@@ -694,7 +694,7 @@ textarea.auto-grow.hidden{display:none}
 .note-images .note-img{width:96px!important;min-height:0!important}
 
 /* 靴箱：男女共通 / 男女別の切り替え */
-.form-section.shoebox-off{display:none!important}
+.form-section.shoebox-off,.shoebox-off{display:none!important}
 .shoebox-mode-row{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}
 .shoebox-mode-row .secondary{width:100%}
 /* サウナマットの注意書き */
@@ -896,3 +896,8 @@ textarea.auto-grow.hidden{display:none}
 .me-marker-wrap{background:none!important;border:none!important}
 .me-pin{font-size:30px;line-height:36px;width:36px;height:40px;text-align:center;
   filter:drop-shadow(1.5px 0 0 #ff4f9a) drop-shadow(-1.5px 0 0 #ff4f9a) drop-shadow(0 1.5px 0 #ff4f9a) drop-shadow(0 -1.5px 0 #ff4f9a) drop-shadow(0 0 4px rgba(255,79,154,.8))}
+
+/* レンタル・購入品（詳細）：品名7：料金3 */
+.detail-info-row.rental-d .dir-label{flex:0 0 70%;max-width:70%;min-width:0}
+.detail-info-row.rental-d .dir-value{flex:0 0 30%;max-width:30%;white-space:nowrap;justify-content:flex-end}
+.detail-info-row.rental-d .dir-label+.dir-value{padding-left:0}
