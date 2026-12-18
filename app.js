@@ -13489,8 +13489,11 @@
   // 見えている範囲（ビジュアルビューポート）に高さ・位置を追従させる
   function syncViewportSizeVars() {
     const vv = window.visualViewport;
-    const height = vv ? vv.height : window.innerHeight;
-    const top = vv ? vv.offsetTop : 0;
+    let height = vv ? vv.height : window.innerHeight;
+    let top = vv ? vv.offsetTop : 0;
+    // Googleマップなど他アプリから戻った直後は値が古い・異常になることがあるため、おかしい値は使わない
+    if (!(height >= 200) || (window.innerHeight && height < window.innerHeight * 0.4)) height = window.innerHeight || height;
+    if (!(top >= 0) || top > 600) top = 0;
     document.documentElement.style.setProperty("--app-vv-height", `${height}px`);
     document.documentElement.style.setProperty("--app-vv-top", `${top}px`);
   }
@@ -13501,6 +13504,12 @@
   } else {
     window.addEventListener("resize", syncViewportSizeVars);
   }
+  // 他のアプリ（Googleマップ等）から戻ってきたとき・画面を回転したときにも測り直す
+  const resyncViewportSoon = () => { syncViewportSizeVars(); setTimeout(syncViewportSizeVars, 300); setTimeout(syncViewportSizeVars, 1000); };
+  window.addEventListener("pageshow", resyncViewportSoon);
+  window.addEventListener("focus", resyncViewportSoon);
+  window.addEventListener("orientationchange", resyncViewportSoon);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resyncViewportSoon(); });
 
   async function start() {
     setupEvents();
