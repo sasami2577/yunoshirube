@@ -11308,11 +11308,9 @@
     $("pasteGoogleMapsUrlButton")?.addEventListener("click", async () => {
       const text = await readClipboardLink();
       if (text) { applyPastedMapsLink(text); return; }
-      // 自動で読み取れない端末：入力欄を選択状態にして、長押しペーストへ案内（貼り付け後は自動で取得します）
-      const input = $("googleMapsUrl");
-      input?.focus();
-      try { input?.select(); } catch (_) {}
-      alert("この端末ではボタンから直接読み取れませんでした。\n\n開いた入力欄をタップして「ペースト」を選んでください。貼り付けると、緯度経度も自動で取得します。");
+      // 読み取れなかった：アラートは出さず（出すと「ペースト」の吹き出しが消えるため）、画面内の案内だけ表示する
+      const hint = $("pasteGoogleMapsUrlHint");
+      if (hint) hint.classList.remove("hidden");
     });
     // 入力欄に直接ペーストした時も、緯度経度を自動取得する
     $("googleMapsUrl")?.addEventListener("paste", (event) => {
