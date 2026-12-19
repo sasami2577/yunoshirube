@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261218i">
+<link rel="stylesheet" href="styles.css?v=20261218k">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.20</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.22</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -919,7 +919,7 @@
 <label><input type="radio" name="maleBathMural" value="なし">なし</label>
 </div></fieldset>
 
-<details class="fold hidden" id="maleBathMuralDetailsWrap" open><summary>🌊 壁画・装飾の詳細（種類・絵柄・設置場所）</summary>
+<div class="fold hidden" id="maleBathMuralDetailsWrap"><p class="fold-title">🌊 壁画・装飾の詳細（種類・絵柄・設置場所）</p>
 <fieldset class="full compact-top"><legend>→ 装飾の種類（複数選択可）</legend><div class="checks">
 <label><input type="checkbox" name="maleBathMuralType" value="タイルアート">タイルアート</label>
 <label><input type="checkbox" name="maleBathMuralType" value="ペンキ絵">ペンキ絵</label>
@@ -957,7 +957,7 @@
 </div>
 <textarea id="maleBathMuralPlaceOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
-</details>
+</div>
 
 <fieldset class="full compact-top"><legend>♨️ 浴場前室</legend>
 <p class="note-inline">※浴場前室：浴場〜更衣室間のスペース・部屋のことです</p>
@@ -1071,7 +1071,7 @@
 <label><input type="radio" name="femaleBathMural" value="なし">なし</label>
 </div></fieldset>
 
-<details class="fold hidden" id="femaleBathMuralDetailsWrap" open><summary>🌊 壁画・装飾の詳細（種類・絵柄・設置場所）</summary>
+<div class="fold hidden" id="femaleBathMuralDetailsWrap"><p class="fold-title">🌊 壁画・装飾の詳細（種類・絵柄・設置場所）</p>
 <fieldset class="full compact-top"><legend>→ 装飾の種類（複数選択可）</legend><div class="checks">
 <label><input type="checkbox" name="femaleBathMuralType" value="タイルアート">タイルアート</label>
 <label><input type="checkbox" name="femaleBathMuralType" value="ペンキ絵">ペンキ絵</label>
@@ -1109,7 +1109,7 @@
 </div>
 <textarea id="femaleBathMuralPlaceOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
-</details>
+</div>
 
 <fieldset class="full compact-top"><legend>♨️ 浴場前室</legend>
 <p class="note-inline">※浴場前室：浴場〜更衣室間のスペース・部屋のことです</p>
@@ -1594,7 +1594,7 @@
 <textarea id="maleSaunaStoveTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<details class="fold hidden" id="maleSaunaStoveDetailsWrap" open><summary>🔥 ストーブの詳細（台数・製品名）</summary>
+<div class="fold hidden" id="maleSaunaStoveDetailsWrap"><p class="fold-title">🔥 ストーブの詳細（台数・製品名）</p>
 <p class="field-title">→ ストーブの台数</p>
 <div class="checks">
 <label><input type="radio" name="maleSaunaStoveCountStatus" value="不明" checked>不明</label>
@@ -1603,7 +1603,7 @@
 <label class="hidden compact-top" id="maleSaunaStoveCountWrap">台数（台）<input id="maleSaunaStoveCount" type="number" min="0"></label>
 
 <label class="full compact-top">→ ストーブの製品名・メーカー<input id="maleSaunaStoveBrand"></label>
-</details>
+</div>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナマットの貸し出し</legend>
 <div class="checks">
@@ -1620,7 +1620,7 @@
 <label><input type="radio" name="maleSaunaMatBring" value="持参不要">持参不要</label>
 </div></fieldset>
 
-<details class="fold hidden" id="maleSaunaMatDetailsWrap" open><summary>🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</summary>
+<div class="fold hidden" id="maleSaunaMatDetailsWrap"><p class="fold-title">🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</p>
 <fieldset class="full compact-top"><legend>サウナマットの種類</legend><div class="checks">
 <label><input type="checkbox" name="maleSaunaMatType" value="ビート板タイプ">ビート板タイプ</label>
 <label><input type="checkbox" name="maleSaunaMatType" value="ウレタンタイプ">ウレタンタイプ</label>
@@ -1652,7 +1652,7 @@
 </div>
 <textarea id="maleSaunaMatUsageOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
-</details>
+</div>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナ用品のレンタル</legend>
 <div class="checks">
@@ -1675,7 +1675,7 @@
 <label><input type="radio" name="maleSaunaLoyly" value="なし">なし</label>
 </div></fieldset>
 
-<details class="fold hidden" id="maleSaunaLoylyDetailsWrap" open><summary>🔥 ロウリュの詳細（種類〜ロウリュの備考）</summary>
+<div class="fold hidden" id="maleSaunaLoylyDetailsWrap"><p class="fold-title">🔥 ロウリュの詳細（種類〜ロウリュの備考）</p>
 <fieldset class="full compact-top"><legend>→ ロウリュの種類</legend><div class="checks">
 <label><input type="checkbox" name="maleSaunaLoylyType" value="セルフロウリュ">セルフロウリュ</label>
 <label><input type="checkbox" name="maleSaunaLoylyType" value="スタッフロウリュ">スタッフロウリュ</label>
@@ -1724,7 +1724,7 @@
 </fieldset>
 
 <label class="full compact-top">→ ロウリュの備考<textarea id="maleSaunaLoylyNote" rows="2"></textarea></label>
-</details>
+</div>
 
 <fieldset class="full compact-top"><legend>🚪 サウナ室のドア</legend>
 <div class="checks">
@@ -2133,7 +2133,7 @@
 <textarea id="femaleSaunaStoveTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<details class="fold hidden" id="femaleSaunaStoveDetailsWrap" open><summary>🔥 ストーブの詳細（台数・製品名）</summary>
+<div class="fold hidden" id="femaleSaunaStoveDetailsWrap"><p class="fold-title">🔥 ストーブの詳細（台数・製品名）</p>
 <p class="field-title">→ ストーブの台数</p>
 <div class="checks">
 <label><input type="radio" name="femaleSaunaStoveCountStatus" value="不明" checked>不明</label>
@@ -2142,7 +2142,7 @@
 <label class="hidden compact-top" id="femaleSaunaStoveCountWrap">台数（台）<input id="femaleSaunaStoveCount" type="number" min="0"></label>
 
 <label class="full compact-top">→ ストーブの製品名・メーカー<input id="femaleSaunaStoveBrand"></label>
-</details>
+</div>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナマットの貸し出し</legend>
 <div class="checks">
@@ -2159,7 +2159,7 @@
 <label><input type="radio" name="femaleSaunaMatBring" value="持参不要">持参不要</label>
 </div></fieldset>
 
-<details class="fold hidden" id="femaleSaunaMatDetailsWrap" open><summary>🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</summary>
+<div class="fold hidden" id="femaleSaunaMatDetailsWrap"><p class="fold-title">🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</p>
 <fieldset class="full compact-top"><legend>サウナマットの種類</legend><div class="checks">
 <label><input type="checkbox" name="femaleSaunaMatType" value="ビート板タイプ">ビート板タイプ</label>
 <label><input type="checkbox" name="femaleSaunaMatType" value="ウレタンタイプ">ウレタンタイプ</label>
@@ -2191,7 +2191,7 @@
 </div>
 <textarea id="femaleSaunaMatUsageOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
-</details>
+</div>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナ用品のレンタル</legend>
 <div class="checks">
@@ -2214,7 +2214,7 @@
 <label><input type="radio" name="femaleSaunaLoyly" value="なし">なし</label>
 </div></fieldset>
 
-<details class="fold hidden" id="femaleSaunaLoylyDetailsWrap" open><summary>🔥 ロウリュの詳細（種類〜ロウリュの備考）</summary>
+<div class="fold hidden" id="femaleSaunaLoylyDetailsWrap"><p class="fold-title">🔥 ロウリュの詳細（種類〜ロウリュの備考）</p>
 <fieldset class="full compact-top"><legend>→ ロウリュの種類</legend><div class="checks">
 <label><input type="checkbox" name="femaleSaunaLoylyType" value="セルフロウリュ">セルフロウリュ</label>
 <label><input type="checkbox" name="femaleSaunaLoylyType" value="スタッフロウリュ">スタッフロウリュ</label>
@@ -2263,7 +2263,7 @@
 </fieldset>
 
 <label class="full compact-top">→ ロウリュの備考<textarea id="femaleSaunaLoylyNote" rows="2"></textarea></label>
-</details>
+</div>
 
 <fieldset class="full compact-top"><legend>🚪 サウナ室のドア</legend>
 <div class="checks">
@@ -4364,7 +4364,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261218i"></script>
+<script src="app.js?v=20261218k"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

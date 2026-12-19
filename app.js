@@ -5708,14 +5708,14 @@
           ${detailSubhead("🌊 浴室内の壁画・装飾")}
           <p class="detail-note-tight">${escapeHtml(item.bath_mural_male || "不明")}</p>
           ${item.bath_mural_male === "あり" ? `
-          <details class="fold-detail"><summary>🌊 壁画・装飾の詳細</summary>
+          <div class="fold-detail"><p class="fold-title">🌊 壁画・装飾の詳細</p>
             <p class="field-title">→ 装飾の種類</p>
             ${detailTags(item.bath_mural_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
             <p class="field-title">→ 絵柄・モチーフ</p>
             ${detailTags(item.bath_mural_motif_male) || `<p class="detail-note-tight">情報がありません。</p>`}
             <p class="field-title">→ 設置場所</p>
             ${detailTags(item.bath_mural_place_male) || `<p class="detail-note-tight">情報がありません。</p>`}
-          </details>` : ""}
+          </div>` : ""}
 
           ${detailSubhead("♨️ 浴場前室")}
           <p class="detail-note-tight">${escapeHtml(item.bath_anteroom_male || "不明")}</p>
@@ -5754,14 +5754,14 @@
           ${detailSubhead("🌊 浴室内の壁画・装飾")}
           <p class="detail-note-tight">${escapeHtml(item.bath_mural_female || "不明")}</p>
           ${item.bath_mural_female === "あり" ? `
-          <details class="fold-detail"><summary>🌊 壁画・装飾の詳細</summary>
+          <div class="fold-detail"><p class="fold-title">🌊 壁画・装飾の詳細</p>
             <p class="field-title">→ 装飾の種類</p>
             ${detailTags(item.bath_mural_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
             <p class="field-title">→ 絵柄・モチーフ</p>
             ${detailTags(item.bath_mural_motif_female) || `<p class="detail-note-tight">情報がありません。</p>`}
             <p class="field-title">→ 設置場所</p>
             ${detailTags(item.bath_mural_place_female) || `<p class="detail-note-tight">情報がありません。</p>`}
-          </details>` : ""}
+          </div>` : ""}
 
           ${detailSubhead("♨️ 浴場前室")}
           <p class="detail-note-tight">${escapeHtml(item.bath_anteroom_female || "不明")}</p>
@@ -5923,7 +5923,7 @@
           </div>
 
           ${item.sauna_stove_type_male && item.sauna_stove_type_male !== "不明" ? `
-          <details class="fold-detail"><summary>🔥 サウナストーブ</summary>
+          <div class="fold-detail"><p class="fold-title">🔥 サウナストーブ</p>
           <div class="detail-grid">
             ${detailField("🔥 ストーブタイプ", item.sauna_stove_type_male)}
             ${detailField(
@@ -5934,7 +5934,7 @@
             )}
             ${detailField("ストーブの製品名・メーカー", item.sauna_stove_brand_male)}
           </div>
-          </details>` : ""}
+          </div>` : ""}
 
           ${item.sauna_goods_rental_male || item.sauna_goods_sale_male ? `${detailSubhead("🧖‍♀️ サウナ用品")}
           <div class="detail-grid">
@@ -5942,7 +5942,7 @@
             ${detailField("🧖‍♀️ サウナ用品の販売（施設内）", item.sauna_goods_sale_male)}
           </div>` : ""}
           ${item.sauna_mat_rental_male === "あり" ? `
-          <details class="fold-detail"><summary>🧖‍♀️ サウナマットの貸し出し</summary>
+          <div class="fold-detail"><p class="fold-title">🧖‍♀️ サウナマットの貸し出し</p>
             <div class="detail-grid">${detailField("サウナマットの貸し出し", item.sauna_mat_rental_male)}</div>
             <p class="field-title">サウナマットの種類</p>
             ${detailTags(item.sauna_mat_type_male)}
@@ -5950,7 +5950,7 @@
             ${detailTags(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).place)}
             <p class="field-title">サウナマットの利用方法</p>
             ${detailTags(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).usage)}
-          </details>` : ""}
+          </div>` : ""}
           <div class="detail-grid">
             ${item.sauna_mat_rental_male && item.sauna_mat_rental_male !== "あり" ? detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_male) : ""}
             ${detailRow("🧖‍♀️ サウナマットの持参", bringChip(item.sauna_mat_bring_male))}
@@ -5958,7 +5958,7 @@
           <div class="mat-notice">⚠️サウナマットの貸し出しを行っていない施設では、各自で持参していなければサウナ室の利用が出来ない可能性があるためご注意ください</div>
 
           ${item.sauna_loyly_male === "あり" ? `
-          <details class="fold-detail"><summary>🔥 ロウリュ・アウフグース</summary>
+          <div class="fold-detail"><p class="fold-title">🔥 ロウリュ・アウフグース</p>
             <div class="detail-grid">
               ${detailField("🔥 ロウリュ", item.sauna_loyly_male)}
               ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_male)}
@@ -5972,7 +5972,7 @@
             ${detailTags(item.sauna_loyly_type_male)}
             ${noteBlock(item, "sauna_loyly_interval_note_male")}
             ${item.sauna_loyly_note_male ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_male)}</p>` : ""}${noteImgs(item, "sauna_loyly_note_male")}
-          </details>` : ""}
+          </div>` : ""}
 
           ${detailSubhead("🚪 サウナ室の出入り・照明")}
           <div class="detail-grid">
@@ -6144,7 +6144,7 @@
           </div>
 
           ${item.sauna_stove_type_female && item.sauna_stove_type_female !== "不明" ? `
-          <details class="fold-detail"><summary>🔥 サウナストーブ</summary>
+          <div class="fold-detail"><p class="fold-title">🔥 サウナストーブ</p>
           <div class="detail-grid">
             ${detailField("🔥 ストーブタイプ", item.sauna_stove_type_female)}
             ${detailField(
@@ -6155,7 +6155,7 @@
             )}
             ${detailField("ストーブの製品名・メーカー", item.sauna_stove_brand_female)}
           </div>
-          </details>` : ""}
+          </div>` : ""}
 
           ${item.sauna_goods_rental_female || item.sauna_goods_sale_female ? `${detailSubhead("🧖‍♀️ サウナ用品")}
           <div class="detail-grid">
@@ -6163,7 +6163,7 @@
             ${detailField("🧖‍♀️ サウナ用品の販売（施設内）", item.sauna_goods_sale_female)}
           </div>` : ""}
           ${item.sauna_mat_rental_female === "あり" ? `
-          <details class="fold-detail"><summary>🧖‍♀️ サウナマットの貸し出し</summary>
+          <div class="fold-detail"><p class="fold-title">🧖‍♀️ サウナマットの貸し出し</p>
             <div class="detail-grid">${detailField("サウナマットの貸し出し", item.sauna_mat_rental_female)}</div>
             <p class="field-title">サウナマットの種類</p>
             ${detailTags(item.sauna_mat_type_female)}
@@ -6171,7 +6171,7 @@
             ${detailTags(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).place)}
             <p class="field-title">サウナマットの利用方法</p>
             ${detailTags(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).usage)}
-          </details>` : ""}
+          </div>` : ""}
           <div class="detail-grid">
             ${item.sauna_mat_rental_female && item.sauna_mat_rental_female !== "あり" ? detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_female) : ""}
             ${detailRow("🧖‍♀️ サウナマットの持参", bringChip(item.sauna_mat_bring_female))}
@@ -6179,7 +6179,7 @@
           <div class="mat-notice">⚠️サウナマットの貸し出しを行っていない施設では、各自で持参していなければサウナ室の利用が出来ない可能性があるためご注意ください</div>
 
           ${item.sauna_loyly_female === "あり" ? `
-          <details class="fold-detail"><summary>🔥 ロウリュ・アウフグース</summary>
+          <div class="fold-detail"><p class="fold-title">🔥 ロウリュ・アウフグース</p>
             <div class="detail-grid">
               ${detailField("🔥 ロウリュ", item.sauna_loyly_female)}
               ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_female)}
@@ -6193,7 +6193,7 @@
             ${detailTags(item.sauna_loyly_type_female)}
             ${noteBlock(item, "sauna_loyly_interval_note_female")}
             ${item.sauna_loyly_note_female ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_female)}</p>` : ""}${noteImgs(item, "sauna_loyly_note_female")}
-          </details>` : ""}
+          </div>` : ""}
 
           ${detailSubhead("🚪 サウナ室の出入り・照明")}
           <div class="detail-grid">
@@ -7543,6 +7543,24 @@
   // ---------------------------------------------------------
   const easy = { onsenId: null, name: "", page: 1, crowd: "", noSpring: false, rating: 0, photos: [], busy: false };
 
+
+  // かんたん評価：文字入力中は背景を隠して全面表示にする
+  (function easyKeyboardMode() {
+    const isText = (el) => el && el.matches && el.matches("textarea, input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=button]):not([type=submit]):not([type=range]):not([type=file])");
+    document.addEventListener("focusin", (e) => {
+      const m = document.getElementById("easyRatingModal");
+      if (m && isText(e.target) && m.contains(e.target)) {
+        m.classList.add("kb-open");
+        setTimeout(() => { try { e.target.scrollIntoView({ block: "center" }); } catch (_) {} }, 350);
+      }
+    });
+    document.addEventListener("focusout", () => {
+      setTimeout(() => {
+        const m = document.getElementById("easyRatingModal");
+        if (m && !isText(document.activeElement)) m.classList.remove("kb-open");
+      }, 250);
+    });
+  })();
   function easyEl() { return $("easyRatingModal"); }
   // マイページ・ご意見BOX・編集画面など、ポップアップ（modal-open）が開いている間は、背面のページをすべて固定する
   new MutationObserver(() => {

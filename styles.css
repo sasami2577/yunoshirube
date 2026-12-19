@@ -909,3 +909,12 @@ textarea.auto-grow.hidden{display:none}
 .closed-md-range:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
 .closed-md-range .date-wheel-btn{width:100%;min-width:0;margin:0}
 .closed-md-sep{font-weight:800;color:#5c554e}
+
+/* かんたん評価：文字入力中は背景を完全に隠し、ダイアログを全面表示（背景と混ざって打ちづらい対策） */
+#easyRatingModal.kb-open{background:#f6f1ea;padding:0;place-items:stretch;overflow:hidden;box-shadow:0 0 0 100vmax #f6f1ea}
+#easyRatingModal.kb-open .easy-dialog{width:100%;max-width:none;height:100%;max-height:100%;border-radius:0;box-shadow:none;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px}
+
+/* 折りたたみ廃止：白背景の囲みは残し、見出しは常に表示 */
+div.fold,div.fold-detail{border:1px solid #eadfd5;border-radius:10px;padding:6px 12px 10px;margin:10px 0;background:#fffdfb}
+div.fold>.fold-title,div.fold-detail>.fold-title{margin:0 0 6px;padding:6px 0;font-weight:800;font-size:0.875rem;color:#5d4630;border-bottom:1px dashed #eadfd5}
+div.fold.hidden{display:none}
