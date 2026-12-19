@@ -11282,7 +11282,8 @@
     // クリップボードからリンクを読み取る（iPhoneはコピー形式によって readText が空になることがあるため、複数の方法を順に試す）
     async function readClipboardLink() {
       let text = "";
-      try { text = ((await navigator.clipboard.readText()) || "").trim(); } catch (_) {}
+      // iPhoneは読み取りのたびに「ペースト」の吹き出しが出るため、拒否・無視された時は2回目を試さない
+      try { text = ((await navigator.clipboard.readText()) || "").trim(); } catch (_) { return ""; }
       if (text) return text;
       try {
         const items = await navigator.clipboard.read();
