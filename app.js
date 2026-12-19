@@ -3422,7 +3422,7 @@
     );
     setCheckboxGroup(
       "parkingAccessible",
-      ["車椅子対応駐車スペース", "大型車駐車スペース", "バス駐車スペース"],
+      ["車椅子対応駐車スペース", "大型車駐車スペース", "バス駐車スペース", "特になし"],
       item.parking_accessible,
       "parkingAccessibleOtherCheck",
       "parkingAccessibleOther"
