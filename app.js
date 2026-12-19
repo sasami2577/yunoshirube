@@ -11306,6 +11306,18 @@
       $("extractLatLngButton")?.click(); // 貼り付けと同時に緯度経度も取得する
     }
     $("pasteGoogleMapsUrlButton")?.addEventListener("click", async () => {
+      // 方法1：入力欄への「貼り付け」として実行する（長押しペーストと同じ経路。成功すると下の paste イベントが緯度経度まで取得する）
+      const input = $("googleMapsUrl");
+      let pasted = false;
+      if (input) {
+        input.focus();
+        const before = input.value;
+        try { document.execCommand("paste"); } catch (_) {}
+        await new Promise((r) => setTimeout(r, 400));
+        pasted = input.value !== before;
+      }
+      if (pasted) return;
+      // 方法2：クリップボードAPIで読み取る
       const text = await readClipboardLink();
       if (text) { applyPastedMapsLink(text); return; }
       // 読み取れなかった：アラートは出さず（出すと「ペースト」の吹き出しが消えるため）、画面内の案内だけ表示する
