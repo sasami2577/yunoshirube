@@ -9416,6 +9416,10 @@
     state.resize = (values) => {
       const old = state.values.length;
       state.values = values;
+      // 既存の項目も新しい表示（日付の数字）に書き換える（12月→1月のように開始日が違う場合に必要）
+      for (let i = 0; i < Math.min(old, values.length); i++) {
+        if (state.items[i] && state.items[i].textContent !== values[i].label) state.items[i].textContent = values[i].label;
+      }
       if (values.length > old) {
         const lastPad = col.lastElementChild;
         for (let i = old; i < values.length; i++) {
