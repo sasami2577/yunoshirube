@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261218h">
+<link rel="stylesheet" href="styles.css?v=20261218i">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.19</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.20</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -929,6 +929,7 @@
 <label><input type="checkbox" name="maleBathMuralType" value="ガラスモザイク">ガラスモザイク</label>
 <label><input type="checkbox" name="maleBathMuralType" value="石材装飾">石材装飾</label>
 <label><input type="checkbox" name="maleBathMuralType" value="木彫・木製装飾">木彫・木製装飾</label>
+<label><input type="checkbox" name="maleBathMuralType" value="解説パネル（温泉・地域・歴史など）">解説パネル（温泉・地域・歴史など）</label>
 <label><input type="checkbox" id="maleBathMuralTypeOtherCheck">その他</label>
 </div>
 <textarea id="maleBathMuralTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
@@ -1080,6 +1081,7 @@
 <label><input type="checkbox" name="femaleBathMuralType" value="ガラスモザイク">ガラスモザイク</label>
 <label><input type="checkbox" name="femaleBathMuralType" value="石材装飾">石材装飾</label>
 <label><input type="checkbox" name="femaleBathMuralType" value="木彫・木製装飾">木彫・木製装飾</label>
+<label><input type="checkbox" name="femaleBathMuralType" value="解説パネル（温泉・地域・歴史など）">解説パネル（温泉・地域・歴史など）</label>
 <label><input type="checkbox" id="femaleBathMuralTypeOtherCheck">その他</label>
 </div>
 <textarea id="femaleBathMuralTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
@@ -1245,6 +1247,12 @@
 <label><input type="checkbox" name="springColor" value="無色透明">無色透明</label>
 <label><input type="checkbox" name="springColor" value="白濁">白濁</label>
 <label><input type="checkbox" name="springColor" value="茶褐色">茶褐色</label>
+<label><input type="checkbox" name="springColor" value="赤褐色">赤褐色</label>
+<label><input type="checkbox" name="springColor" value="黄色・黄褐色">黄色・黄褐色</label>
+<label><input type="checkbox" name="springColor" value="緑色（緑がかった色）">緑色（緑がかった色）</label>
+<label><input type="checkbox" name="springColor" value="青色（青白色・青みがかった色）">青色（青白色・青みがかった色）</label>
+<label><input type="checkbox" name="springColor" value="灰色・灰白色">灰色・灰白色</label>
+<label><input type="checkbox" name="springColor" value="黒色・黒褐色">黒色・黒褐色</label>
 <label><input type="checkbox" name="springColor" value="__other" id="springColorOtherCheck">その他の色</label>
 </div>
 <textarea id="springColorOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
@@ -1252,6 +1260,13 @@
 <label><input type="checkbox" name="springSmell" value="無臭">無臭</label>
 <label><input type="checkbox" name="springSmell" value="硫黄臭">硫黄臭</label>
 <label><input type="checkbox" name="springSmell" value="鉄臭">鉄臭</label>
+<label><input type="checkbox" name="springSmell" value="塩素臭（カルキ臭）">塩素臭（カルキ臭）</label>
+<label><input type="checkbox" name="springSmell" value="油臭（石油・アブラ臭）">油臭（石油・アブラ臭）</label>
+<label><input type="checkbox" name="springSmell" value="土臭・泥臭">土臭・泥臭</label>
+<label><input type="checkbox" name="springSmell" value="草の臭い（モール臭）">草の臭い（モール臭）</label>
+<label><input type="checkbox" name="springSmell" value="磯の香り（海藻臭）">磯の香り（海藻臭）</label>
+<label><input type="checkbox" name="springSmell" value="アンモニア臭">アンモニア臭</label>
+<label><input type="checkbox" name="springSmell" value="薬品臭（消毒臭）">薬品臭（消毒臭）</label>
 <label><input type="checkbox" name="springSmell" value="__other" id="springSmellOtherCheck">その他の匂い</label>
 </div>
 <textarea id="springSmellOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
@@ -4349,7 +4364,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261218h"></script>
+<script src="app.js?v=20261218i"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

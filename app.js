@@ -2554,7 +2554,7 @@
     setRadioValue("maleToiletryShelf", item.toiletry_shelf_male);
     setRadioValue("maleBathAnteroom", item.bath_anteroom_male);
     setRadioValue("maleBathMural", item.bath_mural_male);
-    setCheckboxGroup("maleBathMuralType", ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾"], item.bath_mural_type_male, "maleBathMuralTypeOtherCheck", "maleBathMuralTypeOther");
+    setCheckboxGroup("maleBathMuralType", ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾", "解説パネル（温泉・地域・歴史など）"], item.bath_mural_type_male, "maleBathMuralTypeOtherCheck", "maleBathMuralTypeOther");
     setCheckboxGroup("maleBathMuralMotif", ["自然・風景", "海・水辺", "花・植物", "動物・生き物", "建築・名所", "人物", "神話・伝説", "幾何学模様", "抽象・芸術"], item.bath_mural_motif_male, "maleBathMuralMotifOtherCheck", "maleBathMuralMotifOther");
     setCheckboxGroup("maleBathMuralPlace", ["浴室壁面", "浴槽周辺", "浴室天井", "窓・開口部"], item.bath_mural_place_male, "maleBathMuralPlaceOtherCheck", "maleBathMuralPlaceOther");
     setRadioValue("maleBathEvent", item.bath_event_male);
@@ -2587,7 +2587,7 @@
     setRadioValue("femaleToiletryShelf", item.toiletry_shelf_female);
     setRadioValue("femaleBathAnteroom", item.bath_anteroom_female);
     setRadioValue("femaleBathMural", item.bath_mural_female);
-    setCheckboxGroup("femaleBathMuralType", ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾"], item.bath_mural_type_female, "femaleBathMuralTypeOtherCheck", "femaleBathMuralTypeOther");
+    setCheckboxGroup("femaleBathMuralType", ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾", "解説パネル（温泉・地域・歴史など）"], item.bath_mural_type_female, "femaleBathMuralTypeOtherCheck", "femaleBathMuralTypeOther");
     setCheckboxGroup("femaleBathMuralMotif", ["自然・風景", "海・水辺", "花・植物", "動物・生き物", "建築・名所", "人物", "神話・伝説", "幾何学模様", "抽象・芸術"], item.bath_mural_motif_female, "femaleBathMuralMotifOtherCheck", "femaleBathMuralMotifOther");
     setCheckboxGroup("femaleBathMuralPlace", ["浴室壁面", "浴槽周辺", "浴室天井", "窓・開口部"], item.bath_mural_place_female, "femaleBathMuralPlaceOtherCheck", "femaleBathMuralPlaceOther");
     setRadioValue("femaleBathEvent", item.bath_event_female);
@@ -8285,9 +8285,9 @@
     ["呼吸器系", ["慢性的な呼吸器症状", "喘息疾患"]],
     ["代謝性系", ["痛風（高尿酸血症）", "糖尿病", "脂質異常症", "高コレステロール血症"]]
   ];
-  const AREA_COLORS = ["無色透明", "白濁", "茶褐色"];
+  const AREA_COLORS = ["無色透明", "白濁", "茶褐色", "赤褐色", "黄色・黄褐色", "緑色（緑がかった色）", "青色（青白色・青みがかった色）", "灰色・灰白色", "黒色・黒褐色"];
   const AREA_TASTES = ["無味", "塩味", "苦味", "酸味", "甘味", "金気味（鉄の味）", "炭酸味"];
-  const AREA_SMELLS = ["無臭", "硫黄臭", "鉄臭"];
+  const AREA_SMELLS = ["無臭", "硫黄臭", "鉄臭", "塩素臭（カルキ臭）", "油臭（石油・アブラ臭）", "土臭・泥臭", "草の臭い（モール臭）", "磯の香り（海藻臭）", "アンモニア臭", "薬品臭（消毒臭）"];
   // 以前の表記（「…など」付き）で保存されているデータも、新しい表記として扱う
   const INDICATION_ALIASES = {
     "慢性的な婦人系症状など": "慢性的な婦人系症状",
