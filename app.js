@@ -11279,24 +11279,46 @@
       alert(`緯度・経度を入力しました。\n緯度：${coords.lat}\n経度：${coords.lng}`);
     });
 
-    $("pasteGoogleMapsUrlButton")?.addEventListener("click", async () => {
+    // クリップボードからリンクを読み取る（iPhoneはコピー形式によって readText が空になることがあるため、複数の方法を順に試す）
+    async function readClipboardLink() {
       let text = "";
+      try { text = ((await navigator.clipboard.readText()) || "").trim(); } catch (_) {}
+      if (text) return text;
       try {
-        text = (await navigator.clipboard.readText()) || "";
-      } catch (_) {
-        // 許可されなかった・非対応の場合は、入力欄に貼り付けてもらう
-        $("googleMapsUrl")?.focus();
-        alert("クリップボードを読み取れませんでした。\nリンク入力欄を長押しして「ペースト」を選んでください。");
-        return;
-      }
-      text = text.trim();
-      if (!text) {
-        alert("クリップボードにリンクがありません。先にGoogleマップのリンクをコピーしてください。");
-        return;
-      }
-      setValue("googleMapsUrl", text);
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          for (const type of ["text/plain", "text/uri-list", "text/html"]) {
+            if (!item.types.includes(type)) continue;
+            let t = await (await item.getType(type)).text();
+            if (type === "text/html") t = (t.match(/https?:\/\/[^\s"'<>]+/) || [""])[0];
+            t = (t || "").trim();
+            if (t) return t;
+          }
+        }
+      } catch (_) {}
+      return "";
+    }
+    function applyPastedMapsLink(text) {
+      const m = String(text).match(/https?:\/\/[^\s"'<>]+/); // 文章つきでコピーされた場合も、リンク部分だけ取り出す
+      setValue("googleMapsUrl", m ? m[0] : String(text).trim());
       $("googleMapsUrl")?.dispatchEvent(new Event("input", { bubbles: true }));
       $("extractLatLngButton")?.click(); // 貼り付けと同時に緯度経度も取得する
+    }
+    $("pasteGoogleMapsUrlButton")?.addEventListener("click", async () => {
+      const text = await readClipboardLink();
+      if (text) { applyPastedMapsLink(text); return; }
+      // 自動で読み取れない端末：入力欄を選択状態にして、長押しペーストへ案内（貼り付け後は自動で取得します）
+      const input = $("googleMapsUrl");
+      input?.focus();
+      try { input?.select(); } catch (_) {}
+      alert("この端末ではボタンから直接読み取れませんでした。\n\n開いた入力欄をタップして「ペースト」を選んでください。貼り付けると、緯度経度も自動で取得します。");
+    });
+    // 入力欄に直接ペーストした時も、緯度経度を自動取得する
+    $("googleMapsUrl")?.addEventListener("paste", (event) => {
+      const t = (event.clipboardData?.getData("text") || "").trim();
+      if (!t) return;
+      event.preventDefault();
+      applyPastedMapsLink(t);
     });
 
     $("clearGoogleMapsUrlButton")?.addEventListener("click", () => {
