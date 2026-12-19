@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261218f">
+<link rel="stylesheet" href="styles.css?v=20261218g">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.17</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.18</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -665,7 +665,12 @@
 </div></fieldset>
 <fieldset class="full compact-top"><legend>📅 定休日の詳細パターン（該当する場合）</legend>
 
-<label class="weekday-hours-check"><input type="checkbox" id="closedNthWeekdayEnabled">第◯曜日を定休日にする</label>
+<div class="checks closed-badges">
+<label><input type="checkbox" id="closedNthWeekdayEnabled">第◯曜日を定休日にする</label>
+<label><input type="checkbox" id="closedMonthlyDatesEnabled">毎月特定の日を定休日にする</label>
+<label><input type="checkbox" id="closedIrregular">不定休</label>
+<label><input type="checkbox" id="closedCalendarBased">営業カレンダーによる（公式サイト等を参照）</label>
+</div>
 <div class="hidden compact-top" id="closedNthWeekdayWrap">
 <p class="field-title">週（複数選択可）</p>
 <div class="checks">
@@ -691,14 +696,33 @@
 <p class="note-inline">例：「第2」「第4」にチェック＋「火曜日」を選ぶと「第2・4火曜日」になります。</p>
 </div>
 
-<label class="weekday-hours-check compact-top"><input type="checkbox" id="closedMonthlyDatesEnabled">毎月特定の日を定休日にする</label>
 <div class="hidden compact-top" id="closedMonthlyDatesWrap">
 <label>日にち<input type="text" id="closedMonthlyDates" placeholder="例：15日、末日"></label>
 </div>
 
-<label class="weekday-hours-check compact-top"><input type="checkbox" id="closedIrregular">不定休</label>
-<label class="weekday-hours-check compact-top"><input type="checkbox" id="closedCalendarBased">営業カレンダーによる（公式サイト等を参照）</label>
 
+<p class="field-title compact-top">🎑 お盆期間の定休日<span class="note-inline">（8月10日〜20日の間で選択）</span></p>
+<div class="checks closed-badges">
+<label><input type="radio" name="closedObonStatus" value="不明" checked>不明</label>
+<label><input type="radio" name="closedObonStatus" value="あり">あり</label>
+<label><input type="radio" name="closedObonStatus" value="なし">なし</label>
+</div>
+<div class="hidden compact-top closed-md-range" id="closedObonWrap">
+<button type="button" class="date-wheel-btn is-empty" data-md-id="closedObonStart">開始日を選択</button><input id="closedObonStart" type="hidden">
+<span class="closed-md-sep">〜</span>
+<button type="button" class="date-wheel-btn is-empty" data-md-id="closedObonEnd">終了日を選択</button><input id="closedObonEnd" type="hidden">
+</div>
+<p class="field-title compact-top">🎍 年末年始の定休日<span class="note-inline">（12月24日〜1月15日の間で選択）</span></p>
+<div class="checks closed-badges">
+<label><input type="radio" name="closedNewyearStatus" value="不明" checked>不明</label>
+<label><input type="radio" name="closedNewyearStatus" value="あり">あり</label>
+<label><input type="radio" name="closedNewyearStatus" value="なし">なし</label>
+</div>
+<div class="hidden compact-top closed-md-range" id="closedNewyearWrap">
+<button type="button" class="date-wheel-btn is-empty" data-md-id="closedNewyearStart">開始日を選択</button><input id="closedNewyearStart" type="hidden">
+<span class="closed-md-sep">〜</span>
+<button type="button" class="date-wheel-btn is-empty" data-md-id="closedNewyearEnd">終了日を選択</button><input id="closedNewyearEnd" type="hidden">
+</div>
 <p class="field-title compact-top">定休日の曜日が祝日と重なった場合</p>
 <div class="checks">
 <label><input type="radio" name="closedHolidayRule" value="" checked>指定なし</label>
@@ -4033,6 +4057,12 @@
 <label><input type="radio" name="ganbanyokuStatus" value="なし">なし</label>
 </div></fieldset>
 
+<fieldset class="full compact-top"><legend>👟 トレーニングルーム</legend><div class="checks">
+<label><input type="radio" name="trainingRoomStatus" value="不明" checked>不明</label>
+<label><input type="radio" name="trainingRoomStatus" value="あり">あり</label>
+<label><input type="radio" name="trainingRoomStatus" value="なし">なし</label>
+</div></fieldset>
+
 <fieldset class="full compact-top"><legend>🧺 コインランドリー</legend><div class="checks">
 <label><input type="radio" name="coinLaundryStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="coinLaundryStatus" value="あり">あり</label>
@@ -4319,7 +4349,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261218f"></script>
+<script src="app.js?v=20261218g"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

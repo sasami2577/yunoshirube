@@ -1098,6 +1098,12 @@
       closed_monthly_dates: checkedBool("closedMonthlyDatesEnabled") ? value("closedMonthlyDates") : null,
       closed_irregular: checkedBool("closedIrregular"),
       closed_calendar_based: checkedBool("closedCalendarBased"),
+      closed_obon_status: radioValue("closedObonStatus") || "不明",
+      closed_obon_start: radioValue("closedObonStatus") === "あり" ? (value("closedObonStart") || null) : null,
+      closed_obon_end: radioValue("closedObonStatus") === "あり" ? (value("closedObonEnd") || null) : null,
+      closed_newyear_status: radioValue("closedNewyearStatus") || "不明",
+      closed_newyear_start: radioValue("closedNewyearStatus") === "あり" ? (value("closedNewyearStart") || null) : null,
+      closed_newyear_end: radioValue("closedNewyearStatus") === "あり" ? (value("closedNewyearEnd") || null) : null,
       closed_holiday_rule: radioValue("closedHolidayRule") || null,
       closed_day_pattern_note: value("closedDayPatternNote"),
       closed_days_note: value("closedDaysNote"),
@@ -2003,6 +2009,7 @@
       outdoor_facility_status: radioValue("outdoorFacilityStatus"),
       foot_bath_status: radioValue("footBathStatus"),
       ganbanyoku_status: radioValue("ganbanyokuStatus"),
+      training_room_status: radioValue("trainingRoomStatus"),
       coin_laundry_status: radioValue("coinLaundryStatus"),
       spring_takeaway_status: radioValue("springTakeawayStatus"),
       onsen_tamago_status: radioValue("onsenTamagoStatus"),
@@ -2455,6 +2462,15 @@
     }
     if (item.closed_irregular) $("closedIrregular").checked = true;
     if (item.closed_calendar_based) $("closedCalendarBased").checked = true;
+    setRadioValue("closedObonStatus", item.closed_obon_status || "不明");
+    setValue("closedObonStart", item.closed_obon_start || "");
+    setValue("closedObonEnd", item.closed_obon_end || "");
+    $("closedObonWrap")?.classList.toggle("hidden", item.closed_obon_status !== "あり");
+    setRadioValue("closedNewyearStatus", item.closed_newyear_status || "不明");
+    setValue("closedNewyearStart", item.closed_newyear_start || "");
+    setValue("closedNewyearEnd", item.closed_newyear_end || "");
+    $("closedNewyearWrap")?.classList.toggle("hidden", item.closed_newyear_status !== "あり");
+    refreshWheelFields();
     setRadioValue("closedHolidayRule", item.closed_holiday_rule || "");
     setValue("closedDayPatternNote", item.closed_day_pattern_note);
     setValue("closedDaysNote", item.closed_days_note);
@@ -3350,6 +3366,7 @@
     setRadioValue("outdoorFacilityStatus", item.outdoor_facility_status);
     setRadioValue("footBathStatus", item.foot_bath_status);
     setRadioValue("ganbanyokuStatus", item.ganbanyoku_status);
+    setRadioValue("trainingRoomStatus", item.training_room_status);
     setRadioValue("coinLaundryStatus", item.coin_laundry_status);
     setRadioValue("springTakeawayStatus", item.spring_takeaway_status);
     setRadioValue("onsenTamagoStatus", item.onsen_tamago_status);
@@ -3515,7 +3532,7 @@
     "morning_bath_open_time", "morning_bath_close_time", "morning_bath_last_entry", "morning_bath_days", "morning_bath_additional_hours",
     "other_hours_label", "other_hours_open_time", "other_hours_close_time", "other_hours_last_entry", "other_hours_days", "other_hours_additional_hours",
     "closed_nth_weeks", "closed_nth_weekday", "closed_monthly_dates",
-    "closed_irregular", "closed_calendar_based", "closed_holiday_rule", "closed_day_pattern_note",
+    "closed_irregular", "closed_calendar_based", "closed_obon_status", "closed_obon_start", "closed_obon_end", "closed_newyear_status", "closed_newyear_start", "closed_newyear_end", "training_room_status", "closed_holiday_rule", "closed_day_pattern_note",
     "access_method", "note_images", "accommodation_status", "accommodation_rooms", "accommodation_checkin_start", "accommodation_checkin_end", "accommodation_checkout", "accommodation_note", "address", "aed_facility_status", 
     "amenity_note_female", "amenity_note_male", "area", "baby_bed_female", 
     "baby_bed_male", "baby_chair_female", "baby_chair_male", "basin_female", "basin_male", 
@@ -5547,6 +5564,17 @@
             return detailRow("定休日", closedTags.length ? detailTags(closedTags) : "");
           })()}
           ${item.closed_days_note ? detailRow("📝 補足", escapeHtml(item.closed_days_note)) : ""}${noteImgs(item, "closed_days_note")}
+          ${(() => {
+            const md = (v) => { const m = String(v || "").match(/^(\d+)\/(\d+)$/); return m ? `${Number(m[1])}月${Number(m[2])}日` : ""; };
+            const line = (label, st, s, e) => {
+              if (st === "なし") return detailRow(label, "定休日なし");
+              if (st !== "あり") return "";
+              const a = md(s), b = md(e);
+              return detailRow(label, a && b ? `${a}〜${b}` : (a || b || "あり"));
+            };
+            return line("🎑 お盆期間の定休日", item.closed_obon_status, item.closed_obon_start, item.closed_obon_end)
+              + line("🎍 年末年始の定休日", item.closed_newyear_status, item.closed_newyear_start, item.closed_newyear_end);
+          })()}
           ${item.closed_holiday_rule ? detailRow("🎌 祝日", escapeHtml(item.closed_holiday_rule)) : ""}
           ${item.closed_day_pattern_note ? detailRow("🔁 定休日のパターン", escapeHtml(item.closed_day_pattern_note)) : ""}${noteImgs(item, "closed_day_pattern_note")}
           ${item.is_temp_closed && item.temp_closed_detail ? detailRow("🚧 臨時休業", escapeHtml(item.temp_closed_detail)) : ""}
@@ -6729,6 +6757,7 @@
             ${detailField("☀️ 屋外施設", item.outdoor_facility_status)}
             ${detailField("♨️ 足湯", item.foot_bath_status)}
             ${detailField("🪨 岩盤浴", item.ganbanyoku_status)}
+            ${detailField("👟 トレーニングルーム", item.training_room_status)}
             ${detailField("🧺 コインランドリー", item.coin_laundry_status)}
             ${detailField("🚰 源泉持ち帰り", item.spring_takeaway_status)}
             ${detailField("🥚 温泉たまご", item.onsen_tamago_status)}
@@ -9210,6 +9239,66 @@
     easyVisitHour: { min: 0, max: 23, itemFormat: "{n}時", format: "{n}時台", title: "訪問した時間帯", def: () => new Date().getHours() },
     childGirlGradeLimit: { min: 1, max: 6, itemFormat: "{n}年生", format: "小学{n}年生まで", title: "女児（小学〇年生まで）", def: 6 }
   };
+  // 月日を選ぶ範囲（お盆期間・年末年始）。from/to は [月, 日]。to が from より前の月なら年をまたぐ
+  const MD_WHEELS = {
+    closedObonStart: { group: "obon", title: "お盆期間の定休日（開始日）", from: [8, 10], to: [8, 20] },
+    closedObonEnd: { group: "obon", title: "お盆期間の定休日（終了日）", from: [8, 10], to: [8, 20] },
+    closedNewyearStart: { group: "newyear", title: "年末年始の定休日（開始日）", from: [12, 24], to: [1, 15] },
+    closedNewyearEnd: { group: "newyear", title: "年末年始の定休日（終了日）", from: [12, 24], to: [1, 15] }
+  };
+  function mdSequence(cfg) {
+    const out = [];
+    let [m, d] = cfg.from;
+    const [tm, td] = cfg.to;
+    for (let guard = 0; guard < 400; guard++) {
+      out.push({ m, d });
+      if (m === tm && d === td) break;
+      const dim = new Date(2023, m, 0).getDate(); // 年はうるう年の影響を受けない2023年で数える
+      d += 1;
+      if (d > dim) { d = 1; m = m === 12 ? 1 : m + 1; }
+    }
+    return out;
+  }
+  const mdText = (v) => { const mt = String(v || "").match(/^(\d+)\/(\d+)$/); return mt ? `${Number(mt[1])}月${Number(mt[2])}日` : ""; };
+  function mdIndex(seq, v) { return seq.findIndex((x) => `${x.m}/${x.d}` === v); }
+  function openMdWheel(btn) {
+    const id = btn.dataset.mdId;
+    const cfg = MD_WHEELS[id];
+    const input = $(id);
+    if (!cfg || !input) return;
+    const seq = mdSequence(cfg);
+    const isStart = /Start$/.test(id);
+    const otherId = id.replace(isStart ? /Start$/ : /End$/, isStart ? "End" : "Start");
+    const months = [...new Set(seq.map((x) => x.m))];
+    const daysOf = (m) => seq.filter((x) => x.m === m).map((x) => ({ value: x.d, label: `${x.d}日` }));
+    let cur = mdIndex(seq, input.value);
+    if (cur < 0) cur = isStart ? 0 : seq.length - 1;
+    const host = openWheelSheet({ title: cfg.title, showToday: false });
+    const mCol = wheelMakeColumn(host, () => rebuildDays());
+    const dCol = wheelMakeColumn(host, null);
+    function rebuildDays() {
+      const list = daysOf(mCol.value());
+      if (list.length !== dCol.values.length || list[0].value !== dCol.values[0].value) dCol.resize(list);
+    }
+    mCol.setValues(months.map((m) => ({ value: m, label: `${m}月` })), months.indexOf(seq[cur].m));
+    const dayList = daysOf(seq[cur].m);
+    dCol.setValues(dayList, Math.max(0, dayList.findIndex((x) => x.value === seq[cur].d)));
+    $("wheelOk").onclick = () => {
+      rebuildDays();
+      const v = `${mCol.value()}/${dCol.value()}`;
+      setWheelInputValue(input, v);
+      const other = $(otherId);
+      if (other && other.value) {
+        const a1 = mdIndex(seq, isStart ? v : other.value), b1 = mdIndex(seq, isStart ? other.value : v);
+        if (a1 > b1) setWheelInputValue(other, v); // 開始日が終了日より後（または逆）になったら、反対側を同じ日に合わせる
+      }
+      refreshWheelFields();
+      closeWheel();
+    };
+    $("wheelClear").onclick = () => { setWheelInputValue(input, ""); refreshWheelFields(); closeWheel(); };
+    mCol.col.focus({ preventScroll: true });
+  }
+
   let wheelRoot = null;
   let wheelCloseHandler = null;
 
@@ -9501,6 +9590,12 @@
       btn.textContent = text || "日付を選択";
       btn.classList.toggle("is-empty", !text);
     });
+    document.querySelectorAll(".date-wheel-btn[data-md-id]").forEach((btn) => {
+      const v = $(btn.dataset.mdId)?.value;
+      const t = mdText(v);
+      btn.textContent = t || (/Start$/.test(btn.dataset.mdId) ? "開始日を選択" : "終了日を選択");
+      btn.classList.toggle("is-empty", !t);
+    });
     document.querySelectorAll(".date-wheel-btn[data-number-id]").forEach((btn) => {
       const cfg = NUMBER_WHEELS[btn.dataset.numberId];
       const v = $(btn.dataset.numberId)?.value;
@@ -9517,6 +9612,7 @@
       const field = btn.closest(".date-wheel-field");
       if (field) openDateWheel(field);
       else if (btn.dataset.numberId) openNumberWheel(btn);
+      else if (btn.dataset.mdId) openMdWheel(btn);
       return;
     }
     // 「今日／昨日／一昨日」ボタンで値が変わった後に、表示を更新する
@@ -10105,6 +10201,10 @@
     });
     $("closedNthWeekdayWrap")?.classList.add("hidden");
     $("closedMonthlyDatesWrap")?.classList.add("hidden");
+    ["closedObonStart", "closedObonEnd", "closedNewyearStart", "closedNewyearEnd"].forEach((id) => { if ($(id)) $(id).value = ""; });
+    $("closedObonWrap")?.classList.add("hidden");
+    $("closedNewyearWrap")?.classList.add("hidden");
+    setTimeout(() => { try { refreshWheelFields(); } catch (e) {} }, 0);
 
     // 動的なレンタル欄・料金欄は空に戻す
     const maleRentalRows = $("maleRentalRows");
@@ -11084,6 +11184,13 @@
     });
     $("closedMonthlyDatesEnabled")?.addEventListener("change", (event) => {
       $("closedMonthlyDatesWrap")?.classList.toggle("hidden", !event.target.checked);
+    });
+    [["closedObonStatus", "closedObonWrap"], ["closedNewyearStatus", "closedNewyearWrap"]].forEach(([name, wrapId]) => {
+      document.querySelectorAll(`input[name="${name}"]`).forEach((el) => {
+        el.addEventListener("change", () => {
+          $(wrapId)?.classList.toggle("hidden", radioValue(name) !== "あり");
+        });
+      });
     });
 
     window.addEventListener("scroll", () => {
