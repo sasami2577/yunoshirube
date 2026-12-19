@@ -11279,6 +11279,26 @@
       alert(`緯度・経度を入力しました。\n緯度：${coords.lat}\n経度：${coords.lng}`);
     });
 
+    $("pasteGoogleMapsUrlButton")?.addEventListener("click", async () => {
+      let text = "";
+      try {
+        text = (await navigator.clipboard.readText()) || "";
+      } catch (_) {
+        // 許可されなかった・非対応の場合は、入力欄に貼り付けてもらう
+        $("googleMapsUrl")?.focus();
+        alert("クリップボードを読み取れませんでした。\nリンク入力欄を長押しして「ペースト」を選んでください。");
+        return;
+      }
+      text = text.trim();
+      if (!text) {
+        alert("クリップボードにリンクがありません。先にGoogleマップのリンクをコピーしてください。");
+        return;
+      }
+      setValue("googleMapsUrl", text);
+      $("googleMapsUrl")?.dispatchEvent(new Event("input", { bubbles: true }));
+      $("extractLatLngButton")?.click(); // 貼り付けと同時に緯度経度も取得する
+    });
+
     $("clearGoogleMapsUrlButton")?.addEventListener("click", () => {
       if (!value("googleMapsUrl")) {
         alert("削除するリンクが入力されていません。");
