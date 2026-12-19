@@ -13601,6 +13601,11 @@
     // Googleマップなど他アプリから戻った直後は値が古い・異常になることがあるため、おかしい値は使わない
     if (!(height >= 200) || (window.innerHeight && height < window.innerHeight * 0.4)) height = window.innerHeight || height;
     if (!(top >= 0) || top > 600) top = 0;
+    // 入力欄にカーソルがない（＝キーボードが出ていない）ときは、画面いっぱいの値に戻す。
+    // iOSでは、何度も入力するうちにキーボードを閉じた後の通知が来ず、小さいままの値が残って編集画面が途中で切れることがあるため
+    const ae = document.activeElement;
+    const typing = !!ae && (ae.tagName === "TEXTAREA" || ae.tagName === "SELECT" || (ae.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "hidden", "range", "file"].includes(ae.type)));
+    if (!typing && window.innerHeight) { height = window.innerHeight; top = 0; }
     document.documentElement.style.setProperty("--app-vv-height", `${height}px`);
     document.documentElement.style.setProperty("--app-vv-top", `${top}px`);
   }
@@ -13617,6 +13622,11 @@
   window.addEventListener("focus", resyncViewportSoon);
   window.addEventListener("orientationchange", resyncViewportSoon);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resyncViewportSoon(); });
+  // 入力欄から離れたとき（キーボードを閉じたとき）にも測り直す
+  document.addEventListener("focusout", () => { setTimeout(syncViewportSizeVars, 50); setTimeout(syncViewportSizeVars, 350); setTimeout(syncViewportSizeVars, 900); });
+  document.addEventListener("focusin", () => { setTimeout(syncViewportSizeVars, 350); });
+  // 画面（モーダル）を開いている間は、念のため定期的に測り直す
+  setInterval(() => { if (document.body.classList.contains("modal-open")) syncViewportSizeVars(); }, 1200);
 
   async function start() {
     setupEvents();
