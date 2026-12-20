@@ -8690,9 +8690,14 @@
                 })
                 .join("");
 
+              if (!region) return citiesHtml;
+              const areaCount = cities.reduce((sum, c) => sum + cityMap[c].length, 0);
+              // 地域区分ごとに折りたたみ（初期は閉じる。絞り込み中は開いて表示）
               return `
-                ${region ? `<h3 class="onsen-region-heading">${escapeHtml(region)}</h3>` : ""}
-                ${citiesHtml}
+                <details class="onsen-region-fold" ${filterActive ? "open" : ""}>
+                  <summary class="onsen-region-heading">${escapeHtml(region)}<span class="onsen-region-count">${areaCount}件</span></summary>
+                  <div class="onsen-region-body">${citiesHtml}</div>
+                </details>
               `;
             })
             .join("");

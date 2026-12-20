@@ -921,3 +921,13 @@ div.fold.hidden{display:none}
 
 /* ページ全体の拡大縮小（ピンチ・ダブルタップ）を無効化。地図の中は地図側のピンチを使う */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+
+/* 温泉地まとめ：地域区分ごとの折りたたみ */
+details.onsen-region-fold{border:1px solid #eadfd5;border-radius:12px;background:#fffdfb;margin:12px 0;padding:0 12px}
+details.onsen-region-fold>summary.onsen-region-heading{margin:0;padding:14px 0;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+details.onsen-region-fold>summary.onsen-region-heading::-webkit-details-marker{display:none}
+details.onsen-region-fold>summary.onsen-region-heading::before{content:"▶";font-size:.75rem;color:#875020;transition:transform .2s}
+details.onsen-region-fold[open]>summary.onsen-region-heading::before{transform:rotate(90deg)}
+.onsen-region-count{margin-left:auto;font-size:.75rem;font-weight:700;color:#7a7168}
+details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px dashed #eadfd5;margin-bottom:8px}
+.onsen-region-body{padding-bottom:10px}
