@@ -931,3 +931,7 @@ details.onsen-region-fold[open]>summary.onsen-region-heading::before{transform:r
 .onsen-region-count{margin-left:auto;font-size:.75rem;font-weight:700;color:#7a7168}
 details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px dashed #eadfd5;margin-bottom:8px}
 .onsen-region-body{padding-bottom:10px}
+
+/* ドライヤー使用料金：有料＝黄色、無料＝青色 */
+.ph-badges label:has(input[value="有料"]){background:#fff0a8;color:#7a5b00}
+.ph-badges label:has(input[value="無料"]){background:#d4e9ff;color:#1d4ed8}

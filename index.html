@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261218x">
+<link rel="stylesheet" href="styles.css?v=20261218y">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.35</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.36</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -832,6 +832,20 @@
 <label><input type="radio" name="wristbandPayment" value="不明" checked>不明</label>
 <label><input type="radio" name="wristbandPayment" value="あり">あり</label>
 <label><input type="radio" name="wristbandPayment" value="なし">なし</label>
+</div></fieldset>
+<fieldset class="full compact-top"><legend>🪙 両替機</legend><div class="checks">
+<label><input type="radio" name="moneyChangerStatus" value="不明" checked>不明</label>
+<label><input type="radio" name="moneyChangerStatus" value="あり">あり</label>
+<label><input type="radio" name="moneyChangerStatus" value="なし">なし</label>
+</div>
+<div class="hidden compact-top" id="moneyChangerWrap">
+<p class="field-title">→ 設置場所（複数選択可）</p><div class="checks">
+<label><input type="checkbox" name="moneyChangerPlace" value="ロビー・受付">ロビー・受付</label>
+<label><input type="checkbox" name="moneyChangerPlace" value="休憩施設">休憩施設</label>
+<label><input type="checkbox" name="moneyChangerPlace" value="更衣室内">更衣室内</label>
+<label><input type="checkbox" id="moneyChangerPlaceOtherCheck">その他</label>
+</div>
+<textarea id="moneyChangerPlaceOther" class="auto-grow hidden compact-top" placeholder="設置場所を入力" rows="1"></textarea>
 </div></fieldset>
 
 <label class="full compact-top">その他料金・決済方法に関する補足事項<textarea id="priceNote" rows="3"></textarea></label>
@@ -2662,11 +2676,15 @@
 <option>6〜10個</option>
 <option>11個以上</option>
 </select></label>
-<p class="field-title">使用料金</p><div class="checks">
+<p class="field-title">使用料金</p><div class="checks ph-badges">
 <label><input type="radio" name="maleDryerFee" value="不明" checked>不明</label>
-<label><input type="radio" name="maleDryerFee" value="あり">あり</label>
-<label><input type="radio" name="maleDryerFee" value="なし">なし</label>
+<label><input type="radio" name="maleDryerFee" value="有料">有料</label>
+<label><input type="radio" name="maleDryerFee" value="無料">無料</label>
 </div>
+<div class="hidden compact-top" id="maleDryerFeeWrap"><div class="grid two">
+<label>時間<button type="button" class="date-wheel-btn is-empty" data-number-id="maleDryerFeeSec">選択してください</button><input id="maleDryerFeeSec" type="number" class="hidden" style="display:none" min="0"></label>
+<label>料金<button type="button" class="date-wheel-btn is-empty" data-number-id="maleDryerFeeYen">選択してください</button><input id="maleDryerFeeYen" type="number" class="hidden" style="display:none" min="0"></label>
+</div></div>
 <label class="full compact-top">種類・メーカー<input id="maleDryerBrand"></label>
 <p class="field-title">持ち込み可能か</p><div class="checks">
 <label><input type="radio" name="maleDryerBringOwn" value="不明" checked>不明</label>
@@ -2916,11 +2934,15 @@
 <option>6〜10個</option>
 <option>11個以上</option>
 </select></label>
-<p class="field-title">使用料金</p><div class="checks">
+<p class="field-title">使用料金</p><div class="checks ph-badges">
 <label><input type="radio" name="femaleDryerFee" value="不明" checked>不明</label>
-<label><input type="radio" name="femaleDryerFee" value="あり">あり</label>
-<label><input type="radio" name="femaleDryerFee" value="なし">なし</label>
+<label><input type="radio" name="femaleDryerFee" value="有料">有料</label>
+<label><input type="radio" name="femaleDryerFee" value="無料">無料</label>
 </div>
+<div class="hidden compact-top" id="femaleDryerFeeWrap"><div class="grid two">
+<label>時間<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleDryerFeeSec">選択してください</button><input id="femaleDryerFeeSec" type="number" class="hidden" style="display:none" min="0"></label>
+<label>料金<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleDryerFeeYen">選択してください</button><input id="femaleDryerFeeYen" type="number" class="hidden" style="display:none" min="0"></label>
+</div></div>
 <label class="full compact-top">種類・メーカー<input id="femaleDryerBrand"></label>
 <p class="field-title">持ち込み可能か</p><div class="checks">
 <label><input type="radio" name="femaleDryerBringOwn" value="不明" checked>不明</label>
@@ -4367,7 +4389,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261218x"></script>
+<script src="app.js?v=20261218y"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

@@ -1174,6 +1174,13 @@
       point_card: radioValue("pointCard"),
       membership_card: radioValue("membershipCard"),
       wristband_payment: radioValue("wristbandPayment"),
+      money_changer_status: radioValue("moneyChangerStatus"),
+      money_changer_place: radioValue("moneyChangerStatus") === "あり"
+        ? [
+            ...checkedValues("moneyChangerPlace"),
+            ...(checkedBool("moneyChangerPlaceOtherCheck") ? [value("moneyChangerPlaceOther") || "その他"] : [])
+          ]
+        : [],
       price_note: value("priceNote"),
 
       website: value("website"),
@@ -1674,6 +1681,8 @@
       dryer_status_male: radioValue("maleDryerStatus"),
       dryer_count_male: value("maleDryerCount"),
       dryer_fee_male: radioValue("maleDryerFee"),
+      dryer_fee_seconds_male: radioValue("maleDryerFee") === "有料" ? numberValue("maleDryerFeeSec") : null,
+      dryer_fee_yen_male: radioValue("maleDryerFee") === "有料" ? numberValue("maleDryerFeeYen") : null,
       dryer_brand_male: value("maleDryerBrand"),
       dryer_bring_own_male: radioValue("maleDryerBringOwn"),
       tissue_male: radioValue("maleTissue"),
@@ -1721,6 +1730,8 @@
       dryer_status_female: radioValue("femaleDryerStatus"),
       dryer_count_female: value("femaleDryerCount"),
       dryer_fee_female: radioValue("femaleDryerFee"),
+      dryer_fee_seconds_female: radioValue("femaleDryerFee") === "有料" ? numberValue("femaleDryerFeeSec") : null,
+      dryer_fee_yen_female: radioValue("femaleDryerFee") === "有料" ? numberValue("femaleDryerFeeYen") : null,
       dryer_brand_female: value("femaleDryerBrand"),
       dryer_bring_own_female: radioValue("femaleDryerBringOwn"),
       tissue_female: radioValue("femaleTissue"),
@@ -2211,7 +2222,10 @@
     ["femaleBathMural", "femaleBathMuralDetailsWrap"],
     ["femaleSaunaMatRental", "femaleSaunaMatDetailsWrap"],
     ["maleSaunaLoyly", "maleSaunaLoylyDetailsWrap"],
-    ["femaleSaunaLoyly", "femaleSaunaLoylyDetailsWrap"]
+    ["femaleSaunaLoyly", "femaleSaunaLoylyDetailsWrap"],
+    ["moneyChangerStatus", "moneyChangerWrap"],
+    ["maleDryerFee", "maleDryerFeeWrap", "有料"],
+    ["femaleDryerFee", "femaleDryerFeeWrap", "有料"]
   ];
 
   // pH値の性質：2つまで選択可。「不明」は単独（選ぶと他が外れる／他を選ぶと外れる）
@@ -2352,8 +2366,8 @@
     ["male", "female"].forEach((g) => {
       $(`${g}SaunaStoveDetailsWrap`)?.classList.toggle("hidden", radioValue(`${g}SaunaStoveType`) === "不明");
     });
-    CONDITIONAL_GROUPS.forEach(([name, wrapId]) => {
-      $(wrapId)?.classList.toggle("hidden", radioValue(name) !== "あり");
+    CONDITIONAL_GROUPS.forEach(([name, wrapId, onValue]) => {
+      $(wrapId)?.classList.toggle("hidden", radioValue(name) !== (onValue || "あり"));
     });
   }
 
@@ -2522,6 +2536,8 @@
     setRadioValue("pointCard", item.point_card);
     setRadioValue("membershipCard", item.membership_card);
     setRadioValue("wristbandPayment", item.wristband_payment);
+    setRadioValue("moneyChangerStatus", item.money_changer_status);
+    setCheckboxGroup("moneyChangerPlace", ["ロビー・受付", "休憩施設", "更衣室内"], item.money_changer_place, "moneyChangerPlaceOtherCheck", "moneyChangerPlaceOther");
     setValue("priceNote", item.price_note);
 
     setValue("website", item.website);
@@ -2986,7 +3002,10 @@
     populateRentalItems("maleRentalRows", item.rental_items_male);
     setRadioValue("maleDryerStatus", item.dryer_status_male);
     setValue("maleDryerCount", item.dryer_count_male);
-    setRadioValue("maleDryerFee", item.dryer_fee_male);
+    // 以前の「あり／なし」で保存されたデータは「有料／無料」として扱う
+    setRadioValue("maleDryerFee", item.dryer_fee_male === "あり" ? "有料" : item.dryer_fee_male === "なし" ? "無料" : item.dryer_fee_male);
+    setValue("maleDryerFeeSec", item.dryer_fee_seconds_male);
+    setValue("maleDryerFeeYen", item.dryer_fee_yen_male);
     setValue("maleDryerBrand", item.dryer_brand_male);
     setRadioValue("maleDryerBringOwn", item.dryer_bring_own_male);
     setRadioValue("maleTissue", item.tissue_male);
@@ -3026,7 +3045,10 @@
     setRentalMode(!rentalSetsEqual());
     setRadioValue("femaleDryerStatus", item.dryer_status_female);
     setValue("femaleDryerCount", item.dryer_count_female);
-    setRadioValue("femaleDryerFee", item.dryer_fee_female);
+    // 以前の「あり／なし」で保存されたデータは「有料／無料」として扱う
+    setRadioValue("femaleDryerFee", item.dryer_fee_female === "あり" ? "有料" : item.dryer_fee_female === "なし" ? "無料" : item.dryer_fee_female);
+    setValue("femaleDryerFeeSec", item.dryer_fee_seconds_female);
+    setValue("femaleDryerFeeYen", item.dryer_fee_yen_female);
     setValue("femaleDryerBrand", item.dryer_brand_female);
     setRadioValue("femaleDryerBringOwn", item.dryer_bring_own_female);
     setRadioValue("femaleTissue", item.tissue_female);
@@ -3666,6 +3688,7 @@
     "wash_area_divider_female", "wash_area_divider_male", "water_cooler_female", 
     "water_cooler_male", "website", "wifi_facility", "wifi_fee_minutes", "wifi_fee_price", 
     "wristband_payment",
+    "money_changer_status", "money_changer_place", "dryer_fee_seconds_male", "dryer_fee_yen_male", "dryer_fee_seconds_female", "dryer_fee_yen_female",
     "tonoi_space_male", "tonoi_space_female",
     "pool_water_temp", "pool_location", "pool_swim_type", "pool_float_use", "pool_float_rental", "pool_handrail",
     "spring_ph_nature", "pause_start_time", "pause_end_time",
@@ -5680,6 +5703,10 @@
           ${detailSubhead("⌚️ リストバンド決済")}
           <p class="detail-note-tight">${escapeHtml(item.wristband_payment || "不明")}</p>
 
+          ${detailSubhead("🪙 両替機")}
+          <p class="detail-note-tight">${escapeHtml(item.money_changer_status || "不明")}</p>
+          ${item.money_changer_status === "あり" ? `${detailTags(item.money_changer_place) || ""}` : ""}
+
           ${
             item.price_note
               ? `<div class="detail-gap"></div><p class="field-title">補足</p><p class="detail-note">${escapeHtml(item.price_note)}</p>`
@@ -6319,7 +6346,7 @@
             ${detailField("🪑 シャワーチェア", item.shower_chair_male)}
             ${detailField("🔌 ドライヤー", item.dryer_status_male)}
             ${detailField("ドライヤーの個数", item.dryer_count_male)}
-            ${detailField("ドライヤー使用料金", item.dryer_fee_male)}
+            ${detailField("ドライヤー使用料金", dryerFeeText(item.dryer_fee_male, item.dryer_fee_seconds_male, item.dryer_fee_yen_male))}
             ${detailField("ドライヤーの種類・メーカー", item.dryer_brand_male)}
             ${detailField("ドライヤー持ち込み", item.dryer_bring_own_male)}
             ${detailField("🪥 ティッシュ", item.tissue_male)}
@@ -6372,7 +6399,7 @@
             ${detailField("🪑 シャワーチェア", item.shower_chair_female)}
             ${detailField("🔌 ドライヤー", item.dryer_status_female)}
             ${detailField("ドライヤーの個数", item.dryer_count_female)}
-            ${detailField("ドライヤー使用料金", item.dryer_fee_female)}
+            ${detailField("ドライヤー使用料金", dryerFeeText(item.dryer_fee_female, item.dryer_fee_seconds_female, item.dryer_fee_yen_female))}
             ${detailField("ドライヤーの種類・メーカー", item.dryer_brand_female)}
             ${detailField("ドライヤー持ち込み", item.dryer_bring_own_female)}
             ${detailField("🪥 ティッシュ", item.tissue_female)}
@@ -9270,7 +9297,25 @@
   // ホイールピッカー（年月日・数字を、スクロールして選ぶ）
   // ---------------------------------------------------------
   const WHEEL_ITEM_H = 44; // CSS（.wheel-item の高さ）と同じ値
+  // ドライヤーの時間表示（秒 → 「3分」「1分30秒」「30秒」）
+  function dryerSecText(sec) {
+    const s = Number(sec) || 0;
+    const m = Math.floor(s / 60), r = s % 60;
+    return m && r ? `${m}分${r}秒` : m ? `${m}分` : `${r}秒`;
+  }
+  function dryerFeeText(fee, sec, yen) {
+    const f = fee === "あり" ? "有料" : fee === "なし" ? "無料" : fee;
+    if (f !== "有料") return f;
+    const parts = [];
+    if (sec != null && sec !== "") parts.push(dryerSecText(sec));
+    if (yen != null && yen !== "") parts.push(`${yen}円`);
+    return parts.length ? `有料（${parts.join(" ")}）` : "有料";
+  }
   const NUMBER_WHEELS = {
+    maleDryerFeeSec: { min: 30, max: 1800, step: 30, fmt: dryerSecText, title: "ドライヤーの時間（30秒刻み）", def: 180 },
+    femaleDryerFeeSec: { min: 30, max: 1800, step: 30, fmt: dryerSecText, title: "ドライヤーの時間（30秒刻み）", def: 180 },
+    maleDryerFeeYen: { min: 10, max: 1000, step: 10, fmt: (n) => `${n}円`, title: "ドライヤーの料金（10円刻み）", def: 100 },
+    femaleDryerFeeYen: { min: 10, max: 1000, step: 10, fmt: (n) => `${n}円`, title: "ドライヤーの料金（10円刻み）", def: 100 },
     pbCount: { min: 0, max: 11, itemFormat: "{n}個", format: "{n}個", title: "貸切風呂の個数", def: 1, labelMap: { 0: "不明", 11: "10個以上" } },
     childBoyAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "男児の年齢制限（歳以下）", def: 12 },
     childGirlAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "女児の年齢制限（歳以下）", def: 12 },
@@ -9613,11 +9658,13 @@
     const cfg = NUMBER_WHEELS[id];
     const input = $(id);
     if (!cfg || !input) return;
-    const values = wheelRange(cfg.min, cfg.max).map((n) => ({ value: n, label: cfg.labelMap?.[n] ?? cfg.itemFormat.replace("{n}", n) }));
+    const step = cfg.step || 1;
+    const values = [];
+    for (let n = cfg.min; n <= cfg.max; n += step) values.push({ value: n, label: cfg.fmt ? cfg.fmt(n) : (cfg.labelMap?.[n] ?? cfg.itemFormat.replace("{n}", n)) });
     const cur = input.value !== "" && !Number.isNaN(Number(input.value)) ? Number(input.value) : (typeof cfg.def === "function" ? cfg.def() : cfg.def);
     const host = openWheelSheet({ title: cfg.title, showToday: false });
     const col = wheelMakeColumn(host, null);
-    col.setValues(values, Math.max(0, Math.min(values.length - 1, cur - cfg.min)));
+    col.setValues(values, Math.max(0, Math.min(values.length - 1, Math.round((cur - cfg.min) / step))));
     $("wheelOk").onclick = () => { setWheelInputValue(input, col.value()); refreshWheelFields(); closeWheel(); };
     $("wheelClear").onclick = () => { setWheelInputValue(input, ""); refreshWheelFields(); closeWheel(); };
     col.col.focus({ preventScroll: true });
@@ -9644,7 +9691,7 @@
       const cfg = NUMBER_WHEELS[btn.dataset.numberId];
       const v = $(btn.dataset.numberId)?.value;
       const has = v !== undefined && v !== "";
-      btn.textContent = has && cfg ? (cfg.labelMap?.[Number(v)] ?? cfg.format.replace("{n}", v)) : "選択してください";
+      btn.textContent = has && cfg ? (cfg.fmt ? cfg.fmt(Number(v)) : (cfg.labelMap?.[Number(v)] ?? cfg.format.replace("{n}", v))) : "選択してください";
       btn.classList.toggle("is-empty", !has);
     });
   }
@@ -10368,6 +10415,7 @@
     $("parkingConditionsOther")?.classList.add("hidden");
     $("parkingTypesOther")?.classList.add("hidden");
     $("parkingAccessibleOther")?.classList.add("hidden");
+    $("moneyChangerPlaceOther")?.classList.add("hidden");
     $("userInfoSourceOther")?.classList.add("hidden");
     $("shopHoursWrap")?.classList.add("hidden");
     $("convenienceStoreHoursWrap")?.classList.add("hidden");
@@ -10849,6 +10897,7 @@
       ["parkingConditionsOtherCheck", "parkingConditionsOther"],
       ["parkingTypesOtherCheck", "parkingTypesOther"],
       ["parkingAccessibleOtherCheck", "parkingAccessibleOther"],
+      ["moneyChangerPlaceOtherCheck", "moneyChangerPlaceOther"],
       ["userInfoSourceOtherCheck", "userInfoSourceOther"]
     ].forEach(([checkId, inputId]) => {
       $(checkId)?.addEventListener("change", (event) => {
