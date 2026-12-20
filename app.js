@@ -11311,13 +11311,16 @@
       const input = $("googleMapsUrl");
       let pasted = false;
       if (input) {
-        input.focus();
+        input.setAttribute("inputmode", "none"); // 貼り付け中にキーボードが一瞬出ないようにする
+        input.focus({ preventScroll: true });
         const before = input.value;
         try { document.execCommand("paste"); } catch (_) {}
         await new Promise((r) => setTimeout(r, 400));
         pasted = input.value !== before;
+        input.blur();
+        input.removeAttribute("inputmode");
       }
-      if (pasted) { input.blur(); return; }
+      if (pasted) return;
       // 方法2：クリップボードAPIで読み取る
       const text = await readClipboardLink();
       if (text) { applyPastedMapsLink(text); return; }
