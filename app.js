@@ -11303,6 +11303,7 @@
       const m = String(text).match(/https?:\/\/[^\s"'<>]+/); // 文章つきでコピーされた場合も、リンク部分だけ取り出す
       setValue("googleMapsUrl", m ? m[0] : String(text).trim());
       $("googleMapsUrl")?.dispatchEvent(new Event("input", { bubbles: true }));
+      $("googleMapsUrl")?.blur(); // 貼り付け後はキーボード（文字入力モード）を閉じる
       $("extractLatLngButton")?.click(); // 貼り付けと同時に緯度経度も取得する
     }
     $("pasteGoogleMapsUrlButton")?.addEventListener("click", async () => {
@@ -11316,7 +11317,7 @@
         await new Promise((r) => setTimeout(r, 400));
         pasted = input.value !== before;
       }
-      if (pasted) return;
+      if (pasted) { input.blur(); return; }
       // 方法2：クリップボードAPIで読み取る
       const text = await readClipboardLink();
       if (text) { applyPastedMapsLink(text); return; }
