@@ -1124,7 +1124,8 @@
           const close = timeValue(`weekdayHoursClose_${code}`);
           const lastEntry = timeValue(`weekdayHoursLastEntry_${code}`);
           if (open || close || lastEntry) {
-            result[dayChars[code]] = { open: open || null, close: close || null, lastEntry: lastEntry || null };
+            const nth = code === "holiday" ? [] : checkedValues(`weekdayHoursNth_${code}`).map(Number).filter((n) => Number.isFinite(n));
+            result[dayChars[code]] = { open: open || null, close: close || null, lastEntry: lastEntry || null, ...(nth.length ? { nth } : {}) };
           }
         });
         return Object.keys(result).length ? result : null;
@@ -2022,6 +2023,7 @@
       ganbanyoku_status: radioValue("ganbanyokuStatus"),
       training_room_status: radioValue("trainingRoomStatus"),
       coin_laundry_status: radioValue("coinLaundryStatus"),
+      beauty_salon_status: radioValue("beautySalonStatus"),
       spring_takeaway_status: radioValue("springTakeawayStatus"),
       onsen_tamago_status: radioValue("onsenTamagoStatus"),
       wifi_facility: radioValue("wifiFacility"),
@@ -2499,6 +2501,8 @@
           setTimeValue(`weekdayHoursOpen_${code}`, entry.open);
           setTimeValue(`weekdayHoursClose_${code}`, entry.close);
           setTimeValue(`weekdayHoursLastEntry_${code}`, entry.lastEntry);
+          const nthList = Array.isArray(entry.nth) ? entry.nth.map(Number) : [];
+          document.querySelectorAll(`input[name="weekdayHoursNth_${code}"]`).forEach((el) => { el.checked = nthList.includes(Number(el.value)); });
         }
       });
     })();
@@ -3390,6 +3394,7 @@
     setRadioValue("ganbanyokuStatus", item.ganbanyoku_status);
     setRadioValue("trainingRoomStatus", item.training_room_status);
     setRadioValue("coinLaundryStatus", item.coin_laundry_status);
+    setRadioValue("beautySalonStatus", item.beauty_salon_status);
     setRadioValue("springTakeawayStatus", item.spring_takeaway_status);
     setRadioValue("onsenTamagoStatus", item.onsen_tamago_status);
     setRadioValue("wifiFacility", item.wifi_facility);
@@ -3571,7 +3576,7 @@
     "child_gender_limit", "child_girl_age_limit", "child_info_check_date", "child_info_source",
     "child_boy_grade_limit", "child_girl_grade_limit", "usage_notice", "usage_age_limit", "usage_notice_note", 
     "child_mixed_bathing", "child_mixed_bathing_note", "cleansing_female", "cleansing_male", 
-    "close_time", "closed_days", "closed_days_note", "coin_laundry_status", 
+    "close_time", "closed_days", "closed_days_note", "coin_laundry_status", "beauty_salon_status", 
     "cold_bath_availability_female", "cold_bath_availability_male", "cold_bath_capacity_female", 
     "cold_bath_capacity_male", "cold_bath_cooling_female", "cold_bath_cooling_male", 
     "cold_bath_count_female", "cold_bath_count_male", "cold_bath_depth_female", 
@@ -5293,7 +5298,16 @@
     // 今日が祝日で「祝日」の営業時間が設定されていればそちらを優先し、
     // 次に「曜日によって異なる営業時間」、どちらもなければ通常の営業時間を使う
     const overrides = hoursSectionEnabled(item, "weekday") ? item.weekday_hours_overrides || {} : {};
-    const todayOverride = (todayIsHoliday && overrides["祝"]) || overrides[todayChar];
+    // 「毎月第◯曜日だけ」の指定（nth）がある曜日は、今日がその週に当たる時だけ使う（最終＝-1）
+    const nthOk = (entry) => {
+      if (!entry) return false;
+      if (!Array.isArray(entry.nth) || !entry.nth.length) return true;
+      const day = now.getDate();
+      const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const wk = Math.ceil(day / 7);
+      return entry.nth.some((n) => Number(n) === wk || (Number(n) === -1 && day + 7 > dim));
+    };
+    const todayOverride = (todayIsHoliday && overrides["祝"]) || (nthOk(overrides[todayChar]) ? overrides[todayChar] : undefined);
     const effectiveOpenTime = todayOverride?.open || item.open_time;
     const effectiveCloseTime = todayOverride?.close || item.close_time;
     const effectiveLastEntry = todayOverride?.lastEntry || item.last_entry;
@@ -5528,7 +5542,7 @@
           ${
             hoursSectionEnabled(item, "weekday") && item.weekday_hours_overrides && Object.keys(item.weekday_hours_overrides).length
               ? `${Object.entries(item.weekday_hours_overrides)
-                  .map(([day, t]) => `🗓 ${escapeHtml(day === "祝" ? "祝日" : `${day}曜`)}：${escapeHtml(ft(t.open) || "?")}〜${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
+                  .map(([day, t]) => `🗓 ${escapeHtml(day === "祝" ? "祝日" : `${day}曜${Array.isArray(t.nth) && t.nth.length ? `（毎月${[...t.nth].map(Number).sort((x, y) => (x === -1 ? 9 : x) - (y === -1 ? 9 : y)).map((n) => (n === -1 ? "最終" : `第${n}`)).join("・")}）` : ""}`)}：${escapeHtml(ft(t.open) || "?")}〜${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
                   .map(detailRowFromText)
                   .join("")}`
               : ""
@@ -6786,6 +6800,7 @@
             ${detailField("🪨 岩盤浴", item.ganbanyoku_status)}
             ${detailField("👟 トレーニングルーム", item.training_room_status)}
             ${detailField("🧺 コインランドリー", item.coin_laundry_status)}
+            ${detailField("💇‍♀️ 美容院・理容室", item.beauty_salon_status)}
             ${detailField("🚰 源泉持ち帰り", item.spring_takeaway_status)}
             ${detailField("🥚 温泉たまご", item.onsen_tamago_status)}
             ${detailField("🛜 Wi-Fi", item.wifi_facility)}
