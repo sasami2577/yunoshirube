@@ -1327,6 +1327,7 @@
 
       // 🧖‍♀️ サウナ関連
       sauna_facility_male: radioValue("maleSaunaFacility"),
+      sauna_fee_type_male: radioValue("maleSaunaFeeType"),
       sauna_facility_suspended_male: checkedBool("maleSaunaFacilitySuspended"),
       sauna_facility_location_male:
         radioValue("maleSaunaFacilityLocation") === "その他" && value("maleSaunaFacilityLocationOther")
@@ -1491,6 +1492,7 @@
 
       // 🧖‍♀️ サウナ関連
       sauna_facility_female: radioValue("femaleSaunaFacility"),
+      sauna_fee_type_female: radioValue("femaleSaunaFeeType"),
       sauna_facility_suspended_female: checkedBool("femaleSaunaFacilitySuspended"),
       sauna_facility_location_female:
         radioValue("femaleSaunaFacilityLocation") === "その他" && value("femaleSaunaFacilityLocationOther")
@@ -2225,6 +2227,18 @@
     ["femaleSaunaMatRental", "femaleSaunaMatDetailsWrap"],
     ["maleSaunaLoyly", "maleSaunaLoylyDetailsWrap"],
     ["femaleSaunaLoyly", "femaleSaunaLoylyDetailsWrap"],
+    ["maleToriToiChair", "maleToriToiChairDetailWrap"],
+    ["maleReclineChair", "maleReclineChairDetailWrap"],
+    ["maleInfinityChair", "maleInfinityChairDetailWrap"],
+    ["maleBench", "maleBenchDetailWrap"],
+    ["maleDeckChair", "maleDeckChairDetailWrap"],
+    ["maleLayingSpace", "maleLayingSpaceDetailWrap"],
+    ["femaleToriToiChair", "femaleToriToiChairDetailWrap"],
+    ["femaleReclineChair", "femaleReclineChairDetailWrap"],
+    ["femaleInfinityChair", "femaleInfinityChairDetailWrap"],
+    ["femaleBench", "femaleBenchDetailWrap"],
+    ["femaleDeckChair", "femaleDeckChairDetailWrap"],
+    ["femaleLayingSpace", "femaleLayingSpaceDetailWrap"],
     ["moneyChangerStatus", "moneyChangerWrap"],
     ["maleDryerFee", "maleDryerFeeWrap", "有料"],
     ["femaleDryerFee", "femaleDryerFeeWrap", "有料"]
@@ -2687,6 +2701,7 @@
     setDateValue("childInfoCheck", item.child_info_check_date);
 
     setRadioValue("maleSaunaFacility", item.sauna_facility_male);
+    setRadioValue("maleSaunaFeeType", item.sauna_fee_type_male);
     if (item.sauna_facility_suspended_male) $("maleSaunaFacilitySuspended").checked = true;
 
     if (["不明", "屋内", "屋外", "両方設置", "なし"].includes(item.sauna_facility_location_male)) {
@@ -2836,6 +2851,7 @@
     setCheckboxGroup("maleScenery", ["山・自然", "海・湖", "街並み", "庭園", "星空"], item.scenery_male, "maleSceneryOtherCheck", "maleSceneryOther");
     setValue("maleOutdoorIndoorNote", item.outdoor_indoor_note_male);
     setRadioValue("femaleSaunaFacility", item.sauna_facility_female);
+    setRadioValue("femaleSaunaFeeType", item.sauna_fee_type_female);
     if (item.sauna_facility_suspended_female) $("femaleSaunaFacilitySuspended").checked = true;
 
     if (["不明", "屋内", "屋外", "両方設置", "なし"].includes(item.sauna_facility_location_female)) {
@@ -3637,7 +3653,7 @@
     "sauna_capacity_range_male", "sauna_clock_female", "sauna_clock_male", 
     "sauna_door_type_female", "sauna_door_type_male", "sauna_sweat_towel_female", "sauna_sweat_towel_male", "sauna_mat_bring_female", "sauna_mat_bring_male", "sauna_emergency_button_female", 
     "sauna_emergency_button_male", "sauna_exit_direction_female", "sauna_exit_direction_male", 
-    "sauna_facility_female", "sauna_facility_location_female", "sauna_facility_location_male", 
+    "sauna_facility_female", "sauna_fee_type_male", "sauna_fee_type_female", "sauna_facility_location_female", "sauna_facility_location_male", 
     "sauna_facility_male", "sauna_facility_suspended_female", "sauna_facility_suspended_male", 
     "sauna_goods_rental_female", "sauna_goods_rental_male", "sauna_goods_sale_female", 
     "sauna_goods_sale_male", "sauna_hourglass_female", "sauna_hourglass_male", 
@@ -5083,7 +5099,7 @@
       return `<p class="detail-note-tight">情報がありません。</p>`;
     }
     return fees
-      .map((f) => detailRow(escapeHtml(f.category || ""), `${f.sheets != null ? `${escapeHtml(String(f.sheets))}枚つづり` : ""}${f.price != null ? `　${escapeHtml(String(f.price))}円` : ""}`.trim(), "rental-d"))
+      .map((f) => detailRow(escapeHtml(f.category || ""), `${f.sheets != null ? `${escapeHtml(String(f.sheets))}枚つづり` : ""}${f.price != null ? `　${escapeHtml(String(f.price))}円` : ""}`.trim(), "fee-ticket"))
       .join("");
     return `
       <ul class="rental-list">
@@ -5893,6 +5909,7 @@
           </div>
           ${item.sauna_facility_male === "あり" ? `
           <div class="detail-grid">
+            ${detailField("💰 サウナの料金", item.sauna_fee_type_male)}
             ${detailField("🧖‍♀️ サウナ設備の場所", item.sauna_facility_location_male)}
           </div>
           ${item.sauna_facility_suspended_male ? `<p class="detail-note">⚠️ 現在休止中</p>` : ""}
@@ -6114,6 +6131,7 @@
           </div>
           ${item.sauna_facility_female === "あり" ? `
           <div class="detail-grid">
+            ${detailField("💰 サウナの料金", item.sauna_fee_type_female)}
             ${detailField("🧖‍♀️ サウナ設備の場所", item.sauna_facility_location_female)}
           </div>
           ${item.sauna_facility_suspended_female ? `<p class="detail-note">⚠️ 現在休止中</p>` : ""}

@@ -898,8 +898,11 @@ textarea.auto-grow.hidden{display:none}
   filter:drop-shadow(1.5px 0 0 #ff4f9a) drop-shadow(-1.5px 0 0 #ff4f9a) drop-shadow(0 1.5px 0 #ff4f9a) drop-shadow(0 -1.5px 0 #ff4f9a) drop-shadow(0 0 4px rgba(255,79,154,.8))}
 
 /* レンタル・購入品（詳細）：品名7：料金3 */
-.detail-info-row.rental-d .dir-label{flex:0 0 50%;max-width:50%;min-width:0;white-space:normal;word-break:break-word}
-.detail-info-row.rental-d .dir-value{flex:0 0 50%;max-width:50%;min-width:0;white-space:normal;justify-content:flex-end}
+.detail-info-row.rental-d .dir-label{flex:0 0 70%;max-width:70%;min-width:0;white-space:normal;word-break:break-word}
+.detail-info-row.rental-d .dir-value{flex:0 0 30%;max-width:30%;min-width:0;white-space:nowrap;justify-content:flex-end}
+/* 回数券だけは「◯枚つづり ◯円」が長いので 5:5 */
+.detail-info-row.fee-ticket .dir-label{flex:0 0 50%;max-width:50%;min-width:0;white-space:normal;word-break:break-word}
+.detail-info-row.fee-ticket .dir-value{flex:0 0 50%;max-width:50%;min-width:0;white-space:normal;justify-content:flex-end}
 .detail-info-row.rental-d .dir-label+.dir-value{padding-left:0}
 
 .closed-badges{display:flex;flex-wrap:wrap;gap:8px}
@@ -935,3 +938,7 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 /* ドライヤー使用料金：有料＝黄色、無料＝青色 */
 .ph-badges label:has(input[value="有料"]){background:#fff0a8;color:#7a5b00}
 .ph-badges label:has(input[value="無料"]){background:#d4e9ff;color:#1d4ed8}
+
+/* サウナ料金：別料金＝黄色、入浴料込み＝青色 */
+.ph-badges label:has(input[value="別料金"]){background:#fff0a8;color:#7a5b00}
+.ph-badges label:has(input[value="入浴料込み"]){background:#d4e9ff;color:#1d4ed8}

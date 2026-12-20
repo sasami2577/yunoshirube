@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261220a">
+<link rel="stylesheet" href="styles.css?v=20261220b">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.38</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.39</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -1472,6 +1472,13 @@
 
 <div class="hidden" id="maleSaunaDetailWrap">
 
+<fieldset class="full compact-top"><legend>💰 サウナの料金</legend>
+<div class="checks ph-badges">
+<label><input type="radio" name="maleSaunaFeeType" value="不明" checked>不明</label>
+<label><input type="radio" name="maleSaunaFeeType" value="別料金">別料金</label>
+<label><input type="radio" name="maleSaunaFeeType" value="入浴料込み">入浴料込み</label>
+</div></fieldset>
+
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナ設備の場所</legend>
 <div class="checks">
 <label><input type="radio" name="maleSaunaFacilityLocation" value="不明" checked>不明</label>
@@ -1908,7 +1915,7 @@
 <label><input type="radio" name="maleToriToiChair" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">→ 椅子の数（脚）<input id="maleToriToiChairCount" type="number" min="0"></label>
+<div class="hidden" id="maleToriToiChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="maleToriToiChairCount" type="number" min="0"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 リクライニングチェア</legend>
 <div class="checks">
@@ -1917,7 +1924,7 @@
 <label><input type="radio" name="maleReclineChair" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">→ 椅子の数（脚）<input id="maleReclineChairCount" type="number" min="0"></label>
+<div class="hidden" id="maleReclineChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="maleReclineChairCount" type="number" min="0"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 インフィニティチェア</legend>
 <div class="checks">
@@ -1926,7 +1933,7 @@
 <label><input type="radio" name="maleInfinityChair" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">→ 椅子の数（脚）<input id="maleInfinityChairCount" type="number" min="0"></label>
+<div class="hidden" id="maleInfinityChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="maleInfinityChairCount" type="number" min="0"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 ベンチ</legend>
 <div class="checks">
@@ -1935,7 +1942,7 @@
 <label><input type="radio" name="maleBench" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">→ 椅子の数（脚）<input id="maleBenchCount" type="number" min="0"></label>
+<div class="hidden" id="maleBenchDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="maleBenchCount" type="number" min="0"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 デッキチェア</legend>
 <div class="checks">
@@ -1944,7 +1951,7 @@
 <label><input type="radio" name="maleDeckChair" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">→ 椅子の数（脚）<input id="maleDeckChairCount" type="number" min="0"></label>
+<div class="hidden" id="maleDeckChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="maleDeckChairCount" type="number" min="0"></label></div>
 
 <fieldset class="full compact-top"><legend>🌿 寝ころびスペース</legend>
 <div class="checks">
@@ -1953,13 +1960,13 @@
 <label><input type="radio" name="maleLayingSpace" value="なし">なし</label>
 </div></fieldset>
 
-<fieldset class="full compact-top"><legend>→ 材質</legend><div class="checks">
+<div class="hidden" id="maleLayingSpaceDetailWrap"><fieldset class="full compact-top"><legend>→ 材質</legend><div class="checks">
 <label><input type="checkbox" name="maleLayingSpaceMaterial" value="畳">畳</label>
 <label><input type="checkbox" name="maleLayingSpaceMaterial" value="木製">木製</label>
 <label><input type="checkbox" id="maleLayingSpaceMaterialOtherCheck">その他</label>
 </div>
 <textarea id="maleLayingSpaceMaterialOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
-</fieldset>
+</fieldset></div>
 
 <label class="full compact-top">🌿 その他 ととのい設備<textarea id="maleToriToiOtherNote" rows="2"></textarea></label>
 
@@ -2010,6 +2017,13 @@
 </fieldset>
 
 <div class="hidden" id="femaleSaunaDetailWrap">
+
+<fieldset class="full compact-top"><legend>💰 サウナの料金</legend>
+<div class="checks ph-badges">
+<label><input type="radio" name="femaleSaunaFeeType" value="不明" checked>不明</label>
+<label><input type="radio" name="femaleSaunaFeeType" value="別料金">別料金</label>
+<label><input type="radio" name="femaleSaunaFeeType" value="入浴料込み">入浴料込み</label>
+</div></fieldset>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナ設備の場所</legend>
 <div class="checks">
@@ -2447,7 +2461,7 @@
 <label><input type="radio" name="femaleToriToiChair" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">→ 椅子の数（脚）<input id="femaleToriToiChairCount" type="number" min="0"></label>
+<div class="hidden" id="femaleToriToiChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="femaleToriToiChairCount" type="number" min="0"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 リクライニングチェア</legend>
 <div class="checks">
@@ -2456,7 +2470,7 @@
 <label><input type="radio" name="femaleReclineChair" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">→ 椅子の数（脚）<input id="femaleReclineChairCount" type="number" min="0"></label>
+<div class="hidden" id="femaleReclineChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="femaleReclineChairCount" type="number" min="0"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 インフィニティチェア</legend>
 <div class="checks">
@@ -2465,7 +2479,7 @@
 <label><input type="radio" name="femaleInfinityChair" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">→ 椅子の数（脚）<input id="femaleInfinityChairCount" type="number" min="0"></label>
+<div class="hidden" id="femaleInfinityChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="femaleInfinityChairCount" type="number" min="0"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 ベンチ</legend>
 <div class="checks">
@@ -2474,7 +2488,7 @@
 <label><input type="radio" name="femaleBench" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">→ 椅子の数（脚）<input id="femaleBenchCount" type="number" min="0"></label>
+<div class="hidden" id="femaleBenchDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="femaleBenchCount" type="number" min="0"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 デッキチェア</legend>
 <div class="checks">
@@ -2483,7 +2497,7 @@
 <label><input type="radio" name="femaleDeckChair" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">→ 椅子の数（脚）<input id="femaleDeckChairCount" type="number" min="0"></label>
+<div class="hidden" id="femaleDeckChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="femaleDeckChairCount" type="number" min="0"></label></div>
 
 <fieldset class="full compact-top"><legend>🌿 寝ころびスペース</legend>
 <div class="checks">
@@ -2492,13 +2506,13 @@
 <label><input type="radio" name="femaleLayingSpace" value="なし">なし</label>
 </div></fieldset>
 
-<fieldset class="full compact-top"><legend>→ 材質</legend><div class="checks">
+<div class="hidden" id="femaleLayingSpaceDetailWrap"><fieldset class="full compact-top"><legend>→ 材質</legend><div class="checks">
 <label><input type="checkbox" name="femaleLayingSpaceMaterial" value="畳">畳</label>
 <label><input type="checkbox" name="femaleLayingSpaceMaterial" value="木製">木製</label>
 <label><input type="checkbox" id="femaleLayingSpaceMaterialOtherCheck">その他</label>
 </div>
 <textarea id="femaleLayingSpaceMaterialOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
-</fieldset>
+</fieldset></div>
 
 <label class="full compact-top">🌿 その他 ととのい設備<textarea id="femaleToriToiOtherNote" rows="2"></textarea></label>
 
@@ -4395,7 +4409,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261220a"></script>
+<script src="app.js?v=20261220b"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
