@@ -7566,10 +7566,10 @@
   (function lockPageZoom() {
     const inMap = (t) => t && t.closest && t.closest(".leaflet-container");
     ["gesturestart", "gesturechange", "gestureend"].forEach((n) => {
-      document.addEventListener(n, (e) => { if (!inMap(e.target)) e.preventDefault(); }, { passive: false });
+      document.addEventListener(n, (e) => e.preventDefault(), { passive: false }); // 地図（Leaflet）はgestureではなくtouchイベントで動くので、止めても地図のピンチは使える
     });
     document.addEventListener("touchmove", (e) => {
-      if (e.touches && e.touches.length > 1 && !inMap(e.target)) e.preventDefault();
+      if (e.touches && e.touches.length > 1) e.preventDefault();
     }, { passive: false });
     let lastEnd = 0;
     document.addEventListener("touchend", (e) => {
