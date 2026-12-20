@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>温泉データベース｜管理者ページ</title>
 <style>
   :root{color-scheme:light}
@@ -93,6 +93,24 @@
   .an-bar-track{grid-column:1 / -1;height:7px;border-radius:99px;background:#f0eae4;overflow:hidden}
   .an-bar-fill{height:100%;border-radius:99px;background:#c58a52}
 </style>
+<script>
+// ピンチ操作・ダブルタップによる画面の拡大縮小を無効化（iPhone Safari は meta だけでは止まらないため）
+(function () {
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) {
+    document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener("touchmove", function (e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  var lastEnd = 0;
+  document.addEventListener("touchend", function (e) {
+    var now = Date.now();
+    if (now - lastEnd < 300 && !(e.target.closest && e.target.closest("input, textarea, select"))) e.preventDefault();
+    lastEnd = now;
+  }, { passive: false });
+})();
+</script>
+<style>html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}</style>
 </head>
 <body>
 
