@@ -7561,6 +7561,23 @@
       }, 250);
     });
   })();
+
+  // ピンチ操作による画面の拡大縮小を無効化（iPhone Safari は meta だけでは止まらないため）。地図の中だけは地図のピンチを使えるようにする
+  (function lockPageZoom() {
+    const inMap = (t) => t && t.closest && t.closest(".leaflet-container");
+    ["gesturestart", "gesturechange", "gestureend"].forEach((n) => {
+      document.addEventListener(n, (e) => { if (!inMap(e.target)) e.preventDefault(); }, { passive: false });
+    });
+    document.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches.length > 1 && !inMap(e.target)) e.preventDefault();
+    }, { passive: false });
+    let lastEnd = 0;
+    document.addEventListener("touchend", (e) => {
+      const now = Date.now();
+      if (now - lastEnd < 300 && !inMap(e.target) && !(e.target.closest && e.target.closest("input, textarea, select"))) e.preventDefault(); // ダブルタップ拡大の防止
+      lastEnd = now;
+    }, { passive: false });
+  })();
   function easyEl() { return $("easyRatingModal"); }
   // マイページ・ご意見BOX・編集画面など、ポップアップ（modal-open）が開いている間は、背面のページをすべて固定する
   new MutationObserver(() => {
