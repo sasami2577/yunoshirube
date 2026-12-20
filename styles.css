@@ -898,8 +898,8 @@ textarea.auto-grow.hidden{display:none}
   filter:drop-shadow(1.5px 0 0 #ff4f9a) drop-shadow(-1.5px 0 0 #ff4f9a) drop-shadow(0 1.5px 0 #ff4f9a) drop-shadow(0 -1.5px 0 #ff4f9a) drop-shadow(0 0 4px rgba(255,79,154,.8))}
 
 /* レンタル・購入品（詳細）：品名7：料金3 */
-.detail-info-row.rental-d .dir-label{flex:0 0 70%;max-width:70%;min-width:0}
-.detail-info-row.rental-d .dir-value{flex:0 0 30%;max-width:30%;white-space:nowrap;justify-content:flex-end}
+.detail-info-row.rental-d .dir-label{flex:0 0 50%;max-width:50%;min-width:0;white-space:normal;word-break:break-word}
+.detail-info-row.rental-d .dir-value{flex:0 0 50%;max-width:50%;min-width:0;white-space:normal;justify-content:flex-end}
 .detail-info-row.rental-d .dir-label+.dir-value{padding-left:0}
 
 .closed-badges{display:flex;flex-wrap:wrap;gap:8px}

@@ -5065,7 +5065,7 @@
     }
     if (asRows) {
       return fees
-        .map((f) => detailRow(escapeHtml(f.category || ""), f.amount != null ? `${escapeHtml(String(f.amount))}円` : "料金不明"))
+        .map((f) => detailRow(escapeHtml(f.category || ""), f.amount != null ? `${escapeHtml(String(f.amount))}円` : "料金不明", "rental-d"))
         .join("");
     }
 
@@ -5083,7 +5083,7 @@
       return `<p class="detail-note-tight">情報がありません。</p>`;
     }
     return fees
-      .map((f) => detailRow(escapeHtml(f.category || ""), `${f.sheets != null ? `${escapeHtml(String(f.sheets))}枚つづり` : ""}${f.price != null ? `　${escapeHtml(String(f.price))}円` : ""}`.trim()))
+      .map((f) => detailRow(escapeHtml(f.category || ""), `${f.sheets != null ? `${escapeHtml(String(f.sheets))}枚つづり` : ""}${f.price != null ? `　${escapeHtml(String(f.price))}円` : ""}`.trim(), "rental-d"))
       .join("");
     return `
       <ul class="rental-list">
