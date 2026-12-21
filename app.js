@@ -1065,30 +1065,51 @@
     if (it.type === "景品") return `${p}景品${v ? `（${v}）` : ""}`;
     return `${p}${v || "その他の特典"}`;
   }
-  function addBonusPointRow(name = "", day = "", mult = "", { focus = true } = {}) {
+  const WEEKDAYS_JA = ["日", "月", "火", "水", "木", "金", "土"];
+  function syncBonusRow(row) {
+    const kind = row.querySelector(".bp-kind")?.value || "monthly";
+    row.querySelector(".bp-monthly").classList.toggle("hidden", kind !== "monthly");
+    row.querySelector(".bp-weekly").classList.toggle("hidden", kind !== "weekly");
+    row.querySelector(".bp-nth").classList.toggle("hidden", kind !== "nth");
+  }
+  function addBonusPointRow(it = {}, { focus = true } = {}) {
     const rows = $("bonusPointRows");
     if (!rows) return;
+    const kind = it.kind || "monthly";
+    const wdOpts = (sel) => `<option value="">--</option>${WEEKDAYS_JA.map((w, i) => `<option value="${i}" ${String(sel) === String(i) ? "selected" : ""}>${w}曜日</option>`).join("")}`;
     const row = document.createElement("div");
     row.className = "pt-row pt-bonus-row";
     row.innerHTML = `
-      <input type="text" class="bp-name" maxlength="40" placeholder="イベント名" value="${escapeHtml(String(name ?? ""))}">
+      <input type="text" class="bp-name" maxlength="40" placeholder="イベント名" value="${escapeHtml(String(it.name ?? ""))}">
       <button type="button" class="remove-rental" aria-label="この項目を削除">×</button>
-      <div class="pt-line"><span>毎月</span>
-        <select class="bp-day"><option value="">--</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${String(day) === String(i + 1) ? "selected" : ""}>${i + 1}</option>`).join("")}</select>
-        <span>日は ポイント</span>
-        <input type="number" class="bp-mult" min="1" step="0.5" inputmode="decimal" placeholder="倍率" value="${escapeHtml(String(mult ?? ""))}"><span>倍</span></div>
+      <select class="bp-kind"><option value="monthly" ${kind === "monthly" ? "selected" : ""}>毎月◯日</option><option value="weekly" ${kind === "weekly" ? "selected" : ""}>毎週◯曜日</option><option value="nth" ${kind === "nth" ? "selected" : ""}>毎月第◯◯曜日</option></select>
+      <div class="pt-line bp-monthly"><span>毎月</span><select class="bp-day"><option value="">--</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${String(it.day) === String(i + 1) ? "selected" : ""}>${i + 1}</option>`).join("")}</select><span>日</span></div>
+      <div class="pt-line bp-weekly"><span>毎週</span><select class="bp-weekday-w">${wdOpts(it.weekday)}</select></div>
+      <div class="pt-line bp-nth"><span>毎月第</span><select class="bp-nth-n">${[1, 2, 3, 4, 5, -1].map((n) => `<option value="${n}" ${String(it.nth) === String(n) ? "selected" : ""}>${n === -1 ? "最終" : n}</option>`).join("")}</select><select class="bp-weekday-n">${wdOpts(it.weekday)}</select></div>
+      <div class="pt-line"><span>ポイント</span><input type="number" class="bp-mult" min="1" step="0.5" inputmode="decimal" placeholder="倍率" value="${escapeHtml(String(it.multiplier ?? ""))}"><span>倍</span></div>
     `;
     rows.appendChild(row);
+    syncBonusRow(row);
     if (focus) row.querySelector(".bp-name")?.focus();
   }
   function collectBonusPoints() {
     const result = [];
     $("bonusPointRows")?.querySelectorAll(".pt-bonus-row").forEach((row) => {
       const name = row.querySelector(".bp-name")?.value.trim() || "";
-      const day = row.querySelector(".bp-day")?.value || "";
+      const kind = row.querySelector(".bp-kind")?.value || "monthly";
       const mult = row.querySelector(".bp-mult")?.value.trim() || "";
-      if (!name && !day && !mult) return;
-      result.push({ name, day: day === "" ? null : Number(day), multiplier: mult === "" ? null : Number(mult) });
+      const day = row.querySelector(".bp-day")?.value || "";
+      const weekday = kind === "weekly" ? row.querySelector(".bp-weekday-w")?.value || "" : kind === "nth" ? row.querySelector(".bp-weekday-n")?.value || "" : "";
+      const nth = kind === "nth" ? row.querySelector(".bp-nth-n")?.value || "" : "";
+      const hasWhen = kind === "monthly" ? day !== "" : weekday !== "";
+      if (!name && !hasWhen && !mult) return;
+      result.push({
+        name, kind,
+        day: kind === "monthly" && day !== "" ? Number(day) : null,
+        weekday: kind !== "monthly" && weekday !== "" ? Number(weekday) : null,
+        nth: kind === "nth" && nth !== "" ? Number(nth) : null,
+        multiplier: mult === "" ? null : Number(mult)
+      });
     });
     return result;
   }
@@ -1097,10 +1118,16 @@
     if (!rows) return;
     rows.innerHTML = "";
     if (!Array.isArray(items)) return;
-    items.forEach((it) => addBonusPointRow(it.name || "", it.day ?? "", it.multiplier ?? "", { focus: false }));
+    items.forEach((it) => addBonusPointRow(it, { focus: false }));
+  }
+  function bonusWhenText(it) {
+    const kind = it.kind || "monthly";
+    if (kind === "weekly") return it.weekday != null ? `毎週${WEEKDAYS_JA[it.weekday]}曜日` : "";
+    if (kind === "nth") return it.weekday != null ? `毎月第${it.nth === -1 ? "最終" : it.nth}${WEEKDAYS_JA[it.weekday]}曜日`.replace("第最終", "最終") : "";
+    return it.day != null ? `毎月${it.day}日` : "";
   }
   function bonusPointText(it) {
-    const d = it.day != null ? `毎月${it.day}日` : "";
+    const d = bonusWhenText(it);
     const m = it.multiplier != null ? `ポイント${it.multiplier}倍` : "";
     return `✨️ ${it.name ? `${it.name}　` : ""}${[d, m].filter(Boolean).join("は")}`;
   }
@@ -1254,7 +1281,7 @@
           .map((it) => detailRow(escapeHtml(pointRewardContent(it)), it.points != null && it.points !== "" ? `${escapeHtml(String(it.points))}ポイント` : "", "rental-d"))
           .join("")}`;
       }
-      if (bonus.length) body += `<hr class="pay-sep">${payBoxSub("✨️ ボーナスポイントデー")}${bonus.map((it) => `<p class="pay-line">${escapeHtml(bonusPointText(it).replace(/^✨️\s*/, ""))}</p>`).join("")}`;
+      body += `<hr class="pay-sep">${payBoxSub("✨️ ボーナスポイントデー")}${bonus.map((it) => `<p class="pay-line">${escapeHtml(bonusPointText(it).replace(/^✨️\s*/, ""))}</p>`).join("")}<p class="pay-line pay-hint">お風呂の日のボーナスポイントは基本情報タブの「📢 イベント情報」をご覧下さい</p>`;
     }
     return `<div class="pay-box"><div class="usage-detail-row"><span>💳 ポイントカード</span>${triChipHtml(v)}</div>${body}</div>`;
   }
@@ -2372,6 +2399,9 @@
       // 📢 お知らせ・イベント情報
       notice_info: value("noticeInfo"),
       event_info: value("eventInfo"),
+      bath_day_event_info: value("bathDayEventInfo") || null,
+      bath_day_point_day: numberValue("bathDayPointMult") != null ? numberValue("bathDayPointDay") : null,
+      bath_day_point_mult: numberValue("bathDayPointMult"),
 
       // ⭐️ ユーザー情報
       last_visit_date: dateValue("lastVisitDate"),
@@ -3789,6 +3819,9 @@
     // 📢 お知らせ・イベント情報
     setValue("noticeInfo", item.notice_info);
     setValue("eventInfo", item.event_info);
+    setValue("bathDayEventInfo", item.bath_day_event_info);
+    setValue("bathDayPointDay", item.bath_day_point_day != null ? item.bath_day_point_day : 26);
+    setValue("bathDayPointMult", item.bath_day_point_mult);
 
     // ⭐️ ユーザー情報
     setDateValue("lastVisitDate", item.last_visit_date);
@@ -3917,7 +3950,7 @@
     "coworking_space_status", "created_at", "deck_chair_count_female", "deck_chair_count_male", 
     "deck_chair_female", "deck_chair_male", "dryer_brand_female", "dryer_brand_male", 
     "dryer_bring_own_female", "dryer_bring_own_male", "dryer_count_female", "dryer_count_male", 
-    "dryer_fee_female", "dryer_fee_male", "dryer_status_female", "dryer_status_male", "event_info", 
+    "dryer_fee_female", "dryer_fee_male", "dryer_status_female", "dryer_status_male", "event_info", "bath_day_event_info", "bath_day_point_day", "bath_day_point_mult", 
     "face_wash_female", "face_wash_male", "facebook", "fan_female", "fan_male", 
     "first_aid_room_status", "foot_bath_status", "game_corner_status", "ganbanyoku_status", 
     "google_maps_url", "hair_tie_female", "hair_tie_male", "hours_note", "id", "indications", 
@@ -5367,10 +5400,10 @@
     };
   }
 
-  function detailRowFromText(html) {
+  function detailRowFromText(html, extraClass = "") {
     const i = html.indexOf("：");
-    if (i < 0) return detailRow(html, "");
-    return detailRow(html.slice(0, i), html.slice(i + 1));
+    if (i < 0) return detailRow(html, "", extraClass);
+    return detailRow(html.slice(0, i), html.slice(i + 1), extraClass);
   }
 
   function detailTags(list) {
@@ -5869,7 +5902,7 @@
           ${
             hoursSectionEnabled(item, "weekday") && item.weekday_hours_overrides && Object.keys(item.weekday_hours_overrides).length
               ? `${Object.entries(item.weekday_hours_overrides)
-                  .map(([day, t]) => `🗓 ${escapeHtml(day === "祝" ? "祝日" : `${day}曜${Array.isArray(t.nth) && t.nth.length ? `（毎月${[...t.nth].map(Number).sort((x, y) => (x === -1 ? 9 : x) - (y === -1 ? 9 : y)).map((n) => (n === -1 ? "最終" : `第${n}`)).join("・")}）` : ""}`)}：${escapeHtml(ft(t.open) || "?")}〜${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
+                  .map(([day, t]) => `🗓 ${escapeHtml(day === "祝" ? "祝日" : `${day}曜日${Array.isArray(t.nth) && t.nth.length ? `（毎月${[...t.nth].map(Number).sort((x, y) => (x === -1 ? 9 : x) - (y === -1 ? 9 : y)).map((n) => (n === -1 ? "最終" : `第${n}`)).join("・")}）` : ""}`)}：${escapeHtml(ft(t.open) || "?")}〜${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
                   .map(detailRowFromText)
                   .join("")}`
               : ""
@@ -5877,9 +5910,10 @@
           ${pauseRangeText(item.pause_start_time, item.pause_end_time) ? detailRow("⏸ 休止時間", escapeHtml(pauseRangeText(item.pause_start_time, item.pause_end_time))) : ""}
           ${noteBlock(item, "hours_note")}
           ${(() => {
+            // 曜日は後ろの（日曜）ではなく、時間の前に「日曜日　」の形で付ける
             const daysSuffix = (days) =>
               Array.isArray(days) && days.length
-                ? `（${days.map((d) => (d === "祝" ? "祝日" : `${d}曜`)).join("・")}）`
+                ? `${days.map((d) => (d === "祝" ? "祝日" : `${d}曜日`)).join("・")}　`
                 : "";
             const lastEntrySuffix = (t) => (t ? `（最終受付${escapeHtml(ft(t))}）` : "");
 
@@ -5889,26 +5923,26 @@
                     .filter((w) => w.open || w.close)
                     .map((w) => {
                       const rowDays = Array.isArray(w.days) && w.days.length ? w.days : parentDays;
-                      return `${icon} ${label}：${escapeHtml(ft(w.open) || "?")}〜${escapeHtml(ft(w.close) || "?")}${lastEntrySuffix(w.lastEntry)}${escapeHtml(daysSuffix(rowDays))}`;
+                      return `${icon} ${label}：${escapeHtml(daysSuffix(rowDays))}${escapeHtml(ft(w.open) || "?")}〜${escapeHtml(ft(w.close) || "?")}${lastEntrySuffix(w.lastEntry)}`;
                     })
                 : [];
 
             const rows = [
               ...(hoursSectionEnabled(item, "overnight") ? [
               item.overnight_open_time || item.overnight_close_time
-                ? `🛌 宿泊者限定：${escapeHtml(ft(item.overnight_open_time) || "?")}〜${escapeHtml(ft(item.overnight_close_time) || "?")}${lastEntrySuffix(item.overnight_last_entry)}${escapeHtml(daysSuffix(item.overnight_days))}`
+                ? `🛌 宿泊者限定：${escapeHtml(daysSuffix(item.overnight_days))}${escapeHtml(ft(item.overnight_open_time) || "?")}〜${escapeHtml(ft(item.overnight_close_time) || "?")}${lastEntrySuffix(item.overnight_last_entry)}`
                 : null,
               ...additionalRows("🛌", "宿泊者限定", item.overnight_days, item.overnight_additional_hours)
               ] : []),
               ...(hoursSectionEnabled(item, "morning") ? [
               item.morning_bath_open_time || item.morning_bath_close_time
-                ? `🌅 朝風呂：${escapeHtml(ft(item.morning_bath_open_time) || "?")}〜${escapeHtml(ft(item.morning_bath_close_time) || "?")}${lastEntrySuffix(item.morning_bath_last_entry)}${escapeHtml(daysSuffix(item.morning_bath_days))}`
+                ? `🌅 朝風呂：${escapeHtml(daysSuffix(item.morning_bath_days))}${escapeHtml(ft(item.morning_bath_open_time) || "?")}〜${escapeHtml(ft(item.morning_bath_close_time) || "?")}${lastEntrySuffix(item.morning_bath_last_entry)}`
                 : null,
               ...additionalRows("🌅", "朝風呂", item.morning_bath_days, item.morning_bath_additional_hours)
               ] : []),
               ...(hoursSectionEnabled(item, "other") ? [
               item.other_hours_open_time || item.other_hours_close_time
-                ? `🕒 ${escapeHtml(item.other_hours_label || "その他の営業時間")}：${escapeHtml(ft(item.other_hours_open_time) || "?")}〜${escapeHtml(ft(item.other_hours_close_time) || "?")}${lastEntrySuffix(item.other_hours_last_entry)}${escapeHtml(daysSuffix(item.other_hours_days))}`
+                ? `🕒 ${escapeHtml(item.other_hours_label || "その他の営業時間")}：${escapeHtml(daysSuffix(item.other_hours_days))}${escapeHtml(ft(item.other_hours_open_time) || "?")}〜${escapeHtml(ft(item.other_hours_close_time) || "?")}${lastEntrySuffix(item.other_hours_last_entry)}`
                 : null,
               ...additionalRows(
                 "🕒",
@@ -5919,7 +5953,7 @@
               ] : [])
             ].filter(Boolean);
 
-            return rows.map(detailRowFromText).join("");
+            return rows.map((r) => detailRowFromText(r, "hours-d")).join("");
           })()}
 
           ${detailSubhead("🗓 定休日")}
@@ -5943,15 +5977,16 @@
           ${item.closed_day_pattern_note ? detailRow("🔁 定休日のパターン", escapeHtml(item.closed_day_pattern_note)) : ""}${noteImgs(item, "closed_day_pattern_note")}
           ${item.is_temp_closed && item.temp_closed_detail ? detailRow("🚧 臨時休業", escapeHtml(item.temp_closed_detail)) : ""}
 
-          ${
-            item.notice_info || item.event_info
-              ? `
+          ${(() => {
+            const bathPoint = item.bath_day_point_mult != null ? `毎月${item.bath_day_point_day != null ? item.bath_day_point_day : 26}日はポイント${item.bath_day_point_mult}倍` : "";
+            if (!(item.notice_info || item.event_info || item.bath_day_event_info || bathPoint)) return "";
+            return `
                 ${detailSubhead("📢 お知らせ・イベント情報")}
                 ${item.notice_info ? `<p class="field-title">📢 施設からのお知らせ情報</p><p class="detail-note">${escapeHtml(item.notice_info)}</p>` : ""}
                 ${item.event_info ? `<p class="field-title">📢 イベント情報・期間限定情報</p><p class="detail-note">${escapeHtml(item.event_info)}</p>` : ""}
-              `
-              : ""
-          }
+                ${item.bath_day_event_info || bathPoint ? `<p class="field-title">♨️ お風呂の日イベント情報</p>${item.bath_day_event_info ? `<p class="detail-note">${escapeHtml(item.bath_day_event_info)}</p>` : ""}${bathPoint ? `<p class="detail-note">♨️ ${escapeHtml(bathPoint)}</p>` : ""}` : ""}
+              `;
+          })()}
 
           ${
             links.length
@@ -7213,6 +7248,7 @@
     bar.style.top = `${headerBottom}px`;
     const passed = head ? head.getBoundingClientRect().bottom < headerBottom + 4 : false;
     bar.classList.toggle("show", passed);
+    document.documentElement.style.setProperty("--dsb-bottom", `${Math.round(headerBottom + (passed ? bar.offsetHeight : 0))}px`);
   }
   let detailStickyTick = false;
   window.addEventListener("scroll", () => {
@@ -11029,7 +11065,7 @@
     $("pointRewardRows")?.addEventListener("click", (event) => { event.target.closest(".remove-rental")?.closest(".pt-row")?.remove(); });
     $("pointRewardRows")?.addEventListener("change", (event) => { if (event.target.classList.contains("pt-type")) { const row = event.target.closest(".pt-row"); row.querySelector(".pt-value").value = ""; syncPointRewardRow(row); } });
     $("addBonusPoint")?.addEventListener("click", () => addBonusPointRow());
-    $("addBonusPointFuro")?.addEventListener("click", () => addBonusPointRow("風呂の日", 26, 2, { focus: false }));
+    $("bonusPointRows")?.addEventListener("change", (event) => { if (event.target.classList.contains("bp-kind")) syncBonusRow(event.target.closest(".pt-row")); });
     $("bonusPointRows")?.addEventListener("click", (event) => { event.target.closest(".remove-rental")?.closest(".pt-row")?.remove(); });
     document.querySelectorAll('input[name="membershipFeeType"]').forEach((el) => el.addEventListener("change", () => syncMembershipFee(el)));
     $("addMemberBenefit")?.addEventListener("click", () => addBenefitRow("memberBenefitRows"));

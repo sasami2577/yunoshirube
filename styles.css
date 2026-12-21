@@ -255,7 +255,7 @@ body.ad-banner-visible .scroll-to-top{bottom:90px}
 .card{cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
 .card:hover{transform:translateY(-2px);box-shadow:0 8px 22px #3a271618}
 .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-#detailView{background:#fff;border:1px solid #e8e4e0;border-radius:20px;padding:0;overflow:hidden}
+#detailView{background:#fff;border:1px solid #e8e4e0;border-radius:20px;padding:0;overflow:hidden;overflow:clip}
 .detail-toolbar{padding:14px 22px;border-bottom:1px solid #f2f0ee;display:flex;flex-direction:column;gap:10px}
 .detail-toolbar-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .detail-toolbar-right{display:flex;gap:8px;align-items:center}
@@ -1017,3 +1017,17 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 .perk-row .remove-rental{flex:0 0 34px;width:34px;height:34px;padding:0}
 .pt-earn-row .pe-type{width:calc(100% - 44px)}
 .pt-line.hidden{display:none}
+
+/* タブ一覧：スクロールしてタブが見えなくなる所では、黄色い（編集中は青い）ヘッダーの下に固定 */
+#detailTabBar{position:sticky;top:var(--dsb-bottom,0px);z-index:850;background:#fff;margin-top:0;padding-top:8px}
+#formTabBar{position:sticky;top:0;z-index:44;background:#fff;padding-top:8px}
+#modal:has(.editing-bar.show) #formTabBar{top:18px}
+
+.pay-hint{font-size:.78rem;color:#7a5b00;background:#fff8dc;border-radius:8px;padding:6px 10px}
+.pt-bonus-row>select{width:100%}
+.pt-line select{flex:1 1 0;min-width:0}
+.pt-bonus-row .bp-day{flex:0 0 72px;width:72px}
+
+/* 営業時間（朝風呂など）：項目名は折り返さず、時間は右側で折り返す */
+.detail-info-row.hours-d .dir-label{white-space:nowrap;max-width:none;flex:0 0 auto}
+.detail-info-row.hours-d .dir-value{text-align:right}
