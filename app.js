@@ -1096,19 +1096,63 @@
     const m = it.multiplier != null ? `ポイント${it.multiplier}倍` : "";
     return `✨️ ${it.name ? `${it.name}　` : ""}${[d, m].filter(Boolean).join("は")}`;
   }
-  // ===== 会員費 =====
-  function syncMembershipFee() {
-    const type = radioValue("membershipFeeType");
-    $("membershipFeeAmountBox")?.classList.toggle("hidden", !["月会費", "年会費", "買い切り", "その他"].includes(type));
-    $("membershipFeeOther")?.classList.toggle("hidden", type !== "その他");
+  // ===== 会員費（複数選択・種類ごとに料金） =====
+  const MEMBERSHIP_FEE_KEYS = { "入会費": "join", "月会費": "monthly", "年会費": "yearly", "買い切り・入会費のみ": "buyout", "その他": "other" };
+  function syncMembershipFee(changed) {
+    const boxes = [...document.querySelectorAll('input[name="membershipFeeType"]')];
+    if (changed && changed.checked) {
+      const exclusive = changed.value === "不明" || changed.value === "無料";
+      boxes.forEach((b) => {
+        if (b === changed) return;
+        if (exclusive) b.checked = false;
+        else if (b.value === "不明" || b.value === "無料") b.checked = false;
+      });
+    }
+    if (!boxes.some((b) => b.checked)) { const u = boxes.find((b) => b.value === "不明"); if (u) u.checked = true; }
+    const on = new Set(boxes.filter((b) => b.checked).map((b) => b.value));
+    Object.entries(MEMBERSHIP_FEE_KEYS).forEach(([type, key]) => $(`membershipFeeBox_${key}`)?.classList.toggle("hidden", !on.has(type)));
+    $("membershipFeeOther")?.classList.toggle("hidden", !on.has("その他"));
+  }
+  function collectMembershipFee() {
+    const types = checkedValues("membershipFeeType");
+    const amounts = {};
+    types.forEach((t) => {
+      const key = MEMBERSHIP_FEE_KEYS[t];
+      if (!key) return;
+      const n = numberValue(`membershipFeeAmount_${key}`);
+      if (n != null) amounts[t] = n;
+    });
+    return { types, amounts };
+  }
+  function restoreMembershipFee(item) {
+    let types = Array.isArray(item.membership_fee_types) ? [...item.membership_fee_types] : [];
+    const amounts = { ...(item.membership_fee_amounts || {}) };
+    if (!types.length && item.membership_fee_type) { // Ver.1.40 の単一選択データの読み替え
+      const t = item.membership_fee_type === "買い切り" ? "買い切り・入会費のみ" : item.membership_fee_type;
+      types = [t];
+      if (item.membership_fee_amount != null) amounts[t] = item.membership_fee_amount;
+    }
+    document.querySelectorAll('input[name="membershipFeeType"]').forEach((b) => { b.checked = types.includes(b.value); });
+    Object.entries(MEMBERSHIP_FEE_KEYS).forEach(([type, key]) => setValue(`membershipFeeAmount_${key}`, amounts[type]));
+    syncMembershipFee();
   }
   function membershipFeeText(item) {
-    const t = item.membership_fee_type;
-    if (!t || t === "不明") return "";
-    const amt = item.membership_fee_amount != null && item.membership_fee_amount !== "" ? `${Number(item.membership_fee_amount).toLocaleString()}円` : "";
-    if (t === "無料") return "無料";
-    if (t === "その他") return `その他${item.membership_fee_other ? `（${item.membership_fee_other}）` : ""}${amt ? ` ${amt}` : ""}`;
-    return `${t}${amt ? ` ${amt}` : ""}`;
+    let types = Array.isArray(item.membership_fee_types) ? item.membership_fee_types : [];
+    const amounts = item.membership_fee_amounts || {};
+    if (!types.length && item.membership_fee_type) {
+      const t = item.membership_fee_type === "買い切り" ? "買い切り・入会費のみ" : item.membership_fee_type;
+      types = [t];
+      if (item.membership_fee_amount != null) amounts[t] = item.membership_fee_amount;
+    }
+    types = types.filter((t) => t !== "不明");
+    if (!types.length) return "";
+    return types
+      .map((t) => {
+        const amt = amounts[t] != null && amounts[t] !== "" ? ` ${Number(amounts[t]).toLocaleString()}円` : "";
+        const other = t === "その他" && item.membership_fee_other ? `（${item.membership_fee_other}）` : "";
+        return `${t}${other}${amt}`;
+      })
+      .join("／");
   }
   function collectBenefitRows(containerId) {
     const rows = $(containerId);
@@ -1290,9 +1334,9 @@
       point_card_rewards: radioValue("pointCard") === "あり" ? collectPointRewards() : [],
       bonus_point_days: radioValue("pointCard") === "あり" ? collectBonusPoints() : [],
       membership_card: radioValue("membershipCard"),
-      membership_fee_type: radioValue("membershipCard") === "あり" ? radioValue("membershipFeeType") : null,
-      membership_fee_amount: radioValue("membershipCard") === "あり" && ["月会費", "年会費", "買い切り", "その他"].includes(radioValue("membershipFeeType")) ? numberValue("membershipFeeAmount") : null,
-      membership_fee_other: radioValue("membershipCard") === "あり" && radioValue("membershipFeeType") === "その他" ? value("membershipFeeOther") || null : null,
+      membership_fee_types: radioValue("membershipCard") === "あり" ? collectMembershipFee().types : [],
+      membership_fee_amounts: radioValue("membershipCard") === "あり" ? collectMembershipFee().amounts : {},
+      membership_fee_other: radioValue("membershipCard") === "あり" && checkedValues("membershipFeeType").includes("その他") ? value("membershipFeeOther") || null : null,
       wristband_payment: radioValue("wristbandPayment"),
       money_changer_status: radioValue("moneyChangerStatus"),
       money_changer_place: radioValue("moneyChangerStatus") === "あり"
@@ -2503,6 +2547,7 @@
     ["male", "female"].forEach((g) => {
       $(`${g}SaunaStoveDetailsWrap`)?.classList.toggle("hidden", radioValue(`${g}SaunaStoveType`) === "不明");
     });
+    syncMembershipFee();
     CONDITIONAL_GROUPS.forEach(([name, wrapId, onValue]) => {
       $(wrapId)?.classList.toggle("hidden", radioValue(name) !== (onValue || "あり"));
     });
@@ -2676,10 +2721,8 @@
     setRadioValue("membershipCard", item.membership_card);
     populatePointRewards(item.point_card_rewards);
     populateBonusPoints(item.bonus_point_days);
-    setRadioValue("membershipFeeType", item.membership_fee_type || "不明");
-    setValue("membershipFeeAmount", item.membership_fee_amount);
     setValue("membershipFeeOther", item.membership_fee_other);
-    syncMembershipFee();
+    restoreMembershipFee(item);
     setRadioValue("wristbandPayment", item.wristband_payment);
     setRadioValue("moneyChangerStatus", item.money_changer_status);
     setCheckboxGroup("moneyChangerPlace", ["ロビー・受付", "休憩施設", "更衣室内"], item.money_changer_place, "moneyChangerPlaceOtherCheck", "moneyChangerPlaceOther");
@@ -3836,7 +3879,7 @@
     "wash_area_divider_female", "wash_area_divider_male", "water_cooler_female", 
     "water_cooler_male", "website", "wifi_facility", "wifi_fee_minutes", "wifi_fee_price", 
     "wristband_payment",
-    "money_changer_status", "point_card_rewards", "bonus_point_days", "membership_fee_type", "membership_fee_amount", "membership_fee_other", "money_changer_place", "dryer_fee_seconds_male", "dryer_fee_yen_male", "dryer_fee_seconds_female", "dryer_fee_yen_female",
+    "money_changer_status", "point_card_rewards", "bonus_point_days", "membership_fee_type", "membership_fee_types", "membership_fee_amounts", "membership_fee_amount", "membership_fee_other", "money_changer_place", "dryer_fee_seconds_male", "dryer_fee_yen_male", "dryer_fee_seconds_female", "dryer_fee_yen_female",
     "tonoi_space_male", "tonoi_space_female",
     "pool_water_temp", "pool_location", "pool_swim_type", "pool_float_use", "pool_float_rental", "pool_handrail",
     "spring_ph_nature", "pause_start_time", "pause_end_time",
@@ -10847,7 +10890,7 @@
     $("addBonusPoint")?.addEventListener("click", () => addBonusPointRow());
     $("addBonusPointFuro")?.addEventListener("click", () => addBonusPointRow("風呂の日", 26, 2, { focus: false }));
     $("bonusPointRows")?.addEventListener("click", (event) => { event.target.closest(".remove-rental")?.closest(".pt-row")?.remove(); });
-    document.querySelectorAll('input[name="membershipFeeType"]').forEach((el) => el.addEventListener("change", syncMembershipFee));
+    document.querySelectorAll('input[name="membershipFeeType"]').forEach((el) => el.addEventListener("change", () => syncMembershipFee(el)));
     $("addMemberBenefit")?.addEventListener("click", () => addBenefitRow("memberBenefitRows"));
     $("memberBenefitRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");
