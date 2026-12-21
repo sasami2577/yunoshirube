@@ -988,3 +988,32 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 /* 両替機：点線を設置場所の下に移動して、ひとまとめに見せる */
 .usage-detail-row:has(+ .detail-tags-right){border-bottom:0}
 .detail-tags-right{padding:2px 0 8px;border-bottom:1px dashed rgb(238,229,223)}
+
+/* ポイントカード・会員証（詳細）：白い枠でひとまとめ */
+.pay-box{background:#fff;border:1px solid #eadfd5;border-radius:14px;padding:4px 14px 10px;margin:12px 0}
+.pay-box>.usage-detail-row:first-child{border-bottom:0;padding:10px 0 6px}
+.pay-box .usage-detail-row:last-child{border-bottom:0}
+.pay-sep{border:0;border-top:1px dashed #e4d7cc;margin:8px 0}
+.pay-sub{margin:6px 0 4px;font-size:.875rem;font-weight:800;color:#45403b}
+.pay-line{margin:4px 0;font-size:.875rem;line-height:1.55}
+.pay-perk{display:flex;gap:6px}
+.pay-no{flex:0 0 auto;font-weight:800;color:#875020}
+.mfp-row{border-bottom:0!important}
+.mfp-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.mfp-amt{flex:0 0 auto;font-weight:700;white-space:nowrap;text-align:right}
+.mfp-note{font-size:.8125rem;color:#5c554e;min-width:0;word-break:break-word}
+.mfp{display:inline-flex;padding:5px 12px;border-radius:999px;font-weight:800;font-size:.8125rem;white-space:nowrap;border:2px solid transparent}
+.mfp-unknown{background:#e6e3e0;color:#5c554e}
+.mfp-free{background:#d4e9ff;color:#1d4ed8}
+.mfp-join{background:#ffd4d4;color:#b42318}
+.mfp-month{background:#d8f0d2;color:#1f6b2a}
+.mfp-year{background:#ffe0b8;color:#a24b00}
+.mfp-buyout{background:#ffd6e7;color:#a3225a}
+.mfp-other{background:#fff;color:#5c554e;border-color:#cfc7bf}
+/* 編集画面：会員特典（番号付き） */
+.perk-row{display:flex;align-items:flex-start;gap:8px;margin:0 0 8px}
+.perk-no{flex:0 0 auto;font-weight:800;color:#875020;padding-top:10px;min-width:1.4em}
+.perk-row textarea{flex:1 1 auto;min-width:0}
+.perk-row .remove-rental{flex:0 0 34px;width:34px;height:34px;padding:0}
+.pt-earn-row .pe-type{width:calc(100% - 44px)}
+.pt-line.hidden{display:none}

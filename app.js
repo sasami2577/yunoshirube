@@ -1048,6 +1048,14 @@
     if (!Array.isArray(items)) return;
     items.forEach((it) => addPointRewardRow(it.type || "円引き", it.points ?? "", it.value ?? "", { focus: false }));
   }
+  function pointRewardContent(it) {
+    const v = it.value != null ? String(it.value) : "";
+    if (it.type === "円引き") return v ? `${v}円引き` : "割引";
+    if (it.type === "入浴券") return `入浴券${v ? `${v}枚` : ""}`;
+    if (it.type === "お食事券") return `お食事券${v ? `（${v}）` : ""}`;
+    if (it.type === "景品") return `景品${v ? `（${v}）` : ""}`;
+    return v || "その他の特典";
+  }
   function pointRewardText(it) {
     const p = it.points != null && it.points !== "" ? `${it.points}ポイントで` : "";
     const v = it.value != null ? String(it.value) : "";
@@ -1153,6 +1161,131 @@
         return `${t}${other}${amt}`;
       })
       .join("／");
+  }
+
+  // ===== ポイント取得条件 =====
+  function syncPointEarnRow(row) {
+    const type = row.querySelector(".pe-type")?.value || "入浴";
+    row.querySelector(".pe-yen-line").classList.toggle("hidden", type !== "金額");
+    row.querySelector(".pe-points-line").classList.toggle("hidden", type === "その他");
+    row.querySelector(".pe-text-line").classList.toggle("hidden", type !== "その他");
+    row.querySelector(".pe-points-pre").textContent = type === "入浴" ? "入浴1回につき" : type === "施設利用" ? "施設利用につき" : "";
+  }
+  function addPointEarnRow(type = "入浴", points = "", yen = "", text = "", { focus = true } = {}) {
+    const rows = $("pointEarnRows");
+    if (!rows) return;
+    const row = document.createElement("div");
+    row.className = "pt-row pt-earn-row";
+    row.innerHTML = `
+      <select class="pe-type">${[["入浴", "入浴1回につき◯ポイント"], ["施設利用", "施設利用につき◯ポイント"], ["金額", "◯◯円利用につき◯ポイント"], ["その他", "その他の条件"]].map(([v, l]) => `<option value="${v}" ${v === type ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <button type="button" class="remove-rental" aria-label="この項目を削除">×</button>
+      <div class="pt-line pe-yen-line"><input type="number" class="pe-yen" min="0" inputmode="numeric" placeholder="金額" value="${escapeHtml(String(yen ?? ""))}"><span>円利用につき</span></div>
+      <div class="pt-line pe-points-line"><span class="pe-points-pre"></span><input type="number" class="pe-points" min="0" step="any" inputmode="decimal" placeholder="ポイント" value="${escapeHtml(String(points ?? ""))}"><span>ポイント</span></div>
+      <div class="pt-line pe-text-line"><input type="text" class="pe-text" maxlength="80" placeholder="条件を入力" value="${escapeHtml(String(text ?? ""))}"></div>
+    `;
+    rows.appendChild(row);
+    syncPointEarnRow(row);
+    if (focus) row.querySelector(".pe-points, .pe-text")?.focus();
+  }
+  function collectPointEarn() {
+    const result = [];
+    $("pointEarnRows")?.querySelectorAll(".pt-earn-row").forEach((row) => {
+      const type = row.querySelector(".pe-type")?.value || "入浴";
+      const points = row.querySelector(".pe-points")?.value.trim() || "";
+      const yen = row.querySelector(".pe-yen")?.value.trim() || "";
+      const text = row.querySelector(".pe-text")?.value.trim() || "";
+      if (type === "その他" ? !text : !points) return;
+      result.push({ type, points: points === "" ? null : Number(points), yen: type === "金額" && yen !== "" ? Number(yen) : null, text: type === "その他" ? text : "" });
+    });
+    return result;
+  }
+  function populatePointEarn(items) {
+    const rows = $("pointEarnRows");
+    if (!rows) return;
+    rows.innerHTML = "";
+    if (!Array.isArray(items)) return;
+    items.forEach((it) => addPointEarnRow(it.type || "入浴", it.points ?? "", it.yen ?? "", it.text || "", { focus: false }));
+  }
+  function pointEarnText(it) {
+    if (it.type === "その他") return it.text || "";
+    const p = it.points != null ? `${it.points}ポイント` : "";
+    if (it.type === "金額") return `${it.yen != null ? `${Number(it.yen).toLocaleString()}円` : "◯円"}利用につき${p}`;
+    return `${it.type === "施設利用" ? "施設利用" : "入浴1回"}につき${p}`;
+  }
+  // ===== 会員特典（① ② … の番号付き） =====
+  const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩", "⑪", "⑫", "⑬", "⑭", "⑮", "⑯", "⑰", "⑱", "⑲", "⑳"];
+  const circled = (i) => CIRCLED[i] || `(${i + 1})`;
+  function renumberMemberPerks() {
+    $("memberPerkRows")?.querySelectorAll(".perk-row").forEach((row, i) => { row.querySelector(".perk-no").textContent = circled(i); });
+  }
+  function addMemberPerkRow(text = "", { focus = true } = {}) {
+    const rows = $("memberPerkRows");
+    if (!rows) return;
+    if (rows.children.length >= 20) { alert("会員特典は20件まで追加できます。"); return; }
+    const row = document.createElement("div");
+    row.className = "perk-row";
+    row.innerHTML = `<span class="perk-no"></span><textarea class="auto-grow perk-text" rows="1" maxlength="200" placeholder="特典の内容を入力">${escapeHtml(String(text ?? ""))}</textarea><button type="button" class="remove-rental" aria-label="この項目を削除">×</button>`;
+    rows.appendChild(row);
+    renumberMemberPerks();
+    if (focus) row.querySelector("textarea")?.focus();
+  }
+  function collectMemberPerks() {
+    return [...($("memberPerkRows")?.querySelectorAll(".perk-text") || [])].map((t) => t.value.trim()).filter(Boolean);
+  }
+  function populateMemberPerks(list) {
+    const rows = $("memberPerkRows");
+    if (!rows) return;
+    rows.innerHTML = "";
+    if (Array.isArray(list)) list.forEach((t) => addMemberPerkRow(t, { focus: false }));
+  }
+  // ===== 詳細画面：ポイントカード／会員証（白い枠でひとまとめ） =====
+  const MF_PILL = { "不明": "mfp-unknown", "無料": "mfp-free", "入会費": "mfp-join", "月会費": "mfp-month", "年会費": "mfp-year", "買い切り・入会費のみ": "mfp-buyout", "その他": "mfp-other" };
+  function payBoxSub(title) { return `<p class="pay-sub">${escapeHtml(title)}</p>`; }
+  function renderPointCardBox(item) {
+    const v = item.point_card || "不明";
+    let body = "";
+    if (v === "あり") {
+      const earn = Array.isArray(item.point_card_earn) ? item.point_card_earn.map(pointEarnText).filter(Boolean) : [];
+      const rewards = Array.isArray(item.point_card_rewards) ? item.point_card_rewards : [];
+      const bonus = Array.isArray(item.bonus_point_days) ? item.bonus_point_days : [];
+      if (earn.length) body += `<hr class="pay-sep">${payBoxSub("📍 ポイント取得条件")}${earn.map((t) => `<p class="pay-line">${escapeHtml(t)}</p>`).join("")}`;
+      if (rewards.length) {
+        body += `<hr class="pay-sep">${payBoxSub("🎁 ポイント特典")}${rewards
+          .map((it) => detailRow(escapeHtml(pointRewardContent(it)), it.points != null && it.points !== "" ? `${escapeHtml(String(it.points))}ポイント` : "", "rental-d"))
+          .join("")}`;
+      }
+      if (bonus.length) body += `<hr class="pay-sep">${payBoxSub("✨️ ボーナスポイントデー")}${bonus.map((it) => `<p class="pay-line">${escapeHtml(bonusPointText(it).replace(/^✨️\s*/, ""))}</p>`).join("")}`;
+    }
+    return `<div class="pay-box"><div class="usage-detail-row"><span>💳 ポイントカード</span>${triChipHtml(v)}</div>${body}</div>`;
+  }
+  function renderMembershipBox(item) {
+    const v = item.membership_card || "不明";
+    let body = "";
+    if (v === "あり") {
+      let types = Array.isArray(item.membership_fee_types) ? item.membership_fee_types : [];
+      const amounts = { ...(item.membership_fee_amounts || {}) };
+      if (!types.length && item.membership_fee_type) {
+        const t = item.membership_fee_type === "買い切り" ? "買い切り・入会費のみ" : item.membership_fee_type;
+        types = [t];
+        if (item.membership_fee_amount != null) amounts[t] = item.membership_fee_amount;
+      }
+      types = types.filter((t) => t !== "不明");
+      if (types.length) {
+        body += `<hr class="pay-sep">${payBoxSub("💴 会員費")}${types
+          .map((t) => {
+            const amt = amounts[t] != null && amounts[t] !== "" ? `${Number(amounts[t]).toLocaleString()}円` : "";
+            const other = t === "その他" && item.membership_fee_other ? `<span class="mfp-note">${escapeHtml(item.membership_fee_other)}</span>` : "";
+            return `<div class="usage-detail-row mfp-row"><span class="mfp-left"><span class="mfp ${MF_PILL[t] || "mfp-other"}">${escapeHtml(t)}</span>${other}</span><span class="mfp-amt">${escapeHtml(amt)}</span></div>`;
+          })
+          .join("")}`;
+      }
+      const perks = Array.isArray(item.membership_perks) ? item.membership_perks.filter(Boolean) : [];
+      if (perks.length) body += `<hr class="pay-sep">${payBoxSub("✨️ 会員特典")}${perks.map((t, i) => `<p class="pay-line pay-perk"><span class="pay-no">${circled(i)}</span><span>${escapeHtml(t)}</span></p>`).join("")}`;
+      const url = /^https?:\/\//i.test(String(item.membership_terms_url || "")) ? item.membership_terms_url : "";
+      const termsNote = noteBlock(item, "membership_terms_note");
+      if (url || termsNote) body += `<hr class="pay-sep">${payBoxSub("📝 会員規約")}${url ? `<p class="pay-line"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">公式サイト等で会員規約を見る ↗</a></p>` : ""}${termsNote}`;
+    }
+    return `<div class="pay-box"><div class="usage-detail-row"><span>🪪 会員証</span>${triChipHtml(v)}</div>${body}</div>`;
   }
   function collectBenefitRows(containerId) {
     const rows = $(containerId);
@@ -1331,6 +1464,10 @@
           : [])
       ],
       point_card: radioValue("pointCard"),
+      point_card_earn: radioValue("pointCard") === "あり" ? collectPointEarn() : [],
+      membership_perks: radioValue("membershipCard") === "あり" ? collectMemberPerks() : [],
+      membership_terms_url: radioValue("membershipCard") === "あり" ? value("membershipTermsUrl") || null : null,
+      membership_terms_note: radioValue("membershipCard") === "あり" ? value("membershipTermsNote") || null : null,
       point_card_rewards: radioValue("pointCard") === "あり" ? collectPointRewards() : [],
       bonus_point_days: radioValue("pointCard") === "あり" ? collectBonusPoints() : [],
       membership_card: radioValue("membershipCard"),
@@ -2719,6 +2856,10 @@
 
     setRadioValue("pointCard", item.point_card);
     setRadioValue("membershipCard", item.membership_card);
+    populatePointEarn(item.point_card_earn);
+    populateMemberPerks(item.membership_perks);
+    setValue("membershipTermsUrl", item.membership_terms_url);
+    setValue("membershipTermsNote", item.membership_terms_note);
     populatePointRewards(item.point_card_rewards);
     populateBonusPoints(item.bonus_point_days);
     setValue("membershipFeeOther", item.membership_fee_other);
@@ -3879,7 +4020,7 @@
     "wash_area_divider_female", "wash_area_divider_male", "water_cooler_female", 
     "water_cooler_male", "website", "wifi_facility", "wifi_fee_minutes", "wifi_fee_price", 
     "wristband_payment",
-    "money_changer_status", "point_card_rewards", "bonus_point_days", "membership_fee_type", "membership_fee_types", "membership_fee_amounts", "membership_fee_amount", "membership_fee_other", "money_changer_place", "dryer_fee_seconds_male", "dryer_fee_yen_male", "dryer_fee_seconds_female", "dryer_fee_yen_female",
+    "money_changer_status", "point_card_rewards", "point_card_earn", "membership_perks", "membership_terms_url", "membership_terms_note", "bonus_point_days", "membership_fee_type", "membership_fee_types", "membership_fee_amounts", "membership_fee_amount", "membership_fee_other", "money_changer_place", "dryer_fee_seconds_male", "dryer_fee_yen_male", "dryer_fee_seconds_female", "dryer_fee_yen_female",
     "tonoi_space_male", "tonoi_space_female",
     "pool_water_temp", "pool_location", "pool_swim_type", "pool_float_use", "pool_float_rental", "pool_handrail",
     "spring_ph_nature", "pause_start_time", "pause_end_time",
@@ -5894,14 +6035,9 @@
 
           <div class="detail-gap"></div>
 
-          ${detailSubhead("💳 ポイントカード")}
-          <p class="detail-note-tight">${escapeHtml(item.point_card || "不明")}</p>
-          ${item.point_card === "あり" && Array.isArray(item.point_card_rewards) && item.point_card_rewards.length ? item.point_card_rewards.map((it) => `<p class="detail-note-tight">🎁 ${escapeHtml(pointRewardText(it))}</p>`).join("") : ""}
-          ${item.point_card === "あり" && Array.isArray(item.bonus_point_days) && item.bonus_point_days.length ? item.bonus_point_days.map((it) => `<p class="detail-note-tight">${escapeHtml(bonusPointText(it))}</p>`).join("") : ""}
+          ${renderPointCardBox(item)}
 
-          ${detailSubhead("🪪 会員証")}
-          <p class="detail-note-tight">${escapeHtml(item.membership_card || "不明")}</p>
-          ${item.membership_card === "あり" && membershipFeeText(item) ? `<p class="detail-note-tight">💴 会員費：${escapeHtml(membershipFeeText(item))}</p>` : ""}
+          ${renderMembershipBox(item)}
 
           ${detailSubhead("⌚️ リストバンド決済")}
           <p class="detail-note-tight">${escapeHtml(item.wristband_payment || "不明")}</p>
@@ -7485,7 +7621,7 @@
   //  ・フォーム：各欄の下に「🖼 画像を添付」。送信時に Storage（facility-photos/<ユーザーID>/notes/）へアップロード
   //  ・保存先：onsen_database.note_images（jsonb：{ 列名: [画像URL, …] }）。他の項目と同じく管理者の承認後に反映
   // ---------------------------------------------------------
-  const NOTE_FIELD_COLS = {"hoursNote": "hours_note", "closedDayPatternNote": "closed_day_pattern_note", "closedDaysNote": "closed_days_note", "disabilityFeeNote": "disability_fee_note", "discountSupplementaryNote": "discount_supplementary_note", "priceNote": "price_note", "maleBathNote": "bath_note_male", "femaleBathNote": "bath_note_female", "springUsageNote": "spring_usage_note", "springOpenYearNote": "spring_open_year_note", "childMixedBathingNote": "child_mixed_bathing_note", "usageNoticeNote": "usage_notice_note", "maleSaunaLoylyIntervalNote": "sauna_loyly_interval_note_male", "maleSaunaLoylyNote": "sauna_loyly_note_male", "maleSaunaRoomNote": "sauna_room_note_male", "maleColdBathNote": "cold_bath_note_male", "maleToriToiOtherNote": "tori_toi_other_note_male", "maleOutdoorIndoorNote": "outdoor_indoor_note_male", "femaleSaunaLoylyIntervalNote": "sauna_loyly_interval_note_female", "femaleSaunaLoylyNote": "sauna_loyly_note_female", "femaleSaunaRoomNote": "sauna_room_note_female", "femaleColdBathNote": "cold_bath_note_female", "femaleToriToiOtherNote": "tori_toi_other_note_female", "femaleOutdoorIndoorNote": "outdoor_indoor_note_female", "maleShowerNote": "shower_note_male", "maleAmenityNote": "amenity_note_male", "femaleShowerNote": "shower_note_female", "femaleAmenityNote": "amenity_note_female", "maleLockerNote": "locker_note_male", "maleShoeboxNote": "shoebox_note_male", "femaleLockerNote": "locker_note_female", "femaleShoeboxNote": "shoebox_note_female", "pbNote": "private_bath_note", "toiletBarrierFreeNote": "toilet_barrier_free_note", "restaurantNote": "restaurant_note", "vendingMachineNote": "vending_machine_note", "shopNote": "shop_note", "afterBathServiceNote": "afterbath_service_note", "restSpaceNote": "rest_space_note", "massageNote": "massage_note", "coworkingNote": "coworking_note", "accNote": "accommodation_note", "otherFacilityNote": "other_facility_note", "parkingNote": "parking_note", "note": "note"};
+  const NOTE_FIELD_COLS = {"hoursNote": "hours_note", "closedDayPatternNote": "closed_day_pattern_note", "closedDaysNote": "closed_days_note", "disabilityFeeNote": "disability_fee_note", "discountSupplementaryNote": "discount_supplementary_note", "priceNote": "price_note", "maleBathNote": "bath_note_male", "femaleBathNote": "bath_note_female", "springUsageNote": "spring_usage_note", "springOpenYearNote": "spring_open_year_note", "childMixedBathingNote": "child_mixed_bathing_note", "usageNoticeNote": "usage_notice_note", "maleSaunaLoylyIntervalNote": "sauna_loyly_interval_note_male", "maleSaunaLoylyNote": "sauna_loyly_note_male", "maleSaunaRoomNote": "sauna_room_note_male", "maleColdBathNote": "cold_bath_note_male", "maleToriToiOtherNote": "tori_toi_other_note_male", "maleOutdoorIndoorNote": "outdoor_indoor_note_male", "femaleSaunaLoylyIntervalNote": "sauna_loyly_interval_note_female", "femaleSaunaLoylyNote": "sauna_loyly_note_female", "femaleSaunaRoomNote": "sauna_room_note_female", "femaleColdBathNote": "cold_bath_note_female", "femaleToriToiOtherNote": "tori_toi_other_note_female", "femaleOutdoorIndoorNote": "outdoor_indoor_note_female", "maleShowerNote": "shower_note_male", "maleAmenityNote": "amenity_note_male", "femaleShowerNote": "shower_note_female", "femaleAmenityNote": "amenity_note_female", "maleLockerNote": "locker_note_male", "maleShoeboxNote": "shoebox_note_male", "femaleLockerNote": "locker_note_female", "femaleShoeboxNote": "shoebox_note_female", "pbNote": "private_bath_note", "toiletBarrierFreeNote": "toilet_barrier_free_note", "restaurantNote": "restaurant_note", "vendingMachineNote": "vending_machine_note", "shopNote": "shop_note", "afterBathServiceNote": "afterbath_service_note", "restSpaceNote": "rest_space_note", "massageNote": "massage_note", "coworkingNote": "coworking_note", "accNote": "accommodation_note", "otherFacilityNote": "other_facility_note", "parkingNote": "parking_note", "membershipTermsNote": "membership_terms_note", "note": "note"};
   const NOTE_IMG_MAX = 10;
   let noteImageState = {}; // 列名 -> [{ url?, file?, preview? }]
 
@@ -10524,7 +10660,7 @@
     resetPrivateBath();
     resetAccommodation();
     resetNoteImages();
-    ["pointRewardRows", "bonusPointRows", "ticketFeeRows", "disabilityFeeRows", "privateBathFeeRows", "memberBenefitRows", "specialCouponRows", "restaurantAdditionalHoursRows", "shopAdditionalHoursRows", "massageAdditionalHoursRows", "convenienceStoreHoursRows", "overnightAdditionalHoursRows", "morningBathAdditionalHoursRows", "otherHoursAdditionalHoursRows"].forEach((id) => {
+    ["pointEarnRows", "memberPerkRows", "pointRewardRows", "bonusPointRows", "ticketFeeRows", "disabilityFeeRows", "privateBathFeeRows", "memberBenefitRows", "specialCouponRows", "restaurantAdditionalHoursRows", "shopAdditionalHoursRows", "massageAdditionalHoursRows", "convenienceStoreHoursRows", "overnightAdditionalHoursRows", "morningBathAdditionalHoursRows", "otherHoursAdditionalHoursRows"].forEach((id) => {
       const el = $(id);
       if (el) el.innerHTML = "";
     });
@@ -10884,6 +11020,11 @@
       if (!button) return;
       button.closest(".rental-row")?.remove();
     });
+    $("addPointEarn")?.addEventListener("click", () => addPointEarnRow());
+    $("pointEarnRows")?.addEventListener("click", (event) => { event.target.closest(".remove-rental")?.closest(".pt-row")?.remove(); });
+    $("pointEarnRows")?.addEventListener("change", (event) => { if (event.target.classList.contains("pe-type")) syncPointEarnRow(event.target.closest(".pt-row")); });
+    $("addMemberPerk")?.addEventListener("click", () => addMemberPerkRow());
+    $("memberPerkRows")?.addEventListener("click", (event) => { const b = event.target.closest(".remove-rental"); if (b) { b.closest(".perk-row")?.remove(); renumberMemberPerks(); } });
     $("addPointReward")?.addEventListener("click", () => addPointRewardRow());
     $("pointRewardRows")?.addEventListener("click", (event) => { event.target.closest(".remove-rental")?.closest(".pt-row")?.remove(); });
     $("pointRewardRows")?.addEventListener("change", (event) => { if (event.target.classList.contains("pt-type")) { const row = event.target.closest(".pt-row"); row.querySelector(".pt-value").value = ""; syncPointRewardRow(row); } });
