@@ -1045,3 +1045,25 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 .pay-perk{align-items:flex-start;gap:8px}
 .pay-perk>span:last-child{padding-top:3px}
 .fee-kind-btn{flex:0 0 auto;width:auto;min-width:84px}
+
+/* Ver.1.48 */
+.hl-row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin:4px 0}
+.hl-row .pay-sub{flex:0 0 auto;margin:6px 0}
+.hl-lines{flex:1 1 auto;min-width:0;text-align:right}
+.hl-lines p{margin:6px 0;font-size:.875rem;line-height:1.5;word-break:break-word}
+/* 一般・会員バッジ（編集画面）：半分の幅で横にはみ出さない */
+.fee-kind{grid-column:1/-1;display:flex;gap:6px;min-width:0;max-width:100%;overflow:hidden}
+.dialog .fee-kind .fee-kind-btn{flex:0 0 64px!important;width:64px!important;min-width:0!important;max-width:64px;padding:3px 0!important;margin:0!important;font-size:.75rem}
+/* 詳細：バッジを項目の前に、色は文字の下線で */
+.detail-info-row.fee-k-gen,.detail-info-row.fee-k-mem{background:none}
+.detail-info-row.fee-k-gen{border-bottom:2px solid #5aaee8!important}
+.detail-info-row.fee-k-mem{border-bottom:2px solid #e8bd2a!important}
+.fkb{display:inline-block;padding:1px 8px;margin-right:6px;border-radius:999px;font-size:.7rem;font-weight:800;vertical-align:1px;white-space:nowrap}
+.fkb-gen{background:#d6ecfb;color:#1f6aa5;border:1px solid #5aaee8}
+.fkb-mem{background:#fff0a8;color:#7a5b00;border:1px solid #e8bd2a}
+.pay-no,.perk-no{font-size:1.05rem}
+.perk-no{padding-top:10px}
+.pay-perk>span:last-child{padding-top:0}
+.hl-row .pay-sub{font-size:.8125rem;white-space:nowrap}
+.hl-lines p{font-size:.8125rem;white-space:nowrap;word-break:normal}
+.hl-lines p:has(a){white-space:normal;font-size:.75rem}
