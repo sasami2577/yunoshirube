@@ -5627,7 +5627,7 @@
       });
     }
     if (Array.isArray(item.closed_nth_weeks) && item.closed_nth_weeks.length && item.closed_nth_weekday) {
-      tags.push(`${item.closed_nth_weeks.join("・")}${item.closed_nth_weekday}曜日`);
+      tags.push(`毎月${item.closed_nth_weeks.join("・")}${item.closed_nth_weekday}曜日`);
     }
     if (item.closed_monthly_dates) {
       tags.push(`毎月${item.closed_monthly_dates}`);
@@ -5936,7 +5936,7 @@
           ${
             hoursSectionEnabled(item, "weekday") && item.weekday_hours_overrides && Object.keys(item.weekday_hours_overrides).length
               ? `${Object.entries(item.weekday_hours_overrides)
-                  .map(([day, t]) => `🗓 ${escapeHtml(day === "祝" ? "祝日" : `${day}曜日${Array.isArray(t.nth) && t.nth.length ? `（毎月${[...t.nth].map(Number).sort((x, y) => (x === -1 ? 9 : x) - (y === -1 ? 9 : y)).map((n) => (n === -1 ? "最終" : `第${n}`)).join("・")}）` : ""}`)}：${escapeHtml(ft(t.open) || "?")}〜${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
+                  .map(([day, t]) => `🗓 ${escapeHtml(day === "祝" ? "祝日" : (Array.isArray(t.nth) && t.nth.length ? `毎月${[...t.nth].map(Number).sort((x, y) => (x === -1 ? 9 : x) - (y === -1 ? 9 : y)).map((n) => (n === -1 ? "最終" : `第${n}`)).join("・")}${day}曜日` : `${day}曜日`))}：${escapeHtml(ft(t.open) || "?")}〜${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
                   .map(detailRowFromText)
                   .join("")}`
               : ""

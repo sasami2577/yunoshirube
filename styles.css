@@ -1067,3 +1067,10 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 .hl-row .pay-sub{font-size:.8125rem;white-space:nowrap}
 .hl-lines p{font-size:.8125rem;white-space:nowrap;word-break:normal}
 .hl-lines p:has(a){white-space:normal;font-size:.75rem}
+
+/* Ver.1.49 一般・会員の下線を文字のすぐ下に */
+.detail-info-row.fee-k-gen,.detail-info-row.fee-k-mem{border-bottom:0!important;padding-bottom:0!important}
+.detail-info-row.fee-k-gen .dir-label,.detail-info-row.fee-k-gen .dir-value,.detail-info-row.fee-k-mem .dir-label,.detail-info-row.fee-k-mem .dir-value{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:2px;text-decoration-skip-ink:none}
+.detail-info-row.fee-k-gen .dir-label,.detail-info-row.fee-k-gen .dir-value{text-decoration-color:#5aaee8}
+.detail-info-row.fee-k-mem .dir-label,.detail-info-row.fee-k-mem .dir-value{text-decoration-color:#e8bd2a}
+.detail-info-row.fee-k-gen .fkb,.detail-info-row.fee-k-mem .fkb{text-decoration:none;display:inline-block}
