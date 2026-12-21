@@ -1074,3 +1074,9 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 .detail-info-row.fee-k-gen .dir-label,.detail-info-row.fee-k-gen .dir-value{text-decoration-color:#5aaee8}
 .detail-info-row.fee-k-mem .dir-label,.detail-info-row.fee-k-mem .dir-value{text-decoration-color:#e8bd2a}
 .detail-info-row.fee-k-gen .fkb,.detail-info-row.fee-k-mem .fkb{text-decoration:none;display:inline-block}
+/* Ver.1.50 下線を1本につなげる */
+.detail-info-row.fee-k-gen .dir-label,.detail-info-row.fee-k-gen .dir-value,.detail-info-row.fee-k-mem .dir-label,.detail-info-row.fee-k-mem .dir-value{text-decoration:none}
+.detail-info-row.fee-k-gen{background:linear-gradient(#5aaee8,#5aaee8) no-repeat 0 100%/100% 3px!important}
+.detail-info-row.fee-k-mem{background:linear-gradient(#e8bd2a,#e8bd2a) no-repeat 0 100%/100% 3px!important}
+.detail-info-row.fee-k-gen,.detail-info-row.fee-k-mem{margin-bottom:4px}
+.detail-info-row.fee-k-gen,.detail-info-row.fee-k-mem{padding-bottom:3px!important}
