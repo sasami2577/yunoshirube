@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261220b">
+<link rel="stylesheet" href="styles.css?v=20261221a">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.39</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.40</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -822,12 +822,40 @@
 <label><input type="radio" name="pointCard" value="不明" checked>不明</label>
 <label><input type="radio" name="pointCard" value="あり">あり</label>
 <label><input type="radio" name="pointCard" value="なし">なし</label>
-</div></fieldset>
+</div>
+<div class="hidden compact-top" id="pointCardWrap">
+<p class="field-title">→ ポイント特典（複数追加できます）</p>
+<div id="pointRewardRows"></div>
+<button type="button" id="addPointReward" class="secondary">＋ 特典を追加</button>
+<p class="field-title" style="margin-top:14px">✨️ ボーナスポイントデー</p>
+<div id="bonusPointRows"></div>
+<div class="pt-add-line">
+<button type="button" id="addBonusPointFuro" class="secondary">＋ 風呂の日（毎月26日）</button>
+<button type="button" id="addBonusPoint" class="secondary">＋ その他のイベント</button>
+</div>
+</div>
+</fieldset>
 <fieldset class="full compact-top"><legend>🪪 会員証</legend><div class="checks">
 <label><input type="radio" name="membershipCard" value="不明" checked>不明</label>
 <label><input type="radio" name="membershipCard" value="あり">あり</label>
 <label><input type="radio" name="membershipCard" value="なし">なし</label>
-</div></fieldset>
+</div>
+<div class="hidden compact-top" id="membershipCardWrap">
+<p class="field-title">→ 会員費</p>
+<div class="member-fee-line">
+<div class="checks mf-badges">
+<label><input type="radio" name="membershipFeeType" value="不明" checked>不明</label>
+<label><input type="radio" name="membershipFeeType" value="無料">無料</label>
+<label><input type="radio" name="membershipFeeType" value="月会費">月会費</label>
+<label><input type="radio" name="membershipFeeType" value="年会費">年会費</label>
+<label><input type="radio" name="membershipFeeType" value="買い切り">買い切り</label>
+<label><input type="radio" name="membershipFeeType" value="その他">その他</label>
+</div>
+<div class="member-fee-amount hidden" id="membershipFeeAmountBox"><input id="membershipFeeAmount" type="number" inputmode="numeric" min="0" placeholder="金額"><span>円</span></div>
+</div>
+<textarea id="membershipFeeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
+</div>
+</fieldset>
 <fieldset class="full compact-top"><legend>⌚️ リストバンド決済</legend><div class="checks">
 <label><input type="radio" name="wristbandPayment" value="不明" checked>不明</label>
 <label><input type="radio" name="wristbandPayment" value="あり">あり</label>
@@ -4409,7 +4437,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261220b"></script>
+<script src="app.js?v=20261221a"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

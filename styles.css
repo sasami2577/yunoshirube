@@ -898,8 +898,8 @@ textarea.auto-grow.hidden{display:none}
   filter:drop-shadow(1.5px 0 0 #ff4f9a) drop-shadow(-1.5px 0 0 #ff4f9a) drop-shadow(0 1.5px 0 #ff4f9a) drop-shadow(0 -1.5px 0 #ff4f9a) drop-shadow(0 0 4px rgba(255,79,154,.8))}
 
 /* レンタル・購入品（詳細）：品名7：料金3 */
-.detail-info-row.rental-d .dir-label{flex:0 0 70%;max-width:70%;min-width:0;white-space:normal;word-break:break-word}
-.detail-info-row.rental-d .dir-value{flex:0 0 30%;max-width:30%;min-width:0;white-space:nowrap;justify-content:flex-end}
+.detail-info-row.rental-d .dir-label{flex:0 1 80%;max-width:80%;min-width:0;white-space:normal;word-break:break-word}
+.detail-info-row.rental-d .dir-value{flex:0 0 20%;min-width:max-content;white-space:nowrap;justify-content:flex-end}
 /* 回数券だけは「◯枚つづり ◯円」が長いので 5:5 */
 .detail-info-row.fee-ticket .dir-label{flex:0 0 50%;max-width:50%;min-width:0;white-space:normal;word-break:break-word}
 .detail-info-row.fee-ticket .dir-value{flex:0 0 50%;max-width:50%;min-width:0;white-space:normal;justify-content:flex-end}
@@ -942,3 +942,35 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 /* サウナ料金：別料金＝黄色、入浴料込み＝青色 */
 .ph-badges label:has(input[value="別料金"]){background:#fff0a8;color:#7a5b00}
 .ph-badges label:has(input[value="入浴料込み"]){background:#d4e9ff;color:#1d4ed8}
+
+/* ポイントカード・ボーナスポイントデー */
+.pt-row{display:grid;gap:6px;margin:0 0 10px;padding:10px;border:1px solid #eadfd5;border-radius:10px;background:#fffdfb;position:relative}
+.pt-row select,.pt-row input{width:100%;min-width:0}
+.pt-line{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.pt-line input{flex:1 1 0;min-width:0}
+.pt-line span{flex:0 0 auto;font-size:.8125rem;font-weight:700;color:#5c554e;white-space:nowrap}
+.pt-row .remove-rental{position:absolute;top:6px;right:6px}
+.pt-reward-row select{width:calc(100% - 44px)}
+.pt-bonus-row .bp-name{width:calc(100% - 44px)}
+.pt-add-line{display:flex;flex-wrap:wrap;gap:8px}
+/* 会員費 */
+.member-fee-line{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.mf-badges{display:flex;flex-wrap:wrap;gap:8px}
+.mf-badges input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.mf-badges label{position:relative;margin:0;padding:8px 14px;border-radius:999px;border:2px solid transparent;font-weight:800;font-size:.8125rem;cursor:pointer;display:inline-flex;line-height:1.3;background:#e6e3e0;color:#5c554e}
+.mf-badges label:has(input[value="無料"]){background:#d4e9ff;color:#1d4ed8}
+.mf-badges label:has(input[value="月会費"]){background:#d8f0d2;color:#1f6b2a}
+.mf-badges label:has(input[value="年会費"]){background:#ffe0b8;color:#a24b00}
+.mf-badges label:has(input[value="買い切り"]){background:#ffd6e7;color:#a3225a}
+.mf-badges label:has(input[value="その他"]){background:#fff;color:#5c554e;border-color:#cfc7bf}
+.mf-badges label:has(input:checked){border-color:#5f3612;box-shadow:0 0 0 1px #5f3612 inset}
+.member-fee-amount{display:flex;align-items:center;gap:6px;justify-self:end;width:min(190px,100%)}
+.member-fee-amount.hidden{display:none}
+.member-fee-amount input{flex:1 1 auto;min-width:0;width:100%;text-align:right}
+.member-fee-amount span{flex:0 0 auto;font-weight:700}
+
+.pt-row .remove-rental{width:34px;height:34px;min-width:0;padding:0;line-height:1;top:8px;right:8px}
+.pt-line .bp-mult{flex:0 0 64px;text-align:center}
+.pt-line .bp-day{flex:0 0 64px;width:64px}
+.mf-badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mf-badges label{justify-content:center;white-space:nowrap}

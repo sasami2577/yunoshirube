@@ -996,6 +996,120 @@
     }
   }
 
+
+  // ===== ポイントカード特典・ボーナスポイントデー =====
+  const POINT_REWARD_TYPES = ["円引き", "入浴券", "お食事券", "景品", "その他"];
+  let pointRewardSeq = 0;
+  function pointRewardLabel(type) {
+    return { "円引き": "◯ポイントで◯円引き", "入浴券": "入浴券◯枚", "お食事券": "お食事券", "景品": "景品", "その他": "その他（自由記述）" }[type] || type;
+  }
+  function syncPointRewardRow(row) {
+    const type = row.querySelector(".pt-type")?.value || "円引き";
+    const value = row.querySelector(".pt-value");
+    const unit = row.querySelector(".pt-unit");
+    const num = type === "円引き" || type === "入浴券";
+    value.type = num ? "number" : "text";
+    if (num) { value.min = "0"; value.inputMode = "numeric"; } else { value.removeAttribute("min"); }
+    value.placeholder = type === "円引き" ? "金額" : type === "入浴券" ? "枚数" : type === "その他" ? "内容を入力" : "内容（任意）";
+    unit.textContent = type === "円引き" ? "円引き" : type === "入浴券" ? "枚" : "";
+    row.querySelector(".pt-line-points span:last-child").textContent = "ポイントで";
+  }
+  function addPointRewardRow(type = "円引き", points = "", value = "", { focus = true } = {}) {
+    const rows = $("pointRewardRows");
+    if (!rows) return;
+    const row = document.createElement("div");
+    row.className = "pt-row pt-reward-row";
+    row.dataset.rowId = `ptr-${++pointRewardSeq}`;
+    row.innerHTML = `
+      <select class="pt-type">${POINT_REWARD_TYPES.map((t) => `<option value="${t}" ${t === type ? "selected" : ""}>${pointRewardLabel(t)}</option>`).join("")}</select>
+      <button type="button" class="remove-rental" aria-label="この項目を削除">×</button>
+      <div class="pt-line pt-line-points"><input type="number" class="pt-points" min="0" inputmode="numeric" placeholder="ポイント" value="${escapeHtml(String(points ?? ""))}"><span>ポイントで</span></div>
+      <div class="pt-line"><input class="pt-value" value="${escapeHtml(String(value ?? ""))}"><span class="pt-unit"></span></div>
+    `;
+    rows.appendChild(row);
+    syncPointRewardRow(row);
+    if (focus) row.querySelector(".pt-points")?.focus();
+  }
+  function collectPointRewards() {
+    const result = [];
+    $("pointRewardRows")?.querySelectorAll(".pt-reward-row").forEach((row) => {
+      const type = row.querySelector(".pt-type")?.value || "円引き";
+      const points = row.querySelector(".pt-points")?.value.trim() || "";
+      const value = row.querySelector(".pt-value")?.value.trim() || "";
+      if (!points && !value) return;
+      result.push({ type, points: points === "" ? null : Number(points), value: value });
+    });
+    return result;
+  }
+  function populatePointRewards(items) {
+    const rows = $("pointRewardRows");
+    if (!rows) return;
+    rows.innerHTML = "";
+    if (!Array.isArray(items)) return;
+    items.forEach((it) => addPointRewardRow(it.type || "円引き", it.points ?? "", it.value ?? "", { focus: false }));
+  }
+  function pointRewardText(it) {
+    const p = it.points != null && it.points !== "" ? `${it.points}ポイントで` : "";
+    const v = it.value != null ? String(it.value) : "";
+    if (it.type === "円引き") return `${p}${v ? `${v}円引き` : "割引"}`;
+    if (it.type === "入浴券") return `${p}入浴券${v ? `${v}枚` : ""}`;
+    if (it.type === "お食事券") return `${p}お食事券${v ? `（${v}）` : ""}`;
+    if (it.type === "景品") return `${p}景品${v ? `（${v}）` : ""}`;
+    return `${p}${v || "その他の特典"}`;
+  }
+  function addBonusPointRow(name = "", day = "", mult = "", { focus = true } = {}) {
+    const rows = $("bonusPointRows");
+    if (!rows) return;
+    const row = document.createElement("div");
+    row.className = "pt-row pt-bonus-row";
+    row.innerHTML = `
+      <input type="text" class="bp-name" maxlength="40" placeholder="イベント名" value="${escapeHtml(String(name ?? ""))}">
+      <button type="button" class="remove-rental" aria-label="この項目を削除">×</button>
+      <div class="pt-line"><span>毎月</span>
+        <select class="bp-day"><option value="">--</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${String(day) === String(i + 1) ? "selected" : ""}>${i + 1}</option>`).join("")}</select>
+        <span>日は ポイント</span>
+        <input type="number" class="bp-mult" min="1" step="0.5" inputmode="decimal" placeholder="倍率" value="${escapeHtml(String(mult ?? ""))}"><span>倍</span></div>
+    `;
+    rows.appendChild(row);
+    if (focus) row.querySelector(".bp-name")?.focus();
+  }
+  function collectBonusPoints() {
+    const result = [];
+    $("bonusPointRows")?.querySelectorAll(".pt-bonus-row").forEach((row) => {
+      const name = row.querySelector(".bp-name")?.value.trim() || "";
+      const day = row.querySelector(".bp-day")?.value || "";
+      const mult = row.querySelector(".bp-mult")?.value.trim() || "";
+      if (!name && !day && !mult) return;
+      result.push({ name, day: day === "" ? null : Number(day), multiplier: mult === "" ? null : Number(mult) });
+    });
+    return result;
+  }
+  function populateBonusPoints(items) {
+    const rows = $("bonusPointRows");
+    if (!rows) return;
+    rows.innerHTML = "";
+    if (!Array.isArray(items)) return;
+    items.forEach((it) => addBonusPointRow(it.name || "", it.day ?? "", it.multiplier ?? "", { focus: false }));
+  }
+  function bonusPointText(it) {
+    const d = it.day != null ? `毎月${it.day}日` : "";
+    const m = it.multiplier != null ? `ポイント${it.multiplier}倍` : "";
+    return `✨️ ${it.name ? `${it.name}　` : ""}${[d, m].filter(Boolean).join("は")}`;
+  }
+  // ===== 会員費 =====
+  function syncMembershipFee() {
+    const type = radioValue("membershipFeeType");
+    $("membershipFeeAmountBox")?.classList.toggle("hidden", !["月会費", "年会費", "買い切り", "その他"].includes(type));
+    $("membershipFeeOther")?.classList.toggle("hidden", type !== "その他");
+  }
+  function membershipFeeText(item) {
+    const t = item.membership_fee_type;
+    if (!t || t === "不明") return "";
+    const amt = item.membership_fee_amount != null && item.membership_fee_amount !== "" ? `${Number(item.membership_fee_amount).toLocaleString()}円` : "";
+    if (t === "無料") return "無料";
+    if (t === "その他") return `その他${item.membership_fee_other ? `（${item.membership_fee_other}）` : ""}${amt ? ` ${amt}` : ""}`;
+    return `${t}${amt ? ` ${amt}` : ""}`;
+  }
   function collectBenefitRows(containerId) {
     const rows = $(containerId);
     if (!rows) return [];
@@ -1173,7 +1287,12 @@
           : [])
       ],
       point_card: radioValue("pointCard"),
+      point_card_rewards: radioValue("pointCard") === "あり" ? collectPointRewards() : [],
+      bonus_point_days: radioValue("pointCard") === "あり" ? collectBonusPoints() : [],
       membership_card: radioValue("membershipCard"),
+      membership_fee_type: radioValue("membershipCard") === "あり" ? radioValue("membershipFeeType") : null,
+      membership_fee_amount: radioValue("membershipCard") === "あり" && ["月会費", "年会費", "買い切り", "その他"].includes(radioValue("membershipFeeType")) ? numberValue("membershipFeeAmount") : null,
+      membership_fee_other: radioValue("membershipCard") === "あり" && radioValue("membershipFeeType") === "その他" ? value("membershipFeeOther") || null : null,
       wristband_payment: radioValue("wristbandPayment"),
       money_changer_status: radioValue("moneyChangerStatus"),
       money_changer_place: radioValue("moneyChangerStatus") === "あり"
@@ -2239,6 +2358,8 @@
     ["femaleBench", "femaleBenchDetailWrap"],
     ["femaleDeckChair", "femaleDeckChairDetailWrap"],
     ["femaleLayingSpace", "femaleLayingSpaceDetailWrap"],
+    ["pointCard", "pointCardWrap"],
+    ["membershipCard", "membershipCardWrap"],
     ["moneyChangerStatus", "moneyChangerWrap"],
     ["maleDryerFee", "maleDryerFeeWrap", "有料"],
     ["femaleDryerFee", "femaleDryerFeeWrap", "有料"]
@@ -2553,6 +2674,12 @@
 
     setRadioValue("pointCard", item.point_card);
     setRadioValue("membershipCard", item.membership_card);
+    populatePointRewards(item.point_card_rewards);
+    populateBonusPoints(item.bonus_point_days);
+    setRadioValue("membershipFeeType", item.membership_fee_type || "不明");
+    setValue("membershipFeeAmount", item.membership_fee_amount);
+    setValue("membershipFeeOther", item.membership_fee_other);
+    syncMembershipFee();
     setRadioValue("wristbandPayment", item.wristband_payment);
     setRadioValue("moneyChangerStatus", item.money_changer_status);
     setCheckboxGroup("moneyChangerPlace", ["ロビー・受付", "休憩施設", "更衣室内"], item.money_changer_place, "moneyChangerPlaceOtherCheck", "moneyChangerPlaceOther");
@@ -3709,7 +3836,7 @@
     "wash_area_divider_female", "wash_area_divider_male", "water_cooler_female", 
     "water_cooler_male", "website", "wifi_facility", "wifi_fee_minutes", "wifi_fee_price", 
     "wristband_payment",
-    "money_changer_status", "money_changer_place", "dryer_fee_seconds_male", "dryer_fee_yen_male", "dryer_fee_seconds_female", "dryer_fee_yen_female",
+    "money_changer_status", "point_card_rewards", "bonus_point_days", "membership_fee_type", "membership_fee_amount", "membership_fee_other", "money_changer_place", "dryer_fee_seconds_male", "dryer_fee_yen_male", "dryer_fee_seconds_female", "dryer_fee_yen_female",
     "tonoi_space_male", "tonoi_space_female",
     "pool_water_temp", "pool_location", "pool_swim_type", "pool_float_use", "pool_float_rental", "pool_handrail",
     "spring_ph_nature", "pause_start_time", "pause_end_time",
@@ -5726,9 +5853,12 @@
 
           ${detailSubhead("💳 ポイントカード")}
           <p class="detail-note-tight">${escapeHtml(item.point_card || "不明")}</p>
+          ${item.point_card === "あり" && Array.isArray(item.point_card_rewards) && item.point_card_rewards.length ? item.point_card_rewards.map((it) => `<p class="detail-note-tight">🎁 ${escapeHtml(pointRewardText(it))}</p>`).join("") : ""}
+          ${item.point_card === "あり" && Array.isArray(item.bonus_point_days) && item.bonus_point_days.length ? item.bonus_point_days.map((it) => `<p class="detail-note-tight">${escapeHtml(bonusPointText(it))}</p>`).join("") : ""}
 
           ${detailSubhead("🪪 会員証")}
           <p class="detail-note-tight">${escapeHtml(item.membership_card || "不明")}</p>
+          ${item.membership_card === "あり" && membershipFeeText(item) ? `<p class="detail-note-tight">💴 会員費：${escapeHtml(membershipFeeText(item))}</p>` : ""}
 
           ${detailSubhead("⌚️ リストバンド決済")}
           <p class="detail-note-tight">${escapeHtml(item.wristband_payment || "不明")}</p>
@@ -10351,7 +10481,7 @@
     resetPrivateBath();
     resetAccommodation();
     resetNoteImages();
-    ["ticketFeeRows", "disabilityFeeRows", "privateBathFeeRows", "memberBenefitRows", "specialCouponRows", "restaurantAdditionalHoursRows", "shopAdditionalHoursRows", "massageAdditionalHoursRows", "convenienceStoreHoursRows", "overnightAdditionalHoursRows", "morningBathAdditionalHoursRows", "otherHoursAdditionalHoursRows"].forEach((id) => {
+    ["pointRewardRows", "bonusPointRows", "ticketFeeRows", "disabilityFeeRows", "privateBathFeeRows", "memberBenefitRows", "specialCouponRows", "restaurantAdditionalHoursRows", "shopAdditionalHoursRows", "massageAdditionalHoursRows", "convenienceStoreHoursRows", "overnightAdditionalHoursRows", "morningBathAdditionalHoursRows", "otherHoursAdditionalHoursRows"].forEach((id) => {
       const el = $(id);
       if (el) el.innerHTML = "";
     });
@@ -10711,6 +10841,13 @@
       if (!button) return;
       button.closest(".rental-row")?.remove();
     });
+    $("addPointReward")?.addEventListener("click", () => addPointRewardRow());
+    $("pointRewardRows")?.addEventListener("click", (event) => { event.target.closest(".remove-rental")?.closest(".pt-row")?.remove(); });
+    $("pointRewardRows")?.addEventListener("change", (event) => { if (event.target.classList.contains("pt-type")) { const row = event.target.closest(".pt-row"); row.querySelector(".pt-value").value = ""; syncPointRewardRow(row); } });
+    $("addBonusPoint")?.addEventListener("click", () => addBonusPointRow());
+    $("addBonusPointFuro")?.addEventListener("click", () => addBonusPointRow("風呂の日", 26, 2, { focus: false }));
+    $("bonusPointRows")?.addEventListener("click", (event) => { event.target.closest(".remove-rental")?.closest(".pt-row")?.remove(); });
+    document.querySelectorAll('input[name="membershipFeeType"]').forEach((el) => el.addEventListener("change", syncMembershipFee));
     $("addMemberBenefit")?.addEventListener("click", () => addBenefitRow("memberBenefitRows"));
     $("memberBenefitRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");
