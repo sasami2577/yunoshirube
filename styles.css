@@ -1031,3 +1031,17 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 /* 営業時間（朝風呂など）：項目名は折り返さず、時間は右側で折り返す */
 .detail-info-row.hours-d .dir-label{white-space:nowrap;max-width:none;flex:0 0 auto}
 .detail-info-row.hours-d .dir-value{text-align:right}
+
+/* 一般／会員バッジ（料金区分） */
+.fee-kind{grid-column:1/-1;display:flex;gap:8px}
+.fee-kind-btn{padding:4px 16px;border-radius:999px;font-size:.78rem;font-weight:800;border:2px solid #e1dcd7;background:#fff;color:#8a837c;cursor:pointer}
+.fee-kind-btn.fk-gen[aria-pressed="true"]{background:#d6ecfb;border-color:#5aaee8;color:#1f6aa5}
+.fee-kind-btn.fk-mem[aria-pressed="true"]{background:#fff0a8;border-color:#e8bd2a;color:#7a5b00}
+.detail-info-row.fee-k-gen{background:linear-gradient(transparent 55%,#bfe0f7 55%)}
+.detail-info-row.fee-k-mem{background:linear-gradient(transparent 55%,#ffe27a 55%)}
+/* 会員特典の番号（① ②…）を大きく */
+.pay-no,.perk-no{font-size:1.35rem;font-weight:400;line-height:1.2;color:#875020;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+.perk-no{padding-top:6px;min-width:1.6em}
+.pay-perk{align-items:flex-start;gap:8px}
+.pay-perk>span:last-child{padding-top:3px}
+.fee-kind-btn{flex:0 0 auto;width:auto;min-width:84px}

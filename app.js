@@ -640,8 +640,18 @@
   // ---------------------------------------------------------
 
   let feeRowSeq = 0;
+  // 「一般」「会員」バッジ（もう一度押すと選択解除）
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest?.(".fee-kind-btn");
+    if (!btn) return;
+    const on = btn.getAttribute("aria-pressed") === "true";
+    btn.parentElement.querySelectorAll(".fee-kind-btn").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    btn.setAttribute("aria-pressed", on ? "false" : "true");
+  });
+  const feeKindClass = (k) => (k === "一般" ? " fee-k-gen" : k === "会員" ? " fee-k-mem" : "");
+  const feeKindLabel = (cat, k) => `${cat}${k === "一般" || k === "会員" ? `（${k}）` : ""}`;
 
-  function addFeeRow(containerId, category = "", amount = "", { focus = true } = {}) {
+  function addFeeRow(containerId, category = "", amount = "", { focus = true, kind = "" } = {}) {
     const rows = $(containerId);
     if (!rows) return;
 
@@ -654,6 +664,7 @@
       <input type="text" class="fee-category" name="fee-category-${rowId}" autocomplete="off" placeholder="区分（例：大人）" maxlength="40" value="${escapeHtml(category)}">
       <input type="number" class="fee-amount" name="fee-amount-${rowId}" autocomplete="off" placeholder="料金（円）" min="0" value="${escapeHtml(amount)}">
       <button type="button" class="remove-rental" aria-label="この項目を削除">×</button>
+      <div class="fee-kind" role="group" aria-label="一般・会員"><button type="button" class="fee-kind-btn fk-gen" data-kind="一般" aria-pressed="${kind === "一般"}">一般</button><button type="button" class="fee-kind-btn fk-mem" data-kind="会員" aria-pressed="${kind === "会員"}">会員</button></div>
     `;
 
     rows.appendChild(row);
@@ -730,7 +741,8 @@
       // 料金が未入力の行は保存しない（区分だけの空行を除外）
       if (!amount) return;
 
-      result.push({ category: category || fallbackCategory, amount: Number(amount) });
+      const kind = row.querySelector(".fee-kind-btn[aria-pressed='true']")?.dataset.kind || "";
+      result.push({ category: category || fallbackCategory, amount: Number(amount), ...(kind ? { kind } : {}) });
     });
 
     return result;
@@ -787,7 +799,7 @@
   // 回数券（区分・枚つづり・円の3項目）
   let ticketRowSeq = 0;
 
-  function addTicketFeeRow(containerId, category = "", sheets = "", price = "", { focus = true } = {}) {
+  function addTicketFeeRow(containerId, category = "", sheets = "", price = "", { focus = true, kind = "" } = {}) {
     const rows = $(containerId);
     if (!rows) return;
 
@@ -801,6 +813,7 @@
       <input type="number" class="ticket-sheets" name="ticket-sheets-${rowId}" autocomplete="off" placeholder="枚つづり" min="0" value="${escapeHtml(sheets)}">
       <input type="number" class="ticket-price" name="ticket-price-${rowId}" autocomplete="off" placeholder="円" min="0" value="${escapeHtml(price)}">
       <button type="button" class="remove-rental" aria-label="この項目を削除">×</button>
+      <div class="fee-kind" role="group" aria-label="一般・会員"><button type="button" class="fee-kind-btn fk-gen" data-kind="一般" aria-pressed="${kind === "一般"}">一般</button><button type="button" class="fee-kind-btn fk-mem" data-kind="会員" aria-pressed="${kind === "会員"}">会員</button></div>
     `;
 
     rows.appendChild(row);
@@ -821,10 +834,12 @@
 
       if (!category && !sheets && !price) return;
 
+      const kind = row.querySelector(".fee-kind-btn[aria-pressed='true']")?.dataset.kind || "";
       result.push({
         category: category || "回数券",
         sheets: sheets ? Number(sheets) : null,
-        price: price ? Number(price) : null
+        price: price ? Number(price) : null,
+        ...(kind ? { kind } : {})
       });
     });
 
@@ -837,7 +852,7 @@
     rows.innerHTML = "";
     if (!Array.isArray(items) || !items.length) return;
     items.forEach((it) =>
-      addTicketFeeRow(containerId, it.category || "", it.sheets ?? "", it.price ?? "", { focus: false })
+      addTicketFeeRow(containerId, it.category || "", it.sheets ?? "", it.price ?? "", { focus: false, kind: it.kind || "" })
     );
   }
 
@@ -1233,6 +1248,13 @@
     if (!Array.isArray(items)) return;
     items.forEach((it) => addPointEarnRow(it.type || "入浴", it.points ?? "", it.yen ?? "", it.text || "", { focus: false }));
   }
+  function pointEarnParts(it) {
+    if (it.type === "その他") return { left: it.text || "", right: "" };
+    const p = it.points != null ? `${it.points}ポイント` : "";
+    if (it.type === "金額") return { left: `${it.yen != null ? `${Number(it.yen).toLocaleString()}円` : "◯円"}利用につき`, right: p };
+    return { left: it.type === "施設利用" ? "施設利用につき" : "入浴1回につき", right: p };
+  }
+  const lrRow = (l, r) => `<div class="usage-detail-row detail-info-row rental-d"><span class="dir-label">${escapeHtml(l)}</span><span class="dir-value">${escapeHtml(r)}</span></div>`;
   function pointEarnText(it) {
     if (it.type === "その他") return it.text || "";
     const p = it.points != null ? `${it.points}ポイント` : "";
@@ -1275,13 +1297,13 @@
       const earn = Array.isArray(item.point_card_earn) ? item.point_card_earn.map(pointEarnText).filter(Boolean) : [];
       const rewards = Array.isArray(item.point_card_rewards) ? item.point_card_rewards : [];
       const bonus = Array.isArray(item.bonus_point_days) ? item.bonus_point_days : [];
-      if (earn.length) body += `<hr class="pay-sep">${payBoxSub("📍 ポイント取得条件")}${earn.map((t) => `<p class="pay-line">${escapeHtml(t)}</p>`).join("")}`;
+      if (earn.length) body += `<hr class="pay-sep">${payBoxSub("📍 ポイント取得条件")}${item.point_card_earn.map(pointEarnParts).filter((p) => p.left || p.right).map((p) => lrRow(p.left, p.right)).join("")}`;
       if (rewards.length) {
         body += `<hr class="pay-sep">${payBoxSub("🎁 ポイント特典")}${rewards
           .map((it) => detailRow(escapeHtml(pointRewardContent(it)), it.points != null && it.points !== "" ? `${escapeHtml(String(it.points))}ポイント` : "", "rental-d"))
           .join("")}`;
       }
-      body += `<hr class="pay-sep">${payBoxSub("✨️ ボーナスポイントデー")}${bonus.map((it) => `<p class="pay-line">${escapeHtml(bonusPointText(it).replace(/^✨️\s*/, ""))}</p>`).join("")}<p class="pay-line pay-hint">お風呂の日のボーナスポイントは基本情報タブの「📢 イベント情報」をご覧下さい</p>`;
+      body += `<hr class="pay-sep">${payBoxSub("✨️ ボーナスポイントデー")}${bonus.map((it) => lrRow(`${it.name ? `${it.name}　` : ""}${bonusWhenText(it)}`, it.multiplier != null ? `ポイント${it.multiplier}倍` : "")).join("")}<p class="pay-line pay-hint">お風呂の日のボーナスポイントは基本情報タブの「📢 イベント情報」をご覧下さい</p>`;
     }
     return `<div class="pay-box"><div class="usage-detail-row"><span>💳 ポイントカード</span>${triChipHtml(v)}</div>${body}</div>`;
   }
@@ -1310,7 +1332,7 @@
       if (perks.length) body += `<hr class="pay-sep">${payBoxSub("✨️ 会員特典")}${perks.map((t, i) => `<p class="pay-line pay-perk"><span class="pay-no">${circled(i)}</span><span>${escapeHtml(t)}</span></p>`).join("")}`;
       const url = /^https?:\/\//i.test(String(item.membership_terms_url || "")) ? item.membership_terms_url : "";
       const termsNote = noteBlock(item, "membership_terms_note");
-      if (url || termsNote) body += `<hr class="pay-sep">${payBoxSub("📝 会員規約")}${url ? `<p class="pay-line"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">公式サイト等で会員規約を見る ↗</a></p>` : ""}${termsNote}`;
+      if (url || termsNote) body += `<hr class="pay-sep">${payBoxSub("📝 会員規約")}${url ? `<div class="usage-detail-row detail-info-row rental-d"><span class="dir-label">公式サイトの会員規約</span><span class="dir-value"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">見る ↗</a></span></div>` : ""}${termsNote}`;
     }
     return `<div class="pay-box"><div class="usage-detail-row"><span>🪪 会員証</span>${triChipHtml(v)}</div>${body}</div>`;
   }
@@ -2510,7 +2532,7 @@
     if (!Array.isArray(fees) || !fees.length) return;
 
     fees.forEach((f) =>
-      addFeeRow(containerId, f.category || "", f.amount ?? "", { focus: false })
+      addFeeRow(containerId, f.category || "", f.amount ?? "", { focus: false, kind: f.kind || "" })
     );
   }
 
@@ -5425,7 +5447,7 @@
     }
     if (asRows) {
       return fees
-        .map((f) => detailRow(escapeHtml(f.category || ""), f.amount != null ? `${escapeHtml(String(f.amount))}円` : "料金不明", "rental-d"))
+        .map((f) => detailRow(escapeHtml(feeKindLabel(f.category || "", f.kind)), f.amount != null ? `${escapeHtml(String(f.amount))}円` : "料金不明", `rental-d${feeKindClass(f.kind)}`))
         .join("");
     }
 
@@ -5443,7 +5465,7 @@
       return `<p class="detail-note-tight">情報がありません。</p>`;
     }
     return fees
-      .map((f) => detailRow(escapeHtml(f.category || ""), `${f.sheets != null ? `${escapeHtml(String(f.sheets))}枚つづり` : ""}${f.price != null ? `　${escapeHtml(String(f.price))}円` : ""}`.trim(), "fee-ticket"))
+      .map((f) => detailRow(escapeHtml(feeKindLabel(f.category || "", f.kind)), `${f.sheets != null ? `${escapeHtml(String(f.sheets))}枚つづり` : ""}${f.price != null ? `　${escapeHtml(String(f.price))}円` : ""}`.trim(), `fee-ticket${feeKindClass(f.kind)}`))
       .join("");
     return `
       <ul class="rental-list">
