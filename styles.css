@@ -984,3 +984,7 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 /* 詳細画面：両替機の設置場所を右寄せ */
 .detail-tags-right{display:flex;justify-content:flex-end}
 .detail-tags-right .detail-tags{justify-content:flex-end}
+
+/* 両替機：点線を設置場所の下に移動して、ひとまとめに見せる */
+.usage-detail-row:has(+ .detail-tags-right){border-bottom:0}
+.detail-tags-right{padding:2px 0 8px;border-bottom:1px dashed rgb(238,229,223)}
