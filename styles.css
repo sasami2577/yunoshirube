@@ -980,3 +980,7 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 .money-changer-right .field-title{text-align:right}
 .money-changer-right .checks{justify-content:flex-end}
 .money-changer-right textarea{text-align:left}
+
+/* 詳細画面：両替機の設置場所を右寄せ */
+.detail-tags-right{display:flex;justify-content:flex-end}
+.detail-tags-right .detail-tags{justify-content:flex-end}

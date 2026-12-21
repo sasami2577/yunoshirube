@@ -5908,7 +5908,7 @@
 
           ${detailSubhead("🪙 両替機")}
           <p class="detail-note-tight">${escapeHtml(item.money_changer_status || "不明")}</p>
-          ${item.money_changer_status === "あり" ? `${detailTags(item.money_changer_place) || ""}` : ""}
+          ${item.money_changer_status === "あり" ? `<div class="detail-tags-right">${detailTags(item.money_changer_place) || ""}</div>` : ""}
 
           ${
             item.price_note
