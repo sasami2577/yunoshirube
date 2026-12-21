@@ -974,3 +974,9 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 .pt-line .bp-day{flex:0 0 64px;width:64px}
 .mf-badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .mf-badges label{justify-content:center;white-space:nowrap}
+
+/* 両替機の設置場所：右寄せ */
+.money-changer-right{text-align:right}
+.money-changer-right .field-title{text-align:right}
+.money-changer-right .checks{justify-content:flex-end}
+.money-changer-right textarea{text-align:left}
