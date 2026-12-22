@@ -903,7 +903,8 @@
     const [openH = "", openM = ""] = (open || "").split(":");
     const closeNext = String(close || "").startsWith("翌");
     const [closeH = "", closeM = ""] = String(close || "").replace(/^翌/, "").split(":");
-    const [lastH = "", lastM = ""] = (lastEntry || "").split(":");
+    const lastNext = String(lastEntry || "").startsWith("翌");
+    const [lastH = "", lastM = ""] = String(lastEntry || "").replace(/^翌/, "").split(":");
     const hourOptions = buildHourOptions();
     const minuteOptions = buildMinuteOptions();
 
@@ -928,7 +929,7 @@
         <div class="time-select"><select class="hours-close-hour">${hourOptions}</select><span>:</span><select class="hours-close-minute">${minuteOptions}</select><span class="next-day-check"><input type="checkbox" class="hours-close-next" aria-label="翌日（日付をまたぐ）"><span>翌</span></span></div>
         ${
           withLastEntry
-            ? `<span class="hours-last-entry-label">最終受付</span><div class="time-select"><select class="hours-last-entry-hour">${hourOptions}</select><span>:</span><select class="hours-last-entry-minute">${minuteOptions}</select></div>`
+            ? `<span class="hours-last-entry-label">最終受付</span><div class="time-select"><select class="hours-last-entry-hour">${hourOptions}</select><span>:</span><select class="hours-last-entry-minute">${minuteOptions}</select><span class="next-day-check"><input type="checkbox" class="hours-last-next" aria-label="翌日（日付をまたぐ）"><span>翌</span></span></div>`
             : ""
         }
         <button type="button" class="remove-rental" aria-label="この時間帯を削除">×</button>
@@ -944,6 +945,7 @@
     if (withLastEntry) {
       if (lastH) row.querySelector(".hours-last-entry-hour").value = lastH;
       if (lastM) row.querySelector(".hours-last-entry-minute").value = lastM;
+      if (lastNext) row.querySelector(".hours-last-next").checked = true;
     }
 
     if (focus) row.querySelector(".hours-open-hour")?.focus();
@@ -966,7 +968,7 @@
       if (withLastEntry) {
         const lh = row.querySelector(".hours-last-entry-hour")?.value || "";
         const lm = row.querySelector(".hours-last-entry-minute")?.value || "";
-        lastEntry = lh && lm ? `${lh}:${lm}` : "";
+        lastEntry = lh && lm ? `${row.querySelector(".hours-last-next")?.checked ? "翌" : ""}${lh}:${lm}` : "";
       }
       let rowDays = [];
       if (withDays) {
@@ -1312,7 +1314,7 @@
           .map((it) => detailRow(escapeHtml(pointRewardContent(it)), it.points != null && it.points !== "" ? `${escapeHtml(String(it.points))}ポイント` : "", "rental-d"))
           .join("")}`;
       }
-      body += `<hr class="pay-sep">${hlRow("✨️ ボーナスポイントデー", bonus.map((it) => escapeHtml(`${it.name ? `${it.name}　` : ""}${bonusWhenText(it)}${it.multiplier != null ? `はポイント${it.multiplier}倍` : ""}`)))}<p class="pay-line pay-hint">お風呂の日のボーナスポイントは基本情報タブの「📢 イベント情報」をご覧下さい</p>`;
+      body += `<hr class="pay-sep">${payBoxSub("✨️ ボーナスポイントデー")}${bonus.map((it) => `<div class="usage-detail-row detail-info-row lr-free"><span class="dir-label">${escapeHtml(it.name || "ボーナスポイントデー")}</span><span class="dir-value">${escapeHtml(`${bonusWhenText(it)}${it.multiplier != null ? `はポイント${it.multiplier}倍` : ""}`)}</span></div>`).join("")}<p class="pay-line pay-hint">お風呂の日のボーナスポイントは基本情報タブの「📢 イベント情報」をご覧下さい</p>`;
     }
     return `<div class="pay-box"><div class="usage-detail-row"><span>💳 ポイントカード</span>${triChipHtml(v)}</div>${body}</div>`;
   }
@@ -5438,10 +5440,19 @@
     };
   }
 
+  // 営業時間の右側：「曜日／何時〜何時／（最終受付：何時）」の区切りでだけ折り返す
+  function hoursValueWrap(v) {
+    return String(v).split("　").filter(Boolean).map((tok) => {
+      const m = /^(.*?)(（最終受付[^）]*）)$/.exec(tok);
+      const parts = m ? [m[1], m[2]] : [tok];
+      return parts.filter(Boolean).map((p) => `<span class="nb">${p}</span>`).join(" ");
+    }).join(" ");
+  }
   function detailRowFromText(html, extraClass = "") {
     const i = html.indexOf("：");
     if (i < 0) return detailRow(html, "", extraClass);
-    return detailRow(html.slice(0, i), html.slice(i + 1), extraClass);
+    const val = html.slice(i + 1);
+    return detailRow(html.slice(0, i), extraClass.includes("hours-d") ? hoursValueWrap(val) : val, extraClass);
   }
 
   function detailTags(list) {
@@ -5941,7 +5952,7 @@
             hoursSectionEnabled(item, "weekday") && item.weekday_hours_overrides && Object.keys(item.weekday_hours_overrides).length
               ? `${Object.entries(item.weekday_hours_overrides)
                   .map(([day, t]) => `🗓 ${escapeHtml(day === "祝" ? "祝日" : (Array.isArray(t.nth) && t.nth.length ? `毎月${[...t.nth].map(Number).sort((x, y) => (x === -1 ? 9 : x) - (y === -1 ? 9 : y)).map((n) => (n === -1 ? "最終" : `第${n}`)).join("・")}${day}曜日` : `${day}曜日`))}：${escapeHtml(ft(t.open) || "?")}〜${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
-                  .map(detailRowFromText)
+                  .map((r) => detailRowFromText(r, "hours-d hours-w"))
                   .join("")}`
               : ""
           }
@@ -7319,30 +7330,16 @@
       return;
     }
 
-    // タブを押した時：画面をその位置のまま固定する。
-    // 切り替え先の内容が短いと、ブラウザが自動で上にスクロールしてしまうため、不足する高さを空白で補う
-    let spacer = $("detailTabSpacer");
-    if (!spacer && detailView) {
-      spacer = document.createElement("div");
-      spacer.id = "detailTabSpacer";
-      detailView.appendChild(spacer);
+    // タブを押した時：切り替え先の内容が短くても空白ができないよう、余分な高さは足さない。
+    // スクロールしていた場合は、タブの内容の先頭（固定ヘッダー・タブバーの直下）に合わせる
+    const spacer0 = $("detailTabSpacer");
+    if (spacer0) spacer0.style.height = "0px";
+    const sec = document.querySelector(".detail-section.tab-active");
+    if (sec) {
+      const offset = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dsb-bottom")) || 0) + (bar ? bar.offsetHeight : 0);
+      const target = Math.max(0, sec.getBoundingClientRect().top + window.scrollY - offset - 8);
+      window.scrollTo(0, beforeY > target ? target : beforeY);
     }
-    if (spacer) {
-      spacer.style.height = "0px";
-      const shortage = beforeY + window.innerHeight - document.documentElement.scrollHeight;
-      if (shortage > 0) spacer.style.height = `${Math.ceil(shortage)}px`;
-    }
-    window.scrollTo(0, beforeY);
-    // 内容が短く高さを正確に測れない場合に備え、実際の位置を見て足りない分を足していく
-    for (let i = 0; i < 4 && spacer; i++) {
-      const diff = beforeY - window.scrollY;
-      if (diff <= 1) break;
-      spacer.style.height = `${(parseFloat(spacer.style.height) || 0) + Math.ceil(diff)}px`;
-      window.scrollTo(0, beforeY);
-    }
-    // 念のため、タブバーが画面上で動いていないかを確認して補正
-    const drift = bar ? bar.getBoundingClientRect().top - beforeBarTop : 0;
-    if (Math.abs(drift) > 0.5) window.scrollBy(0, drift);
   }
 
 
