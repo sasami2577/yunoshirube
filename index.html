@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261222b">
+<link rel="stylesheet" href="styles.css?v=20261222c">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.52</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.53</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -890,7 +890,7 @@
 </section>
 <section class="form-section" data-tab="facility-male"><h3>🚹 男性 浴場情報</h3>
 
-<fieldset class="full"><legend>♨️ 浴場・浴槽の形状</legend><div class="checks">
+<fieldset class="full"><legend>♨️ 浴場・浴槽の形状</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleBathShape" value="大浴場">大浴場</label>
 <label><input type="checkbox" name="maleBathShape" value="個別風呂">個別風呂</label>
 <label><input type="checkbox" name="maleBathShape" value="露天風呂・半露天風呂">露天風呂・半露天風呂</label>
@@ -912,7 +912,7 @@
 <textarea id="maleBathShapeOther" class="auto-grow hidden compact-top" placeholder="その他の形状を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🛀 浴槽の機能・種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🛀 浴槽の機能・種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleBathFunction" value="炭酸泉・人工炭酸泉">炭酸泉・人工炭酸泉</label>
 <label><input type="checkbox" name="maleBathFunction" value="電気風呂">電気風呂</label>
 <label><input type="checkbox" name="maleBathFunction" value="ジェットバス">ジェットバス</label>
@@ -934,7 +934,7 @@
 <textarea id="maleBathFunctionOther" class="auto-grow hidden compact-top" placeholder="その他の機能・種類を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>♨️ 浴場の場所</legend><div class="checks">
+<fieldset class="full compact-top"><legend>♨️ 浴場の場所</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleBathLocation" value="固定">固定</label>
 <label><input type="checkbox" name="maleBathLocation" value="日替わり">日替わり</label>
 <label><input type="checkbox" name="maleBathLocation" value="週替わり">週替わり</label>
@@ -971,7 +971,7 @@
 </div></fieldset>
 
 <div class="fold hidden" id="maleBathMuralDetailsWrap"><p class="fold-title">🌊 壁画・装飾の詳細（種類・絵柄・設置場所）</p>
-<fieldset class="full compact-top"><legend>→ 装飾の種類（複数選択可）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ 装飾の種類（複数選択可）</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleBathMuralType" value="タイルアート">タイルアート</label>
 <label><input type="checkbox" name="maleBathMuralType" value="ペンキ絵">ペンキ絵</label>
 <label><input type="checkbox" name="maleBathMuralType" value="陶板画・陶磁器装飾">陶板画・陶磁器装飾</label>
@@ -985,7 +985,7 @@
 </div>
 <textarea id="maleBathMuralTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
-<fieldset class="full compact-top"><legend>→ 絵柄・モチーフ（複数選択可）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ 絵柄・モチーフ（複数選択可）</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleBathMuralMotif" value="自然・風景">自然・風景</label>
 <label><input type="checkbox" name="maleBathMuralMotif" value="海・水辺">海・水辺</label>
 <label><input type="checkbox" name="maleBathMuralMotif" value="花・植物">花・植物</label>
@@ -999,7 +999,7 @@
 </div>
 <textarea id="maleBathMuralMotifOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
-<fieldset class="full compact-top"><legend>→ 設置場所（複数選択可）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ 設置場所（複数選択可）</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleBathMuralPlace" value="浴室壁面">浴室壁面</label>
 <label><input type="checkbox" name="maleBathMuralPlace" value="浴槽周辺">浴槽周辺</label>
 <label><input type="checkbox" name="maleBathMuralPlace" value="浴室天井">浴室天井</label>
@@ -1042,7 +1042,7 @@
 </section>
 <section class="form-section" data-tab="facility-female"><h3>🚺 女性 浴場情報</h3>
 
-<fieldset class="full"><legend>♨️ 浴場・浴槽の形状</legend><div class="checks">
+<fieldset class="full"><legend>♨️ 浴場・浴槽の形状</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleBathShape" value="大浴場">大浴場</label>
 <label><input type="checkbox" name="femaleBathShape" value="個別風呂">個別風呂</label>
 <label><input type="checkbox" name="femaleBathShape" value="露天風呂・半露天風呂">露天風呂・半露天風呂</label>
@@ -1064,7 +1064,7 @@
 <textarea id="femaleBathShapeOther" class="auto-grow hidden compact-top" placeholder="その他の形状を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🛀 浴槽の機能・種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🛀 浴槽の機能・種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleBathFunction" value="炭酸泉・人工炭酸泉">炭酸泉・人工炭酸泉</label>
 <label><input type="checkbox" name="femaleBathFunction" value="電気風呂">電気風呂</label>
 <label><input type="checkbox" name="femaleBathFunction" value="ジェットバス">ジェットバス</label>
@@ -1086,7 +1086,7 @@
 <textarea id="femaleBathFunctionOther" class="auto-grow hidden compact-top" placeholder="その他の機能・種類を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>♨️ 浴場の場所</legend><div class="checks">
+<fieldset class="full compact-top"><legend>♨️ 浴場の場所</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleBathLocation" value="固定">固定</label>
 <label><input type="checkbox" name="femaleBathLocation" value="日替わり">日替わり</label>
 <label><input type="checkbox" name="femaleBathLocation" value="週替わり">週替わり</label>
@@ -1123,7 +1123,7 @@
 </div></fieldset>
 
 <div class="fold hidden" id="femaleBathMuralDetailsWrap"><p class="fold-title">🌊 壁画・装飾の詳細（種類・絵柄・設置場所）</p>
-<fieldset class="full compact-top"><legend>→ 装飾の種類（複数選択可）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ 装飾の種類（複数選択可）</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleBathMuralType" value="タイルアート">タイルアート</label>
 <label><input type="checkbox" name="femaleBathMuralType" value="ペンキ絵">ペンキ絵</label>
 <label><input type="checkbox" name="femaleBathMuralType" value="陶板画・陶磁器装飾">陶板画・陶磁器装飾</label>
@@ -1137,7 +1137,7 @@
 </div>
 <textarea id="femaleBathMuralTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
-<fieldset class="full compact-top"><legend>→ 絵柄・モチーフ（複数選択可）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ 絵柄・モチーフ（複数選択可）</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleBathMuralMotif" value="自然・風景">自然・風景</label>
 <label><input type="checkbox" name="femaleBathMuralMotif" value="海・水辺">海・水辺</label>
 <label><input type="checkbox" name="femaleBathMuralMotif" value="花・植物">花・植物</label>
@@ -1151,7 +1151,7 @@
 </div>
 <textarea id="femaleBathMuralMotifOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
-<fieldset class="full compact-top"><legend>→ 設置場所（複数選択可）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ 設置場所（複数選択可）</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleBathMuralPlace" value="浴室壁面">浴室壁面</label>
 <label><input type="checkbox" name="femaleBathMuralPlace" value="浴槽周辺">浴槽周辺</label>
 <label><input type="checkbox" name="femaleBathMuralPlace" value="浴室天井">浴室天井</label>
@@ -1195,7 +1195,7 @@
 <section class="form-section" data-tab="onsen"><h3>♨️ 温泉情報</h3>
 
 <fieldset class="full"><legend>♨️ 泉質</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="checkbox" name="springTypes" value="単純温泉">単純温泉</label>
 <label><input type="checkbox" name="springTypes" value="塩化物泉">塩化物泉</label>
 <label><input type="checkbox" name="springTypes" value="炭酸水素塩泉">炭酸水素塩泉</label>
@@ -1212,7 +1212,7 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>✨️ 温泉の適応症・効能</legend>
-<p class="field-title">筋肉・関節等の痛み</p><div class="checks">
+<p class="field-title">筋肉・関節等の痛み</p><div class="checks closed-badges">
 <label><input type="checkbox" name="indications" value="筋肉痛">筋肉痛</label>
 <label><input type="checkbox" name="indications" value="関節痛">関節痛</label>
 <label><input type="checkbox" name="indications" value="神経痛">神経痛</label>
@@ -1223,30 +1223,30 @@
 <label><input type="checkbox" name="indications" value="関節リウマチ">関節リウマチ</label>
 <label><input type="checkbox" name="indications" value="関節拘縮">関節拘縮</label>
 </div>
-<p class="field-title">冷え・血行</p><div class="checks">
+<p class="field-title">冷え・血行</p><div class="checks closed-badges">
 <label><input type="checkbox" name="indications" value="冷え症">冷え症</label>
 <label><input type="checkbox" name="indications" value="血行促進">血行促進</label>
 <label><input type="checkbox" name="indications" value="慢性的な循環器系不全">慢性的な循環器系不全</label>
 <label><input type="checkbox" name="indications" value="動脈硬化症">動脈硬化症</label>
 <label><input type="checkbox" name="indications" value="高血圧">高血圧</label>
 </div>
-<p class="field-title">疲労・ストレス</p><div class="checks">
+<p class="field-title">疲労・ストレス</p><div class="checks closed-badges">
 <label><input type="checkbox" name="indications" value="疲労回復">疲労回復</label>
 <label><input type="checkbox" name="indications" value="健康増進">健康増進</label>
 <label><input type="checkbox" name="indications" value="自律神経の調整">自律神経の調整</label>
 <label><input type="checkbox" name="indications" value="病後回復期">病後回復期</label>
 </div>
-<p class="field-title">こころ・睡眠</p><div class="checks">
+<p class="field-title">こころ・睡眠</p><div class="checks closed-badges">
 <label><input type="checkbox" name="indications" value="不眠症">不眠症</label>
 <label><input type="checkbox" name="indications" value="うつ状態">うつ状態</label>
 </div>
-<p class="field-title">消化器系</p><div class="checks">
+<p class="field-title">消化器系</p><div class="checks closed-badges">
 <label><input type="checkbox" name="indications" value="胃腸機能の低下">胃腸機能の低下</label>
 <label><input type="checkbox" name="indications" value="食欲不振">食欲不振</label>
 <label><input type="checkbox" name="indications" value="慢性的な消化器症状">慢性的な消化器症状</label>
 <label><input type="checkbox" name="indications" value="痔疾">痔疾</label>
 </div>
-<p class="field-title">皮膚</p><div class="checks">
+<p class="field-title">皮膚</p><div class="checks closed-badges">
 <label><input type="checkbox" name="indications" value="乾燥肌">乾燥肌</label>
 <label><input type="checkbox" name="indications" value="やけど">やけど</label>
 <label><input type="checkbox" name="indications" value="切り傷、擦り傷">切り傷、擦り傷</label>
@@ -1254,15 +1254,15 @@
 <label><input type="checkbox" name="indications" value="美肌効果">美肌効果</label>
 <label><input type="checkbox" name="indications" value="アトピー皮膚炎">アトピー皮膚炎</label>
 </div>
-<p class="field-title">婦人系</p><div class="checks">
+<p class="field-title">婦人系</p><div class="checks closed-badges">
 <label><input type="checkbox" name="indications" value="月経に関連する症状">月経に関連する症状</label>
 <label><input type="checkbox" name="indications" value="慢性的な婦人系症状">慢性的な婦人系症状</label>
 </div>
-<p class="field-title">呼吸器系</p><div class="checks">
+<p class="field-title">呼吸器系</p><div class="checks closed-badges">
 <label><input type="checkbox" name="indications" value="慢性的な呼吸器症状">慢性的な呼吸器症状</label>
 <label><input type="checkbox" name="indications" value="喘息疾患">喘息疾患</label>
 </div>
-<p class="field-title">代謝性系</p><div class="checks">
+<p class="field-title">代謝性系</p><div class="checks closed-badges">
 <label><input type="checkbox" name="indications" value="痛風（高尿酸血症）">痛風（高尿酸血症）</label>
 <label><input type="checkbox" name="indications" value="糖尿病">糖尿病</label>
 <label><input type="checkbox" name="indications" value="脂質異常症">脂質異常症</label>
@@ -1271,7 +1271,7 @@
 <p class="field-title">その他の適応症</p><textarea id="indicationsOther" placeholder="自由記載" rows="1" class="auto-grow"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>♨️ 温泉の種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>♨️ 温泉の種類</legend><div class="checks closed-badges">
 <label><input type="radio" name="springType" value="不明" checked>不明</label>
 <label><input type="radio" name="springType" value="天然温泉">天然温泉</label>
 <label><input type="radio" name="springType" value="人工温泉">人工温泉</label>
@@ -1281,7 +1281,7 @@
 <textarea id="springTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>♨️ 源泉の種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>♨️ 源泉の種類</legend><div class="checks closed-badges">
 <label><input type="radio" name="sourceType" value="不明" checked>不明</label>
 <label><input type="radio" name="sourceType" value="自家源泉">自家源泉</label>
 <label><input type="radio" name="sourceType" value="共同源泉">共同源泉</label>
@@ -1294,34 +1294,34 @@
 
 <fieldset class="full compact-top"><legend>♨️ 温泉の状態・特徴</legend>
 <p class="note-inline">※色・匂い・感触は、ログインしている方が当てはまるものをいくつでも選べます（投票形式・1人1投稿まで。選び直すと前の回答は置き換わります）。詳細画面には「さらさら　3人」のように、人数が多い順に表示されます。</p>
-<p class="field-title">💧 温泉の色（複数選択できます）</p><div class="checks">
+<p class="field-title">💧 温泉の色（複数選択できます）</p><div class="checks closed-badges">
 <label><input type="checkbox" name="springColor" value="無色透明">無色透明</label>
 <label><input type="checkbox" name="springColor" value="白濁">白濁</label>
 <label><input type="checkbox" name="springColor" value="茶褐色">茶褐色</label>
 <label><input type="checkbox" name="springColor" value="赤褐色">赤褐色</label>
 <label><input type="checkbox" name="springColor" value="黄色・黄褐色">黄色・黄褐色</label>
-<label><input type="checkbox" name="springColor" value="緑色（緑がかった色）">緑色（緑がかった色）</label>
-<label><input type="checkbox" name="springColor" value="青色（青白色・青みがかった色）">青色（青白色・青みがかった色）</label>
+<label><input type="checkbox" name="springColor" value="緑色・緑白色">緑色・緑白色</label>
+<label><input type="checkbox" name="springColor" value="青色・青白色">青色・青白色</label>
 <label><input type="checkbox" name="springColor" value="灰色・灰白色">灰色・灰白色</label>
 <label><input type="checkbox" name="springColor" value="黒色・黒褐色">黒色・黒褐色</label>
 <label><input type="checkbox" name="springColor" value="__other" id="springColorOtherCheck">その他の色</label>
 </div>
 <textarea id="springColorOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
-<p class="field-title">👃 温泉の匂い（複数選択できます）</p><div class="checks">
+<p class="field-title">👃 温泉の匂い（複数選択できます）</p><div class="checks closed-badges">
 <label><input type="checkbox" name="springSmell" value="無臭">無臭</label>
 <label><input type="checkbox" name="springSmell" value="硫黄臭">硫黄臭</label>
 <label><input type="checkbox" name="springSmell" value="鉄臭">鉄臭</label>
-<label><input type="checkbox" name="springSmell" value="塩素臭（カルキ臭）">塩素臭（カルキ臭）</label>
-<label><input type="checkbox" name="springSmell" value="油臭（石油・アブラ臭）">油臭（石油・アブラ臭）</label>
+<label><input type="checkbox" name="springSmell" value="塩素・カルキ臭">塩素・カルキ臭</label>
+<label><input type="checkbox" name="springSmell" value="石油・アブラ臭">石油・アブラ臭</label>
 <label><input type="checkbox" name="springSmell" value="土臭・泥臭">土臭・泥臭</label>
-<label><input type="checkbox" name="springSmell" value="草の臭い（モール臭）">草の臭い（モール臭）</label>
-<label><input type="checkbox" name="springSmell" value="磯の香り（海藻臭）">磯の香り（海藻臭）</label>
+<label><input type="checkbox" name="springSmell" value="草・モール臭">草・モール臭</label>
+<label><input type="checkbox" name="springSmell" value="磯の香り・海藻臭">磯の香り・海藻臭</label>
 <label><input type="checkbox" name="springSmell" value="アンモニア臭">アンモニア臭</label>
-<label><input type="checkbox" name="springSmell" value="薬品臭（消毒臭）">薬品臭（消毒臭）</label>
+<label><input type="checkbox" name="springSmell" value="薬品・消毒臭">薬品・消毒臭</label>
 <label><input type="checkbox" name="springSmell" value="__other" id="springSmellOtherCheck">その他の匂い</label>
 </div>
 <textarea id="springSmellOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
-<p class="field-title">🫧 温泉の感触・肌触り（複数選択できます）</p><div class="checks">
+<p class="field-title">🫧 温泉の感触・肌触り（複数選択できます）</p><div class="checks closed-badges">
 <label><input type="checkbox" name="springTexture" value="さらさら">さらさら</label>
 <label><input type="checkbox" name="springTexture" value="なめらか">なめらか</label>
 <label><input type="checkbox" name="springTexture" value="つるつる">つるつる</label>
@@ -1329,7 +1329,7 @@
 <label><input type="checkbox" name="springTexture" value="しっとり">しっとり</label>
 <label><input type="checkbox" name="springTexture" value="やわらかい">やわらかい</label>
 <label><input type="checkbox" name="springTexture" value="まろやか">まろやか</label>
-<label><input type="checkbox" name="springTexture" value="とろみがある">とろみがある</label>
+<label><input type="checkbox" name="springTexture" value="とろみあり">とろみあり</label>
 <label><input type="checkbox" name="springTexture" value="ぬるぬる">ぬるぬる</label>
 <label><input type="checkbox" name="springTexture" value="きしきし">きしきし</label>
 <label><input type="checkbox" name="springTexture" value="さっぱり">さっぱり</label>
@@ -1340,31 +1340,31 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>🛀 温泉の利用状況</legend>
-<p class="field-title">源泉掛け流し</p><div class="checks">
+<p class="field-title">源泉掛け流し</p><div class="checks closed-badges">
 <label><input type="radio" name="sourceFreeFlow" value="不明" checked>不明</label>
 <label><input type="radio" name="sourceFreeFlow" value="あり">あり</label>
 <label><input type="radio" name="sourceFreeFlow" value="なし">なし</label>
 <label><input type="radio" name="sourceFreeFlow" value="浴槽によって異なる">浴槽によって異なる</label>
 </div>
-<p class="field-title">加水</p><div class="checks">
+<p class="field-title">加水</p><div class="checks closed-badges">
 <label><input type="radio" name="springDilution" value="不明" checked>不明</label>
 <label><input type="radio" name="springDilution" value="あり">あり</label>
 <label><input type="radio" name="springDilution" value="なし">なし</label>
 <label><input type="radio" name="springDilution" value="浴槽によって異なる">浴槽によって異なる</label>
 </div>
-<p class="field-title">加温</p><div class="checks">
+<p class="field-title">加温</p><div class="checks closed-badges">
 <label><input type="radio" name="springHeating" value="不明" checked>不明</label>
 <label><input type="radio" name="springHeating" value="あり">あり</label>
 <label><input type="radio" name="springHeating" value="なし">なし</label>
 <label><input type="radio" name="springHeating" value="浴槽によって異なる">浴槽によって異なる</label>
 </div>
-<p class="field-title">循環</p><div class="checks">
+<p class="field-title">循環</p><div class="checks closed-badges">
 <label><input type="radio" name="springCirculation" value="不明" checked>不明</label>
 <label><input type="radio" name="springCirculation" value="あり">あり</label>
 <label><input type="radio" name="springCirculation" value="なし">なし</label>
 <label><input type="radio" name="springCirculation" value="浴槽によって異なる">浴槽によって異なる</label>
 </div>
-<p class="field-title">消毒</p><div class="checks">
+<p class="field-title">消毒</p><div class="checks closed-badges">
 <label><input type="radio" name="springDisinfection" value="不明" checked>不明</label>
 <label><input type="radio" name="springDisinfection" value="あり">あり</label>
 <label><input type="radio" name="springDisinfection" value="なし">なし</label>
@@ -1374,9 +1374,9 @@
 </fieldset>
 
 <div class="grid two compact-top">
-<label>🌡 泉温（℃）<input id="springTemperature" type="number" step="0.01"></label>
-<label>🌡 源泉温度（℃）<input id="sourceTemperature" type="number" step="0.01"></label>
-<label>🚰 pH値<input id="springPh" type="number" step="0.01"></label>
+<label>🌡 泉温（℃）<button type="button" class="date-wheel-btn is-empty" data-decimal-id="springTemperature">選択してください</button><input id="springTemperature" type="number" step="0.1" class="hidden" style="display:none"></label>
+<label>🌡 源泉温度（℃）<button type="button" class="date-wheel-btn is-empty" data-decimal-id="sourceTemperature">選択してください</button><input id="sourceTemperature" type="number" step="0.1" class="hidden" style="display:none"></label>
+<label>🚰 pH値<button type="button" class="date-wheel-btn is-empty" data-decimal-id="springPh">選択してください</button><input id="springPh" type="number" step="0.1" class="hidden" style="display:none"></label>
 </div>
 <fieldset class="full compact-top" id="springPhNatureField"><legend>🚰 pH値の性質（2つまで選択）</legend><div class="checks ph-badges">
 <label><input type="checkbox" name="springPhNature" value="アルカリ性">アルカリ性</label>
@@ -1398,27 +1398,26 @@
 <label class="full compact-top">♨️ 源泉名・温泉地名<input id="springSourceName"></label>
 
 <div class="grid two compact-top">
-<label>♨️ 開湯年<input id="springOpenYear" type="number" min="0" placeholder="例：1200"></label>
+<label>♨️ 開湯年<span class="input-suffix"><input id="springOpenYear" type="number" min="0" placeholder="例：1200"><span>年</span></span></label>
 </div>
 <label class="full compact-top">開湯年に関する補足<textarea id="springOpenYearNote" rows="2"></textarea></label>
 
 <fieldset class="full compact-top"><legend>🔍 水質検査等の情報</legend>
-<p class="field-title">🧪 温泉成分分析</p><div class="checks">
+<p class="field-title">🧪 温泉成分分析</p><div class="checks closed-badges">
 <label><input type="radio" name="springAnalysis" value="不明" checked>不明</label>
 <label><input type="radio" name="springAnalysis" value="あり">あり</label>
 <label><input type="radio" name="springAnalysis" value="なし">なし</label>
 </div>
 <p class="field-title">分析年月日</p><div class="date-wheel-field" data-date-prefix="springAnalysis" data-date-title="分析年月日（温泉成分分析）" data-year-min="1900"><button type="button" class="date-wheel-btn is-empty">日付を選択</button><div class="hidden" style="display:none"><div class="grid two compact-top"><label>年<input id="springAnalysisYear" type="number" min="1800" max="2100" placeholder="例：2024"></label><label>月<input id="springAnalysisMonth" type="number" min="1" max="12"></label><label>日<input id="springAnalysisDay" type="number" min="1" max="31"></label></div></div></div>
-<p class="field-title">🦠 レジオネラ属菌検査</p><div class="checks">
+<p class="field-title">🦠 レジオネラ属菌検査</p><div class="checks closed-badges">
 <label><input type="radio" name="legionellaTest" value="不明" checked>不明</label>
 <label><input type="radio" name="legionellaTest" value="あり">あり</label>
 <label><input type="radio" name="legionellaTest" value="なし">なし</label>
 </div>
 <p class="field-title">分析年月日</p><div class="date-wheel-field" data-date-prefix="legionella" data-date-title="分析年月日（レジオネラ属菌検査）" data-year-min="1990"><button type="button" class="date-wheel-btn is-empty">日付を選択</button><div class="hidden" style="display:none"><div class="grid two compact-top"><label>年<input id="legionellaYear" type="number" min="1800" max="2100" placeholder="例：2024"></label><label>月<input id="legionellaMonth" type="number" min="1" max="12"></label><label>日<input id="legionellaDay" type="number" min="1" max="31"></label></div></div></div>
-<p class="field-title">検査結果</p><div class="checks"><label><input type="radio" name="legionellaResult" value="検出なし" checked>検出なし</label><label><input type="radio" name="legionellaResult" value="検出あり">検出あり</label></div>
-<p class="field-title">📃 情報源</p><div class="checks">
+<p class="field-title">検査結果</p><div class="checks closed-badges"><label><input type="radio" name="legionellaResult" value="検出なし" checked>検出なし</label><label><input type="radio" name="legionellaResult" value="検出あり">検出あり</label></div>
+<p class="field-title">📃 情報源</p><div class="checks closed-badges">
 <label><input type="checkbox" name="springInfoSource" value="施設掲示">施設掲示</label>
-<label><input type="checkbox" name="springInfoSource" value="温泉成分分析書">温泉成分分析書</label>
 <label><input type="checkbox" name="springInfoSource" value="施設公式サイト">施設公式サイト</label>
 <label><input type="checkbox" name="springInfoSource" value="自治体・公的機関">自治体・公的機関</label>
 <label><input type="checkbox" id="springInfoSourceOtherCheck">その他</label>
@@ -1451,7 +1450,7 @@
 <p class="field-title">【制限ありの場合】</p><div class="grid two compact-top"><label>👦🏻 男児（歳以下）<button type="button" class="date-wheel-btn is-empty" data-number-id="childBoyAgeLimit">選択してください</button><input id="childBoyAgeLimit" type="number" class="hidden" style="display:none" min="0"></label><label>👧🏻 女児（歳以下）<button type="button" class="date-wheel-btn is-empty" data-number-id="childGirlAgeLimit">選択してください</button><input id="childGirlAgeLimit" type="number" class="hidden" style="display:none" min="0"></label></div>
 <div class="grid two compact-top"><label>👦🏻 男児（小学〇年生まで）<button type="button" class="date-wheel-btn is-empty" data-number-id="childBoyGradeLimit">選択してください</button><input id="childBoyGradeLimit" type="number" class="hidden" style="display:none" min="1" max="6"></label><label>👧🏻 女児（小学〇年生まで）<button type="button" class="date-wheel-btn is-empty" data-number-id="childGirlGradeLimit">選択してください</button><input id="childGirlGradeLimit" type="number" class="hidden" style="display:none" min="1" max="6"></label></div>
 <label class="full compact-top">→ 備考<textarea id="childMixedBathingNote" rows="2"></textarea></label>
-<p class="field-title">📃 情報源</p><div class="checks">
+<p class="field-title">📃 情報源</p><div class="checks closed-badges">
 <label><input type="checkbox" name="childInfoSource" value="施設掲示">施設掲示</label>
 <label><input type="checkbox" name="childInfoSource" value="施設公式サイト">施設公式サイト</label>
 <label><input type="checkbox" name="childInfoSource" value="自治体・公的機関">自治体・公的機関</label>
@@ -4472,7 +4471,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261222b"></script>
+<script src="app.js?v=20261222c"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

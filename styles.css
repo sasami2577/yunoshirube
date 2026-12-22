@@ -1095,3 +1095,18 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 .lr-free .dir-value{flex:0 0 auto;max-width:68%;text-align:right;white-space:normal}
 .closed-badges.full{grid-column:1/-1}
 .closed-badges label.fee-kind-fix{}
+
+/* Ver.1.53 */
+.hours-d .nb.pe{margin-right:-0.5em}
+.vote-lines{display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:100%}
+.vote-line{display:flex;gap:6px;justify-content:flex-end}
+.input-suffix{display:flex;align-items:center;gap:8px}
+.input-suffix input{flex:1 1 auto;min-width:0}
+.input-suffix span{font-weight:700}
+/* 泉温・源泉温度・pH値：数字の太さを開湯年などと同じに、バッジは浸透圧と同じ大きさに */
+.detail-info-row .ph-num{font-weight:600;font-size:.875rem;line-height:1.5}
+.ph-chips .usage-chip{min-width:0!important}
+
+.detail-info-row.vote-row .dir-label{flex:0 0 31%;max-width:31%}
+.detail-info-row.vote-row .dir-value{flex:1 1 0}
+.vote-row .vote-badge{white-space:nowrap;font-size:.75rem;padding:4px 9px}

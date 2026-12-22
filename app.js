@@ -3054,8 +3054,8 @@
     setRadioValue("legionellaResult", item.legionella_result);
     setCheckboxGroup(
       "springInfoSource",
-      ["施設掲示", "温泉成分分析書", "施設公式サイト", "自治体・公的機関"],
-      item.spring_info_source,
+      ["施設掲示", "施設公式サイト", "自治体・公的機関"],
+      Array.isArray(item.spring_info_source) ? item.spring_info_source.filter((x) => x !== "温泉成分分析書") : item.spring_info_source,
       "springInfoSourceOtherCheck",
       "springInfoSourceOther"
     );
@@ -5303,6 +5303,9 @@
   }
 
   // ---------- 温泉の色・匂い・感触：1人1票 ----------
+  const SPRING_VALUE_RENAMES = {"青色（青白色・青みがかった色）": "青色・青白色", "緑色（緑がかった色）": "緑色・緑白色", "磯の香り（海藻臭）": "磯の香り・海藻臭", "塩素臭（カルキ臭）": "塩素・カルキ臭", "草の臭い（モール臭）": "草・モール臭", "薬品臭（消毒臭）": "薬品・消毒臭", "油臭（石油・アブラ臭）": "石油・アブラ臭", "とろみがある": "とろみあり"};
+  const normSpringVal = (v) => SPRING_VALUE_RENAMES[v] || v;
+  const legacySpringNames = (v) => Object.keys(SPRING_VALUE_RENAMES).filter((k) => SPRING_VALUE_RENAMES[k] === v);
   const SPRING_KINDS = {
     color: { name: "springColor", label: "💧 温泉の色", legacy: "spring_color" },
     smell: { name: "springSmell", label: "👃 温泉の匂い", legacy: "spring_smell" },
@@ -5312,13 +5315,26 @@
   let myVotesLoadedFor = null;
   let myVoteValues = { color: [], smell: [], texture: [] };
 
+  const TEXTURE_SINGLE = ["とろみあり", "やわらかい", "刺激がある"];
   function renderSpringVoteRows(item, votes) {
     return Object.entries(SPRING_KINDS).map(([kind, cfg]) => {
       const list = votes && votes[kind];
-      const html = list && list.length
-        ? `<div class="detail-tags">${list.map((v) => `<span class="badge vote-badge">${escapeHtml(v.value)}　${v.count}人</span>`).join("")}</div>`
-        : detailTags(item[cfg.legacy]);
-      return detailRow(cfg.label, html, kind === "texture" ? "stack stack-tags" : "");
+      const badge = (v) => `<span class="badge vote-badge">${escapeHtml(v.value)}　${v.count}人</span>`;
+      let html;
+      if (list && list.length && kind === "texture") {
+        // 1行に2項目ずつ。「とろみあり」「やわらかい」「刺激がある」は1行に1つずつ、最後にまとめる
+        const normal = list.filter((v) => !TEXTURE_SINGLE.includes(v.value));
+        const singles = TEXTURE_SINGLE.map((s) => list.find((v) => v.value === s)).filter(Boolean);
+        const lines = [];
+        for (let k = 0; k < normal.length; k += 2) lines.push(normal.slice(k, k + 2));
+        singles.forEach((v) => lines.push([v]));
+        html = `<div class="vote-lines">${lines.map((l) => `<div class="vote-line">${l.map(badge).join("")}</div>`).join("")}</div>`;
+      } else if (list && list.length) {
+        html = `<div class="detail-tags">${list.map(badge).join("")}</div>`;
+      } else {
+        html = detailTags(Array.isArray(item[cfg.legacy]) ? item[cfg.legacy].map(normSpringVal) : item[cfg.legacy]);
+      }
+      return detailRow(cfg.label, html, kind === "texture" ? "vote-row" : "");
     }).join("");
   }
 
@@ -5341,7 +5357,7 @@
     try {
       const { data, error } = await supabaseClient.from("onsen_spring_votes").select("kind, value").eq("onsen_id", id).limit(5000);
       if (error) throw error;
-      springVoteCache[id] = aggregateVotes(data);
+      springVoteCache[id] = aggregateVotes((data || []).map((r) => ({ ...r, value: normSpringVal(r.value) })));
       const box = document.getElementById("springVoteRows");
       if (box && box.dataset.onsenId === id) {
         box.innerHTML = renderSpringVoteRows(item, springVoteCache[id]);
@@ -5390,7 +5406,7 @@
       const { data, error } = await supabaseClient.from("onsen_spring_votes").select("kind, value").eq("onsen_id", String(onsenId)).eq("user_id", currentUser.id);
       if (error) throw error;
       const mine = { color: [], smell: [], texture: [] };
-      (data || []).forEach((r) => { if (mine[r.kind]) mine[r.kind].push(r.value); });
+      (data || []).forEach((r) => { if (mine[r.kind]) mine[r.kind].push(normSpringVal(r.value)); });
       myVoteValues = mine;
       setSpringVoteRadios(mine);
       myVotesLoadedFor = String(onsenId);
@@ -5408,7 +5424,13 @@
         // 選び直したときに前の回答を外す（1人1投稿＝自分の回答は常に最新の1セット）
         if (myVotesLoadedFor === id) {
           for (const old of (myVoteValues[kind] || []).filter((x) => !wanted.includes(x))) {
-            const { error } = await supabaseClient.from("onsen_spring_votes").delete().eq("onsen_id", id).eq("user_id", currentUser.id).eq("kind", kind).eq("value", old);
+            const { error } = await supabaseClient.from("onsen_spring_votes").delete().eq("onsen_id", id).eq("user_id", currentUser.id).eq("kind", kind).in("value", [old, ...legacySpringNames(old)]);
+            if (error) throw error;
+          }
+          // 以前の名前（例：「青色（青白色・青みがかった色）」）で保存された自分の票は、新しい名前に置き換える
+          const legacyAll = [...new Set([...wanted, ...(myVoteValues[kind] || [])].flatMap(legacySpringNames))];
+          if (legacyAll.length) {
+            const { error } = await supabaseClient.from("onsen_spring_votes").delete().eq("onsen_id", id).eq("user_id", currentUser.id).eq("kind", kind).in("value", legacyAll);
             if (error) throw error;
           }
         }
@@ -5445,7 +5467,7 @@
     return String(v).split("　").filter(Boolean).map((tok) => {
       const m = /^(.*?)(（最終受付[^）]*）)$/.exec(tok);
       const parts = m ? [m[1], m[2]] : [tok];
-      return parts.filter(Boolean).map((p) => `<span class="nb">${p}</span>`).join(" ");
+      return parts.filter(Boolean).map((p) => `<span class="nb${p.endsWith("）") ? " pe" : ""}">${p}</span>`).join(" ");
     }).join(" ");
   }
   function detailRowFromText(html, extraClass = "") {
@@ -6260,7 +6282,7 @@
             ${detailRow("🚰 pH値", springPhHtml(item))}
             ${detailRow("🛀 浸透圧", OSM_CLASS[item.spring_osmotic] ? osmChip(item.spring_osmotic) : "")}
             ${detailRowT("♨️ 源泉名・温泉地名", item.spring_source_name)}
-            ${detailRowT("♨️ 開湯年", item.spring_open_year)}
+            ${detailRowT("♨️ 開湯年", item.spring_open_year != null && item.spring_open_year !== "" ? `${item.spring_open_year}年` : item.spring_open_year)}
           </div>
           ${noteBlock(item, "spring_open_year_note")}
 
@@ -8764,9 +8786,9 @@
     ["呼吸器系", ["慢性的な呼吸器症状", "喘息疾患"]],
     ["代謝性系", ["痛風（高尿酸血症）", "糖尿病", "脂質異常症", "高コレステロール血症"]]
   ];
-  const AREA_COLORS = ["無色透明", "白濁", "茶褐色", "赤褐色", "黄色・黄褐色", "緑色（緑がかった色）", "青色（青白色・青みがかった色）", "灰色・灰白色", "黒色・黒褐色"];
+  const AREA_COLORS = ["無色透明", "白濁", "茶褐色", "赤褐色", "黄色・黄褐色", "緑色・緑白色", "青色・青白色", "灰色・灰白色", "黒色・黒褐色"];
   const AREA_TASTES = ["無味", "塩味", "苦味", "酸味", "甘味", "金気味（鉄の味）", "炭酸味"];
-  const AREA_SMELLS = ["無臭", "硫黄臭", "鉄臭", "塩素臭（カルキ臭）", "油臭（石油・アブラ臭）", "土臭・泥臭", "草の臭い（モール臭）", "磯の香り（海藻臭）", "アンモニア臭", "薬品臭（消毒臭）"];
+  const AREA_SMELLS = ["無臭", "硫黄臭", "鉄臭", "塩素・カルキ臭", "石油・アブラ臭", "土臭・泥臭", "草・モール臭", "磯の香り・海藻臭", "アンモニア臭", "薬品・消毒臭"];
   // 以前の表記（「…など」付き）で保存されているデータも、新しい表記として扱う
   const INDICATION_ALIASES = {
     "慢性的な婦人系症状など": "慢性的な婦人系症状",
@@ -8840,7 +8862,7 @@
     if (st.cities.length && !st.cities.includes(area.area || "")) return false;
 
     const anyOf = (selected, values) =>
-      !selected.length || (Array.isArray(values) && selected.some((v) => values.includes(v)));
+      !selected.length || (Array.isArray(values) && selected.some((v) => values.map(normSpringVal).includes(v)));
     if (!anyOf(st.springTypes, area.spring_types)) return false;
     if (!anyOf(st.indications, area.indications)) return false;
     if (!anyOf(st.colors, area.spring_colors)) return false;
@@ -8871,7 +8893,7 @@
   // 温泉地情報（各温泉地のボックスに表示）
   // ---------------------------------------------------------
   function areaTagList(values, other) {
-    const list = Array.isArray(values) ? [...values] : [];
+    const list = Array.isArray(values) ? values.map(normSpringVal) : [];
     if (other && String(other).trim()) list.push(String(other).trim());
     return list;
   }
@@ -10087,6 +10109,41 @@
     col.col.focus({ preventScroll: true });
   }
 
+  // 小数（0.1刻み）を、整数部分と小数部分の2つのホイールで選ぶ（泉温・源泉温度・pH値）
+  const DECIMAL_WHEELS = {
+    springTemperature: { min: 0, max: 150, def: 40, unit: "℃", title: "泉温（0.1℃刻み）" },
+    sourceTemperature: { min: 0, max: 150, def: 40, unit: "℃", title: "源泉温度（0.1℃刻み）" },
+    springPh: { min: 0, max: 14, def: 7, unit: "", title: "pH値（0.1刻み）" }
+  };
+  function openDecimalWheel(btn) {
+    const id = btn.dataset.decimalId;
+    const cfg = DECIMAL_WHEELS[id];
+    const input = $(id);
+    if (!cfg || !input) return;
+    let cur = input.value !== "" && Number.isFinite(Number(input.value)) ? Math.round(Number(input.value) * 10) : cfg.def * 10;
+    cur = Math.max(cfg.min * 10, Math.min(cfg.max * 10, cur));
+    const ip = Math.floor(cur / 10), dp = cur % 10;
+    const decList = (n) => wheelRange(0, n >= cfg.max ? 0 : 9).map((d) => ({ value: d, label: `.${d}${cfg.unit}` }));
+    const host = openWheelSheet({ title: cfg.title, showToday: false });
+    const iCol = wheelMakeColumn(host, () => rebuild());
+    const dCol = wheelMakeColumn(host, null);
+    function rebuild() {
+      const list = decList(iCol.value());
+      if (list.length !== dCol.values.length) dCol.resize(list);
+    }
+    iCol.setValues(wheelRange(cfg.min, cfg.max).map((v) => ({ value: v, label: String(v) })), ip - cfg.min);
+    const dl = decList(ip);
+    dCol.setValues(dl, Math.min(dp, dl.length - 1));
+    $("wheelOk").onclick = () => {
+      rebuild();
+      setWheelInputValue(input, String(Math.round((iCol.value() * 10 + dCol.value())) / 10));
+      refreshWheelFields();
+      closeWheel();
+    };
+    $("wheelClear").onclick = () => { setWheelInputValue(input, ""); refreshWheelFields(); closeWheel(); };
+    iCol.col.focus({ preventScroll: true });
+  }
+
   // ボタンの表示（「2024年5月12日」「小学3年生まで」など）を、入力欄の値に合わせて更新する
   function refreshWheelFields() {
     document.querySelectorAll(".date-wheel-field").forEach((field) => {
@@ -10104,6 +10161,13 @@
       btn.textContent = t || (/Start$/.test(btn.dataset.mdId) ? "開始日を選択" : "終了日を選択");
       btn.classList.toggle("is-empty", !t);
     });
+    document.querySelectorAll(".date-wheel-btn[data-decimal-id]").forEach((btn) => {
+      const cfg = DECIMAL_WHEELS[btn.dataset.decimalId];
+      const v = $(btn.dataset.decimalId)?.value;
+      const has = v !== undefined && v !== "" && Number.isFinite(Number(v));
+      btn.textContent = has && cfg ? `${Number(v).toFixed(1)}${cfg.unit}` : "選択してください";
+      btn.classList.toggle("is-empty", !has);
+    });
     document.querySelectorAll(".date-wheel-btn[data-number-id]").forEach((btn) => {
       const cfg = NUMBER_WHEELS[btn.dataset.numberId];
       const v = $(btn.dataset.numberId)?.value;
@@ -10120,6 +10184,7 @@
       const field = btn.closest(".date-wheel-field");
       if (field) openDateWheel(field);
       else if (btn.dataset.numberId) openNumberWheel(btn);
+      else if (btn.dataset.decimalId) openDecimalWheel(btn);
       else if (btn.dataset.mdId) openMdWheel(btn);
       return;
     }
