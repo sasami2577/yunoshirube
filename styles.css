@@ -1080,3 +1080,8 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 .detail-info-row.fee-k-mem{background:linear-gradient(#e8bd2a,#e8bd2a) no-repeat 0 100%/100% 3px!important}
 .detail-info-row.fee-k-gen,.detail-info-row.fee-k-mem{margin-bottom:4px}
 .detail-info-row.fee-k-gen,.detail-info-row.fee-k-mem{padding-bottom:3px!important}
+
+/* ウィズキング説明（水色の枠） */
+.info-box-blue{margin-top:10px;padding:10px 12px;border:2px solid #7cc3ee;background:#eaf6fd;border-radius:12px;font-size:.8125rem;line-height:1.6;color:#1f4f6e}
+.info-box-blue p{margin:0}
+.info-box-blue .info-box-title{font-weight:800;margin-bottom:4px}

@@ -1753,6 +1753,7 @@
       sauna_goods_rental_male: radioValue("maleSaunaGoodsRental"),
       sauna_goods_sale_male: radioValue("maleSaunaGoodsSale"),
       sauna_loyly_male: radioValue("maleSaunaLoyly"),
+      sauna_whisking_male: radioValue("maleSaunaWhisking"),
       sauna_loyly_type_male: [
         ...checkedValues("maleSaunaLoylyType"),
         ...(checkedBool("maleSaunaLoylyTypeOtherCheck")
@@ -1918,6 +1919,7 @@
       sauna_goods_rental_female: radioValue("femaleSaunaGoodsRental"),
       sauna_goods_sale_female: radioValue("femaleSaunaGoodsSale"),
       sauna_loyly_female: radioValue("femaleSaunaLoyly"),
+      sauna_whisking_female: radioValue("femaleSaunaWhisking"),
       sauna_loyly_type_female: [
         ...checkedValues("femaleSaunaLoylyType"),
         ...(checkedBool("femaleSaunaLoylyTypeOtherCheck")
@@ -3161,6 +3163,7 @@
     setRadioValue("maleSaunaGoodsSale", item.sauna_goods_sale_male);
 
     setRadioValue("maleSaunaLoyly", item.sauna_loyly_male);
+    setRadioValue("maleSaunaWhisking", item.sauna_whisking_male);
     setCheckboxGroup(
       "maleSaunaLoylyType",
       ["セルフロウリュ", "スタッフロウリュ", "オートロウリュ"],
@@ -3311,6 +3314,7 @@
     setRadioValue("femaleSaunaGoodsSale", item.sauna_goods_sale_female);
 
     setRadioValue("femaleSaunaLoyly", item.sauna_loyly_female);
+    setRadioValue("femaleSaunaWhisking", item.sauna_whisking_female);
     setCheckboxGroup(
       "femaleSaunaLoylyType",
       ["セルフロウリュ", "スタッフロウリュ", "オートロウリュ"],
@@ -4045,7 +4049,7 @@
     "sauna_hours_weekday_open_female", "sauna_hours_weekday_open_male", 
     "sauna_humidity_max_female", "sauna_humidity_max_male", "sauna_humidity_min_female", 
     "sauna_humidity_min_male", "sauna_light_brightness_female", "sauna_light_brightness_male", 
-    "sauna_loyly_female", "sauna_loyly_frequency_female", "sauna_loyly_frequency_male", 
+    "sauna_loyly_female", "sauna_whisking_female", "sauna_whisking_male", "sauna_loyly_frequency_female", "sauna_loyly_frequency_male", 
     "sauna_loyly_interval_minutes_female", "sauna_loyly_interval_minutes_male", 
     "sauna_loyly_interval_note_female", "sauna_loyly_interval_note_male", "sauna_loyly_male", 
     "sauna_loyly_note_female", "sauna_loyly_note_male", "sauna_loyly_reservation_female", 
@@ -6410,6 +6414,8 @@
             ${item.sauna_loyly_note_male ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_male)}</p>` : ""}${noteImgs(item, "sauna_loyly_note_male")}
           </div>` : ""}
 
+          ${item.sauna_whisking_male === "あり" || item.sauna_whisking_male === "なし" ? `<div class="detail-grid">${detailRow("🌿 ウィズキング", triChipHtml(item.sauna_whisking_male))}</div>` : ""}
+
           ${detailSubhead("🚪 サウナ室の出入り・照明")}
           <div class="detail-grid">
             ${detailField("🚪 サウナ室のドア", item.sauna_door_type_male)}
@@ -6631,6 +6637,8 @@
             ${noteBlock(item, "sauna_loyly_interval_note_female")}
             ${item.sauna_loyly_note_female ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_female)}</p>` : ""}${noteImgs(item, "sauna_loyly_note_female")}
           </div>` : ""}
+
+          ${item.sauna_whisking_female === "あり" || item.sauna_whisking_female === "なし" ? `<div class="detail-grid">${detailRow("🌿 ウィズキング", triChipHtml(item.sauna_whisking_female))}</div>` : ""}
 
           ${detailSubhead("🚪 サウナ室の出入り・照明")}
           <div class="detail-grid">
