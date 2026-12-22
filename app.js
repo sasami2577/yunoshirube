@@ -5321,7 +5321,12 @@
       const list = votes && votes[kind];
       const badge = (v) => `<span class="badge vote-badge">${escapeHtml(v.value)}　${v.count}人</span>`;
       let html;
-      if (list && list.length && kind === "texture") {
+      if (list && list.length && kind !== "texture") {
+        // 色・匂い：1行に2項目ずつ
+        const lines = [];
+        for (let k = 0; k < list.length; k += 2) lines.push(list.slice(k, k + 2));
+        html = `<div class="vote-lines">${lines.map((l) => `<div class="vote-line">${l.map(badge).join("")}</div>`).join("")}</div>`;
+      } else if (list && list.length && kind === "texture") {
         // 1行に2項目ずつ。「とろみあり」「やわらかい」「刺激がある」は1行に1つずつ、最後にまとめる
         const normal = list.filter((v) => !TEXTURE_SINGLE.includes(v.value));
         const singles = TEXTURE_SINGLE.map((s) => list.find((v) => v.value === s)).filter(Boolean);
@@ -5334,7 +5339,7 @@
       } else {
         html = detailTags(Array.isArray(item[cfg.legacy]) ? item[cfg.legacy].map(normSpringVal) : item[cfg.legacy]);
       }
-      return detailRow(cfg.label, html, kind === "texture" ? "vote-row" : "");
+      return detailRow(cfg.label, html, list && list.length ? "vote-row" : "");
     }).join("");
   }
 
