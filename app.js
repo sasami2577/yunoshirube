@@ -1570,6 +1570,7 @@
       bath_handrail_male: radioValue("maleBathHandrail"),
       toiletry_shelf_male: radioValue("maleToiletryShelf"),
       bath_anteroom_male: radioValue("maleBathAnteroom"),
+      bath_drinking_water_male: radioValue("maleBathDrinkingWater"),
       bath_mural_male: radioValue("maleBathMural"),
       bath_mural_type_male: [
         ...checkedValues("maleBathMuralType"),
@@ -1610,6 +1611,7 @@
       bath_handrail_female: radioValue("femaleBathHandrail"),
       toiletry_shelf_female: radioValue("femaleToiletryShelf"),
       bath_anteroom_female: radioValue("femaleBathAnteroom"),
+      bath_drinking_water_female: radioValue("femaleBathDrinkingWater"),
       bath_mural_female: radioValue("femaleBathMural"),
       bath_mural_type_female: [
         ...checkedValues("femaleBathMuralType"),
@@ -2966,6 +2968,7 @@
     setRadioValue("maleBathHandrail", item.bath_handrail_male);
     setRadioValue("maleToiletryShelf", item.toiletry_shelf_male);
     setRadioValue("maleBathAnteroom", item.bath_anteroom_male);
+    setRadioValue("maleBathDrinkingWater", item.bath_drinking_water_male);
     setRadioValue("maleBathMural", item.bath_mural_male);
     setCheckboxGroup("maleBathMuralType", ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾", "解説パネル（温泉・地域・歴史など）"], item.bath_mural_type_male, "maleBathMuralTypeOtherCheck", "maleBathMuralTypeOther");
     setCheckboxGroup("maleBathMuralMotif", ["自然・風景", "海・水辺", "花・植物", "動物・生き物", "建築・名所", "人物", "神話・伝説", "幾何学模様", "抽象・芸術"], item.bath_mural_motif_male, "maleBathMuralMotifOtherCheck", "maleBathMuralMotifOther");
@@ -2999,6 +3002,7 @@
     setRadioValue("femaleBathHandrail", item.bath_handrail_female);
     setRadioValue("femaleToiletryShelf", item.toiletry_shelf_female);
     setRadioValue("femaleBathAnteroom", item.bath_anteroom_female);
+    setRadioValue("femaleBathDrinkingWater", item.bath_drinking_water_female);
     setRadioValue("femaleBathMural", item.bath_mural_female);
     setCheckboxGroup("femaleBathMuralType", ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾", "解説パネル（温泉・地域・歴史など）"], item.bath_mural_type_female, "femaleBathMuralTypeOtherCheck", "femaleBathMuralTypeOther");
     setCheckboxGroup("femaleBathMuralMotif", ["自然・風景", "海・水辺", "花・植物", "動物・生き物", "建築・名所", "人物", "神話・伝説", "幾何学模様", "抽象・芸術"], item.bath_mural_motif_female, "femaleBathMuralMotifOtherCheck", "femaleBathMuralMotifOther");
@@ -3951,7 +3955,7 @@
     "access_method", "note_images", "accommodation_status", "accommodation_rooms", "accommodation_checkin_start", "accommodation_checkin_end", "accommodation_checkout", "accommodation_note", "address", "aed_facility_status", 
     "amenity_note_female", "amenity_note_male", "area", "baby_bed_female", 
     "baby_bed_male", "baby_chair_female", "baby_chair_male", "basin_female", "basin_male", 
-    "bath_anteroom_female", "bath_mural_female", "bath_mural_type_female", "bath_mural_motif_female", "bath_mural_place_female", "bath_anteroom_male", "bath_mural_male", "bath_mural_type_male", "bath_mural_motif_male", "bath_mural_place_male", "bath_chair_female", "bath_chair_male", 
+    "bath_anteroom_female", "bath_drinking_water_female", "bath_mural_female", "bath_mural_type_female", "bath_mural_motif_female", "bath_mural_place_female", "bath_anteroom_male", "bath_drinking_water_male", "bath_mural_male", "bath_mural_type_male", "bath_mural_motif_male", "bath_mural_place_male", "bath_chair_female", "bath_chair_male", 
     "bath_event_detail_female", "bath_event_detail_male", "bath_event_female", "bath_event_male", 
     "bath_fees", "ticket_fees", "disability_fees", "disability_fee_note", "member_benefits", "special_coupons", "discount_supplementary_note", "bath_function_female", "bath_function_male", "bath_handrail_female", 
     "bath_handrail_male", "bath_location_female", "bath_location_male", "bath_note_female", 
@@ -4934,7 +4938,7 @@
       return chip;
     };
     // サウナ・ととのいタブの選択式の項目：値をバッジ表示にする
-    const BADGE_LABELS = ["💰 サウナの料金", "🧖‍♀️ サウナの設置場所", "🕒 サウナの利用時間", "🔥 ストーブタイプ", "→ ストーブの台数", "→ 開催頻度", "→ 予約", "🚪 サウナ室のドア", "🚪 サウナ室内から出る際", "💡 照明の明るさ", "🏠 屋根・雨対策", "☀️ 日なた・日陰"];
+    const BADGE_LABELS = ["💰 サウナの料金", "🧖‍♀️ サウナの設置場所", "🕒 サウナの利用時間", "🔥 ストーブタイプ", "→ ストーブの台数", "→ 開催頻度", "→ 予約", "🚪 サウナ室のドア", "🚪 サウナ室内から出る際", "💡 照明の明るさ", "🏠 屋根・雨対策", "☀️ 日なた・日陰", "🧴 シャンプー・コンディショナー", "ドライヤー持ち込み", "🪙 利用料金"];
     const SPECIAL = {
       "別料金": ["c-yellow", "別料金"], "入浴料込み": ["c-blue", "入浴料込み"],
       "必要": ["c-red", "🙆🏻‍♀️ あり（予約必要）"], "不要": ["c-blue", "🙅🏻‍♀️ なし（予約不要）"],
@@ -4958,6 +4962,13 @@
         if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
       } else if (/日なた・日陰/.test(lab)) {
         const m = { "日なた": ["c-yellow", "☀️ 日なた"], "一部日陰": ["c-green", "🌥️ 一部日陰"], "日陰": ["c-blue", "☁️ 日陰"] }[text];
+        if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
+      }
+      if (/ドライヤー持ち込み/.test(lab)) {
+        const m = { "可能": ["c-blue", "🙆🏻‍♀️ 可能"], "禁止": ["c-red", "🙅🏻‍♀️ 禁止"] }[text];
+        if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
+      } else if (/^🪙 利用料金/.test(lab)) {
+        const m = { "有料": ["c-yellow", "有料"], "無料": ["c-blue", "無料"] }[text];
         if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
       }
       if (/設置場所/.test(lab) && /サウナ|水風呂/.test(lab)) cls = { "屋内": "c-lime", "屋外": "c-sky", "両方設置": "c-pink" }[text] || cls;
@@ -6232,6 +6243,9 @@
           ${detailSubhead("♨️ 浴場前室")}
           <p class="detail-note-tight">${escapeHtml(item.bath_anteroom_male || "不明")}</p>
 
+          ${detailSubhead("🚰 浴場内・浴場前室に飲用可能な設備")}
+          <p class="detail-note-tight">${escapeHtml(item.bath_drinking_water_male || "不明")}</p>
+
           ${detailSubhead("♨️ 浴場・浴槽内の期間限定イベント")}
           <p class="detail-note-tight">${escapeHtml(item.bath_event_male || "不明")}</p>
           ${item.bath_event_detail_male ? `<p class="detail-note">${escapeHtml(item.bath_event_detail_male)}</p>` : ""}
@@ -6277,6 +6291,9 @@
 
           ${detailSubhead("♨️ 浴場前室")}
           <p class="detail-note-tight">${escapeHtml(item.bath_anteroom_female || "不明")}</p>
+
+          ${detailSubhead("🚰 浴場内・浴場前室に飲用可能な設備")}
+          <p class="detail-note-tight">${escapeHtml(item.bath_drinking_water_female || "不明")}</p>
 
           ${detailSubhead("♨️ 浴場・浴槽内の期間限定イベント")}
           <p class="detail-note-tight">${escapeHtml(item.bath_event_female || "不明")}</p>
@@ -6808,6 +6825,7 @@
         <!-- シャワー -->
         <section class="detail-section" data-tab="amenity-male">
           <h3>🚹 男性 シャワー</h3>
+          <div class="frame-box fb-blue">
           <div class="detail-grid">
             ${detailField("🚿 シャワーの数", item.shower_count_male)}
           </div>
@@ -6817,6 +6835,9 @@
           <div class="detail-grid">
             ${detailField("🚿 シャワーヘッドの種類・メーカー等", item.shower_head_info_male)}
             ${detailField("🚰 吐水口・カラン", item.shower_faucet_male)}
+          </div>
+          </div>
+          <div class="detail-grid">
             ${detailField("🚿 シャワーブース", item.shower_booth_male)}
             ${detailField("🚿 洗い場仕切り", item.wash_area_divider_male)}
             ${detailField("🗑 くず入れ（浴場内）", item.bath_trash_bin_male)}
@@ -6828,7 +6849,7 @@
         <!-- アメニティ -->
         <section class="detail-section" data-tab="amenity-male">
           <h3>🚹 男性 アメニティ・備品</h3>
-          <div class="detail-grid">
+          <div class="frame-box fb-yellow"><p class="frame-title">浴場内のアメニティ</p><div class="detail-grid">
             ${detailField("🧴 シャンプー・コンディショナー", item.shampoo_conditioner_male)}
             ${detailField("🧴 ボディソープ", item.body_soap_male)}
             ${detailField("🧼 石鹸", item.soap_male)}
@@ -6837,11 +6858,15 @@
             ${detailField("🪣 洗面器・桶", item.basin_male)}
             ${detailField("🪑 浴場内の椅子", item.bath_chair_male)}
             ${detailField("🪑 シャワーチェア", item.shower_chair_male)}
+          </div></div>
+          <div class="frame-box fb-pink"><div class="detail-grid">
             ${detailField("🔌 ドライヤー", item.dryer_status_male)}
             ${detailField("ドライヤーの個数", item.dryer_count_male)}
             ${detailField("ドライヤー使用料金", dryerFeeText(item.dryer_fee_male, item.dryer_fee_seconds_male, item.dryer_fee_yen_male))}
             ${detailField("ドライヤーの種類・メーカー", item.dryer_brand_male)}
             ${detailField("ドライヤー持ち込み", item.dryer_bring_own_male)}
+          </div></div>
+          <div class="frame-box fb-green"><p class="frame-title">更衣室内のアメニティ</p><div class="detail-grid">
             ${detailField("🪥 ティッシュ", item.tissue_male)}
             ${detailField("🪥 綿棒", item.cotton_swab_male)}
             ${detailField("🪥 化粧品", item.cosmetics_male)}
@@ -6856,11 +6881,12 @@
             ${detailField("🪑 更衣室内の椅子", item.locker_room_chair_male)}
             ${detailField("👶🏻 ベビーチェア", item.baby_chair_male)}
             ${detailField("👶🏻 ベビーベッド", item.baby_bed_male)}
-          </div>
+          </div></div>
           ${noteBlock(item, "amenity_note_male")}
         </section>
         <section class="detail-section" data-tab="amenity-female">
           <h3>🚺 女性 シャワー</h3>
+          <div class="frame-box fb-blue">
           <div class="detail-grid">
             ${detailField("🚿 シャワーの数", item.shower_count_female)}
           </div>
@@ -6870,6 +6896,9 @@
           <div class="detail-grid">
             ${detailField("🚿 シャワーヘッドの種類・メーカー等", item.shower_head_info_female)}
             ${detailField("🚰 吐水口・カラン", item.shower_faucet_female)}
+          </div>
+          </div>
+          <div class="detail-grid">
             ${detailField("🚿 シャワーブース", item.shower_booth_female)}
             ${detailField("🚿 洗い場仕切り", item.wash_area_divider_female)}
             ${detailField("🗑 くず入れ（浴場内）", item.bath_trash_bin_female)}
@@ -6881,7 +6910,7 @@
         <!-- アメニティ -->
         <section class="detail-section" data-tab="amenity-female">
           <h3>🚺 女性 アメニティ・備品</h3>
-          <div class="detail-grid">
+          <div class="frame-box fb-yellow"><p class="frame-title">浴場内のアメニティ</p><div class="detail-grid">
             ${detailField("🧴 シャンプー・コンディショナー", item.shampoo_conditioner_female)}
             ${detailField("🧴 ボディソープ", item.body_soap_female)}
             ${detailField("🧼 石鹸", item.soap_female)}
@@ -6890,11 +6919,15 @@
             ${detailField("🪣 洗面器・桶", item.basin_female)}
             ${detailField("🪑 浴場内の椅子", item.bath_chair_female)}
             ${detailField("🪑 シャワーチェア", item.shower_chair_female)}
+          </div></div>
+          <div class="frame-box fb-pink"><div class="detail-grid">
             ${detailField("🔌 ドライヤー", item.dryer_status_female)}
             ${detailField("ドライヤーの個数", item.dryer_count_female)}
             ${detailField("ドライヤー使用料金", dryerFeeText(item.dryer_fee_female, item.dryer_fee_seconds_female, item.dryer_fee_yen_female))}
             ${detailField("ドライヤーの種類・メーカー", item.dryer_brand_female)}
             ${detailField("ドライヤー持ち込み", item.dryer_bring_own_female)}
+          </div></div>
+          <div class="frame-box fb-green"><p class="frame-title">更衣室内のアメニティ</p><div class="detail-grid">
             ${detailField("🪥 ティッシュ", item.tissue_female)}
             ${detailField("🪥 綿棒", item.cotton_swab_female)}
             ${detailField("🪥 化粧品", item.cosmetics_female)}
@@ -6909,7 +6942,7 @@
             ${detailField("🪑 更衣室内の椅子", item.locker_room_chair_female)}
             ${detailField("👶🏻 ベビーチェア", item.baby_chair_female)}
             ${detailField("👶🏻 ベビーベッド", item.baby_bed_female)}
-          </div>
+          </div></div>
           ${noteBlock(item, "amenity_note_female")}
         </section>
 

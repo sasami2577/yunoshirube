@@ -1182,3 +1182,17 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 .chair-val{justify-content:flex-end;gap:6px}
 .chair-cnt{min-width:0;text-align:right}
 .chair-cnt:empty{display:none}
+
+/* Ver.1.60 */
+.frame-box{border-radius:16px;padding:10px 12px;margin:12px 0;border:1.5px solid}
+.frame-box>fieldset,.frame-box>.detail-grid{margin-top:8px}
+.frame-box>fieldset:first-of-type{margin-top:0}
+.frame-title{margin:0 0 6px;font-weight:800;font-size:.95rem}
+.fb-blue{background:#e6f5ff;border-color:#b9ddf5}
+.fb-yellow{background:#fff6cf;border-color:#f0da8a}
+.fb-pink{background:#ffe9f1;border-color:#f6c3d6}
+.fb-green{background:#eef8d4;border-color:#d0e59c}
+.closed-badges.tint-badges label:has(input[value="有料"]){background:#fff0b3;color:#8a6a00}
+.closed-badges.tint-badges label:has(input[value="無料"]){background:#dbeafe;color:#1d4ed8}
+.closed-badges.tint-badges label:has(input[value="可能"]){background:#cfe0ff;color:#1d4ed8}
+.closed-badges.tint-badges label:has(input[value="禁止"]){background:#ffd6d2;color:#b3261e}
