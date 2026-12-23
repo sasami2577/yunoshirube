@@ -1763,7 +1763,7 @@
           : [])
       ],
       sauna_aroma_loyly_male: radioValue("maleSaunaAromaLoyly"),
-      sauna_aroma_type_male: value("maleSaunaAromaType"),
+      sauna_aroma_type_male: [...checkedValues("maleSaunaAromaTypeSel"), ...(checkedBool("maleSaunaAromaTypeOtherCheck") ? [value("maleSaunaAromaTypeOther") || "その他"] : [])].join("、") || null,
       sauna_aufguss_male: radioValue("maleSaunaAufguss"),
       sauna_loyly_frequency_male: radioValue("maleSaunaLoylyFrequency"),
       sauna_loyly_interval_minutes_male: numberValue("maleSaunaLoylyIntervalMinutes"),
@@ -1929,7 +1929,7 @@
           : [])
       ],
       sauna_aroma_loyly_female: radioValue("femaleSaunaAromaLoyly"),
-      sauna_aroma_type_female: value("femaleSaunaAromaType"),
+      sauna_aroma_type_female: [...checkedValues("femaleSaunaAromaTypeSel"), ...(checkedBool("femaleSaunaAromaTypeOtherCheck") ? [value("femaleSaunaAromaTypeOther") || "その他"] : [])].join("、") || null,
       sauna_aufguss_female: radioValue("femaleSaunaAufguss"),
       sauna_loyly_frequency_female: radioValue("femaleSaunaLoylyFrequency"),
       sauna_loyly_interval_minutes_female: numberValue("femaleSaunaLoylyIntervalMinutes"),
@@ -3174,7 +3174,7 @@
       "maleSaunaLoylyTypeOther"
     );
     setRadioValue("maleSaunaAromaLoyly", item.sauna_aroma_loyly_male);
-    setValue("maleSaunaAromaType", item.sauna_aroma_type_male);
+    setCheckboxGroup("maleSaunaAromaTypeSel", AROMA_TYPES, splitAroma(item.sauna_aroma_type_male), "maleSaunaAromaTypeOtherCheck", "maleSaunaAromaTypeOther");
     setRadioValue("maleSaunaAufguss", item.sauna_aufguss_male);
     setRadioValue("maleSaunaLoylyFrequency", item.sauna_loyly_frequency_male);
     setValue("maleSaunaLoylyIntervalMinutes", item.sauna_loyly_interval_minutes_male);
@@ -3325,7 +3325,7 @@
       "femaleSaunaLoylyTypeOther"
     );
     setRadioValue("femaleSaunaAromaLoyly", item.sauna_aroma_loyly_female);
-    setValue("femaleSaunaAromaType", item.sauna_aroma_type_female);
+    setCheckboxGroup("femaleSaunaAromaTypeSel", AROMA_TYPES, splitAroma(item.sauna_aroma_type_female), "femaleSaunaAromaTypeOtherCheck", "femaleSaunaAromaTypeOther");
     setRadioValue("femaleSaunaAufguss", item.sauna_aufguss_female);
     setRadioValue("femaleSaunaLoylyFrequency", item.sauna_loyly_frequency_female);
     setValue("femaleSaunaLoylyIntervalMinutes", item.sauna_loyly_interval_minutes_female);
@@ -4945,6 +4945,28 @@
       chip.textContent = map[text].label;
       return chip;
     };
+    // サウナ・ととのいタブの選択式の項目：値をバッジ表示にする
+    const BADGE_LABELS = ["💰 サウナの料金", "🧖‍♀️ サウナ設備の場所", "🕒 サウナの利用時間", "🔥 ストーブタイプ", "→ ストーブの台数", "→ 開催頻度", "→ 予約", "🚪 サウナ室のドア", "🚪 サウナ室内から出る際", "💡 照明の明るさ", "🏠 屋根・雨対策", "☀️ 日なた・日陰"];
+    const SPECIAL = {
+      "別料金": ["c-yellow", "別料金"], "入浴料込み": ["c-blue", "入浴料込み"],
+      "必要": ["c-red", "🙆🏻‍♀️ あり（予約必要）"], "不要": ["c-blue", "🙅🏻‍♀️ なし（予約不要）"],
+      "明るい": ["c-yellow", "☀️ 明るい"], "暗い": ["c-indigo", "🌙 暗い"], "不明": ["u-unknown", "🤷🏻‍♀️ 不明"]
+    };
+    root.querySelectorAll(".detail-item").forEach((item) => {
+      const dt = item.querySelector("dt");
+      const dd = item.querySelector("dd");
+      if (!dt || !dd || dd.children.length) return;
+      if (!BADGE_LABELS.includes((dt.textContent || "").trim())) return;
+      const text = (dd.textContent || "").trim();
+      if (!text) return;
+      const sp = SPECIAL[text] || ["c-neutral", text];
+      dd.textContent = "";
+      const chip = document.createElement("span");
+      chip.className = `usage-chip ${sp[0]}`;
+      chip.textContent = sp[1];
+      dd.appendChild(chip);
+      item.classList.add("tri-row");
+    });
     // ① 「項目名：値」の並び → 左に項目名・右にラベル（利用時の注意事項と同じ行表示）
     root.querySelectorAll(".detail-item").forEach((item) => {
       const dt = item.querySelector("dt");
@@ -4984,7 +5006,7 @@
     root.querySelectorAll('.detail-section[data-tab^="sauna-"] p.field-title, .detail-section[data-tab^="sauna-"] p.field-subtitle, .detail-section[data-tab^="facility-"] p.field-title, .detail-section[data-tab^="facility-"] p.field-subtitle, .detail-section[data-tab^="amenity-"] p.field-title, .detail-section[data-tab^="amenity-"] p.field-subtitle, .detail-section[data-tab^="locker-"] p.field-title, .detail-section[data-tab^="locker-"] p.field-subtitle, .detail-section[data-tab="toilet"] p.field-title, .detail-section[data-tab="toilet"] p.field-subtitle, .detail-section[data-tab="dining"] p.field-title, .detail-section[data-tab="dining"] p.field-subtitle, .detail-section[data-tab="rest-massage"] p.field-title, .detail-section[data-tab="rest-massage"] p.field-subtitle, .detail-section[data-tab="rental-misc"] p.field-title, .detail-section[data-tab="rental-misc"] p.field-subtitle, .detail-section[data-tab="parking"] p.field-title, .detail-section[data-tab="parking"] p.field-subtitle').forEach((label) => {
       const next = label.nextElementSibling;
       if (!next) return;
-      if (/売店コーナーの品揃え|コワーキングスペースの特徴/.test(label.textContent || "")) return; // 長い項目名は元の表示（見出し＋下にタグ）のまま
+      if (/売店コーナーの品揃え|コワーキングスペースの特徴|サウナの種類/.test(label.textContent || "")) return; // 長い項目名は元の表示（見出し＋下にタグ）のまま
       const isList = next.tagName === "UL" && next.classList.contains("rental-list");
       const isTags = next.classList.contains("detail-tags") || isList;
       const isNote = /(^|\s)detail-note-tight(\s|$)/.test(next.className) && !next.children.length;
@@ -5309,7 +5331,7 @@
   const SPRING_KINDS = {
     color: { name: "springColor", label: "💧 温泉の色", legacy: "spring_color" },
     smell: { name: "springSmell", label: "👃 温泉の匂い", legacy: "spring_smell" },
-    texture: { name: "springTexture", label: "🫧 温泉の感触・肌触り", legacy: "spring_texture" }
+    texture: { name: "springTexture", label: "🫧 温泉の肌触り", legacy: "spring_texture" }
   };
   const springVoteCache = {};
   let myVotesLoadedFor = null;
@@ -5482,6 +5504,13 @@
     return detailRow(html.slice(0, i), extraClass.includes("hours-d") ? hoursValueWrap(val) : val, extraClass);
   }
 
+  const AROMA_TYPES = ["ラベンダー","ユーカリ","ミント（ペパーミント）","レモン","オレンジ","グレープフルーツ","ベルガモット","ヒノキ","ヒバ","ゆず","白樺（バーチ）","ローズマリー","ティーツリー","ゼラニウム","ローズ","シダーウッド","森林系ブレンド","ハーブ系ブレンド"];
+  const splitAroma = (v) => (Array.isArray(v) ? v : String(v || "").split("、")).map((x) => String(x).trim()).filter(Boolean);
+  // 1行に2項目ずつ並べるタグ
+  function detailTags2(list) {
+    if (!Array.isArray(list) || !list.length) return "";
+    return `<div class="detail-tags tags-2">${list.map((v) => `<span class="badge">${escapeHtml(v)}</span>`).join("")}</div>`;
+  }
   function detailTags(list) {
     if (!Array.isArray(list) || !list.length) return "";
     return `
@@ -6332,12 +6361,12 @@
             ${detailField("💰 サウナの料金", item.sauna_fee_type_male)}
             ${detailField("🧖‍♀️ サウナ設備の場所", item.sauna_facility_location_male)}
           </div>
+          ${item.sauna_fee_type_male === "別料金" ? `<div class="note-yellow">サウナの料金は料金タブをご覧ください</div>` : ""}
           ${item.sauna_facility_suspended_male ? `<p class="detail-note">⚠️ 現在休止中</p>` : ""}
           <p class="field-title">🧖‍♀️ サウナの種類</p>
-          ${detailTags(item.sauna_types_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.sauna_types_male) || `<p class="detail-note-tight">情報がありません。</p>`}
 
-          <p class="field-subtitle">🕒 サウナの利用時間</p>
-          <p class="detail-note-tight">${escapeHtml(item.sauna_hours_type_male || "不明")}</p>
+          <div class="detail-grid">${detailField("🕒 サウナの利用時間", item.sauna_hours_type_male || "不明")}</div>
           ${
             item.sauna_hours_type_male === "利用時間あり"
               ? `
@@ -6387,7 +6416,7 @@
                 ? `${item.sauna_humidity_min_male ?? "?"}%〜${item.sauna_humidity_max_male ?? "?"}%`
                 : ""
             )}
-            ${detailField("👤 サウナ室内の定員", item.sauna_capacity_number_male != null ? `${item.sauna_capacity_number_male}人` : "")}
+            ${detailField("👤 サウナ室内の定員", item.sauna_capacity_number_male != null ? `${item.sauna_capacity_number_male}人${item.sauna_capacity_number_male >= 30 ? "以上" : ""}` : "")}
             ${detailField("定員の目安", item.sauna_capacity_range_male)}
             ${detailField("🌡 温度計・湿度計", item.sauna_thermometer_male)}
             ${detailField("🕒 時計（現在時刻表示）", item.sauna_clock_male)}
@@ -6407,7 +6436,7 @@
             ${detailField(
               "→ ストーブの台数",
               item.sauna_stove_count_status_male === "台数あり" && item.sauna_stove_count_male != null
-                ? `${item.sauna_stove_count_male}台`
+                ? `${item.sauna_stove_count_male}台${item.sauna_stove_count_male >= 10 ? "以上" : ""}`
                 : item.sauna_stove_count_status_male || ""
             )}
             ${detailField("ストーブの製品名・メーカー", item.sauna_stove_brand_male)}
@@ -6440,7 +6469,7 @@
             <div class="detail-grid">
               ${detailField("🔥 ロウリュ", item.sauna_loyly_male)}
               ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_male)}
-              ${detailField("アロマの種類", item.sauna_aroma_type_male)}
+              ${splitAroma(item.sauna_aroma_type_male).length ? detailRow("アロマの種類", detailTags(splitAroma(item.sauna_aroma_type_male))) : ""}
               ${detailField("→ アウフグース・熱波", item.sauna_aufguss_male)}
               ${detailField("→ 開催頻度", item.sauna_loyly_frequency_male)}
               ${detailField("開催時間", item.sauna_loyly_interval_minutes_male != null ? `${item.sauna_loyly_interval_minutes_male}分おき` : "")}
@@ -6472,7 +6501,7 @@
           ${item.cold_bath_availability_male === "あり" ? `
           <p class="field-subtitle">💧 水風呂の形状</p>
           ${detailTags(item.cold_bath_shape_male) || `<p class="detail-note-tight">情報がありません。</p>`}
-          <div class="detail-grid">${detailField("💧 水風呂の個数", item.cold_bath_count_male != null ? `${item.cold_bath_count_male}個` : "")}</div>
+          <div class="detail-grid">${detailField("💧 水風呂の個数", item.cold_bath_count_male != null ? `${item.cold_bath_count_male}個${item.cold_bath_count_male >= 10 ? "以上" : ""}` : "")}</div>
           <p class="field-subtitle">💧 水風呂の設置場所</p>
           ${detailTags(item.cold_bath_location_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-grid">
@@ -6482,7 +6511,7 @@
                 ? `${item.cold_bath_temp_min_male ?? "?"}℃〜${item.cold_bath_temp_max_male ?? "?"}℃`
                 : ""
             )}
-            ${detailField("👤 水風呂の定員", item.cold_bath_capacity_male != null ? `${item.cold_bath_capacity_male}人` : "")}
+            ${detailField("👤 水風呂の定員", item.cold_bath_capacity_male != null ? `${item.cold_bath_capacity_male}人${item.cold_bath_capacity_male >= 10 ? "以上" : ""}` : "")}
             ${detailField("💧 水風呂の深さ", item.cold_bath_depth_male != null ? `およそ${item.cold_bath_depth_male}cm` : "")}
           </div>
           <p class="field-subtitle">💧 水風呂の水源</p>
@@ -6516,15 +6545,15 @@
           ${detailSubhead("🪑 ととのい椅子・設備")}
           <div class="detail-grid">
             ${detailField("🪑 ととのい椅子", item.tori_toi_chair_male)}
-            ${detailField("ととのい椅子の数", item.tori_toi_chair_count_male != null ? `${item.tori_toi_chair_count_male}脚` : "")}
+            ${detailField("ととのい椅子の数", item.tori_toi_chair_count_male != null ? `${item.tori_toi_chair_count_male}脚${item.tori_toi_chair_count_male >= 20 ? "以上" : ""}` : "")}
             ${detailField("🪑 リクライニングチェア", item.recline_chair_male)}
-            ${detailField("リクライニングチェアの数", item.recline_chair_count_male != null ? `${item.recline_chair_count_male}脚` : "")}
+            ${detailField("リクライニングチェアの数", item.recline_chair_count_male != null ? `${item.recline_chair_count_male}脚${item.recline_chair_count_male >= 20 ? "以上" : ""}` : "")}
             ${detailField("🪑 インフィニティチェア", item.infinity_chair_male)}
-            ${detailField("インフィニティチェアの数", item.infinity_chair_count_male != null ? `${item.infinity_chair_count_male}脚` : "")}
+            ${detailField("インフィニティチェアの数", item.infinity_chair_count_male != null ? `${item.infinity_chair_count_male}脚${item.infinity_chair_count_male >= 20 ? "以上" : ""}` : "")}
             ${detailField("🪑 ベンチ", item.bench_male)}
-            ${detailField("ベンチの数", item.bench_count_male != null ? `${item.bench_count_male}脚` : "")}
+            ${detailField("ベンチの数", item.bench_count_male != null ? `${item.bench_count_male}脚${item.bench_count_male >= 20 ? "以上" : ""}` : "")}
             ${detailField("🪑 デッキチェア", item.deck_chair_male)}
-            ${detailField("デッキチェアの数", item.deck_chair_count_male != null ? `${item.deck_chair_count_male}脚` : "")}
+            ${detailField("デッキチェアの数", item.deck_chair_count_male != null ? `${item.deck_chair_count_male}脚${item.deck_chair_count_male >= 20 ? "以上" : ""}` : "")}
             ${detailField("🌿 寝ころびスペース", item.laying_space_male)}
           </div>
           ${item.laying_space_male === "あり" ? `<p class="field-title">→ 材質</p>` : ""}
@@ -6556,12 +6585,12 @@
             ${detailField("💰 サウナの料金", item.sauna_fee_type_female)}
             ${detailField("🧖‍♀️ サウナ設備の場所", item.sauna_facility_location_female)}
           </div>
+          ${item.sauna_fee_type_female === "別料金" ? `<div class="note-yellow">サウナの料金は料金タブをご覧ください</div>` : ""}
           ${item.sauna_facility_suspended_female ? `<p class="detail-note">⚠️ 現在休止中</p>` : ""}
           <p class="field-title">🧖‍♀️ サウナの種類</p>
-          ${detailTags(item.sauna_types_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.sauna_types_female) || `<p class="detail-note-tight">情報がありません。</p>`}
 
-          <p class="field-subtitle">🕒 サウナの利用時間</p>
-          <p class="detail-note-tight">${escapeHtml(item.sauna_hours_type_female || "不明")}</p>
+          <div class="detail-grid">${detailField("🕒 サウナの利用時間", item.sauna_hours_type_female || "不明")}</div>
           ${
             item.sauna_hours_type_female === "利用時間あり"
               ? `
@@ -6611,7 +6640,7 @@
                 ? `${item.sauna_humidity_min_female ?? "?"}%〜${item.sauna_humidity_max_female ?? "?"}%`
                 : ""
             )}
-            ${detailField("👤 サウナ室内の定員", item.sauna_capacity_number_female != null ? `${item.sauna_capacity_number_female}人` : "")}
+            ${detailField("👤 サウナ室内の定員", item.sauna_capacity_number_female != null ? `${item.sauna_capacity_number_female}人${item.sauna_capacity_number_female >= 30 ? "以上" : ""}` : "")}
             ${detailField("定員の目安", item.sauna_capacity_range_female)}
             ${detailField("🌡 温度計・湿度計", item.sauna_thermometer_female)}
             ${detailField("🕒 時計（現在時刻表示）", item.sauna_clock_female)}
@@ -6631,7 +6660,7 @@
             ${detailField(
               "→ ストーブの台数",
               item.sauna_stove_count_status_female === "台数あり" && item.sauna_stove_count_female != null
-                ? `${item.sauna_stove_count_female}台`
+                ? `${item.sauna_stove_count_female}台${item.sauna_stove_count_female >= 10 ? "以上" : ""}`
                 : item.sauna_stove_count_status_female || ""
             )}
             ${detailField("ストーブの製品名・メーカー", item.sauna_stove_brand_female)}
@@ -6664,7 +6693,7 @@
             <div class="detail-grid">
               ${detailField("🔥 ロウリュ", item.sauna_loyly_female)}
               ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_female)}
-              ${detailField("アロマの種類", item.sauna_aroma_type_female)}
+              ${splitAroma(item.sauna_aroma_type_female).length ? detailRow("アロマの種類", detailTags(splitAroma(item.sauna_aroma_type_female))) : ""}
               ${detailField("→ アウフグース・熱波", item.sauna_aufguss_female)}
               ${detailField("→ 開催頻度", item.sauna_loyly_frequency_female)}
               ${detailField("開催時間", item.sauna_loyly_interval_minutes_female != null ? `${item.sauna_loyly_interval_minutes_female}分おき` : "")}
@@ -6696,7 +6725,7 @@
           ${item.cold_bath_availability_female === "あり" ? `
           <p class="field-subtitle">💧 水風呂の形状</p>
           ${detailTags(item.cold_bath_shape_female) || `<p class="detail-note-tight">情報がありません。</p>`}
-          <div class="detail-grid">${detailField("💧 水風呂の個数", item.cold_bath_count_female != null ? `${item.cold_bath_count_female}個` : "")}</div>
+          <div class="detail-grid">${detailField("💧 水風呂の個数", item.cold_bath_count_female != null ? `${item.cold_bath_count_female}個${item.cold_bath_count_female >= 10 ? "以上" : ""}` : "")}</div>
           <p class="field-subtitle">💧 水風呂の設置場所</p>
           ${detailTags(item.cold_bath_location_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-grid">
@@ -6706,7 +6735,7 @@
                 ? `${item.cold_bath_temp_min_female ?? "?"}℃〜${item.cold_bath_temp_max_female ?? "?"}℃`
                 : ""
             )}
-            ${detailField("👤 水風呂の定員", item.cold_bath_capacity_female != null ? `${item.cold_bath_capacity_female}人` : "")}
+            ${detailField("👤 水風呂の定員", item.cold_bath_capacity_female != null ? `${item.cold_bath_capacity_female}人${item.cold_bath_capacity_female >= 10 ? "以上" : ""}` : "")}
             ${detailField("💧 水風呂の深さ", item.cold_bath_depth_female != null ? `およそ${item.cold_bath_depth_female}cm` : "")}
           </div>
           <p class="field-subtitle">💧 水風呂の水源</p>
@@ -6740,15 +6769,15 @@
           ${detailSubhead("🪑 ととのい椅子・設備")}
           <div class="detail-grid">
             ${detailField("🪑 ととのい椅子", item.tori_toi_chair_female)}
-            ${detailField("ととのい椅子の数", item.tori_toi_chair_count_female != null ? `${item.tori_toi_chair_count_female}脚` : "")}
+            ${detailField("ととのい椅子の数", item.tori_toi_chair_count_female != null ? `${item.tori_toi_chair_count_female}脚${item.tori_toi_chair_count_female >= 20 ? "以上" : ""}` : "")}
             ${detailField("🪑 リクライニングチェア", item.recline_chair_female)}
-            ${detailField("リクライニングチェアの数", item.recline_chair_count_female != null ? `${item.recline_chair_count_female}脚` : "")}
+            ${detailField("リクライニングチェアの数", item.recline_chair_count_female != null ? `${item.recline_chair_count_female}脚${item.recline_chair_count_female >= 20 ? "以上" : ""}` : "")}
             ${detailField("🪑 インフィニティチェア", item.infinity_chair_female)}
-            ${detailField("インフィニティチェアの数", item.infinity_chair_count_female != null ? `${item.infinity_chair_count_female}脚` : "")}
+            ${detailField("インフィニティチェアの数", item.infinity_chair_count_female != null ? `${item.infinity_chair_count_female}脚${item.infinity_chair_count_female >= 20 ? "以上" : ""}` : "")}
             ${detailField("🪑 ベンチ", item.bench_female)}
-            ${detailField("ベンチの数", item.bench_count_female != null ? `${item.bench_count_female}脚` : "")}
+            ${detailField("ベンチの数", item.bench_count_female != null ? `${item.bench_count_female}脚${item.bench_count_female >= 20 ? "以上" : ""}` : "")}
             ${detailField("🪑 デッキチェア", item.deck_chair_female)}
-            ${detailField("デッキチェアの数", item.deck_chair_count_female != null ? `${item.deck_chair_count_female}脚` : "")}
+            ${detailField("デッキチェアの数", item.deck_chair_count_female != null ? `${item.deck_chair_count_female}脚${item.deck_chair_count_female >= 20 ? "以上" : ""}` : "")}
             ${detailField("🌿 寝ころびスペース", item.laying_space_female)}
           </div>
           ${item.laying_space_female === "あり" ? `<p class="field-title">→ 材質</p>` : ""}
@@ -8094,7 +8123,7 @@
     const groups = [
       ["springColor", "💧 温泉の色", "easyColor", "その他の色"],
       ["springSmell", "👃 温泉の匂い", "easySmell", "その他の匂い"],
-      ["springTexture", "🫧 温泉の感触・肌触り", "easyTexture", "その他"]
+      ["springTexture", "🫧 温泉の肌触り", "easyTexture", "その他"]
     ];
     box.innerHTML = groups.map(([src, title, id, otherLabel]) => {
       const vals = [...document.querySelectorAll(`input[name="${src}"]`)].map((e) => e.value).filter((v) => v && v !== "__other");
@@ -8156,7 +8185,7 @@
     if (page === 2) {
       if (!easy.noSpring) {
         const s = easyCollectSpring();
-        const kinds = { color: "温泉の色", smell: "温泉の匂い", texture: "温泉の感触・肌触り" };
+        const kinds = { color: "温泉の色", smell: "温泉の匂い", texture: "温泉の肌触り" };
         for (const [k, label] of Object.entries(kinds)) {
           if (!s[k].length) return `「${label}」を1つ以上選んでください。温泉がない施設の場合は「温泉施設ではない」を押してください。`;
         }
@@ -9756,6 +9785,40 @@
     return parts.length ? `有料（${parts.join(" ")}）` : "有料";
   }
   const NUMBER_WHEELS = {
+    maleSaunaTempMin: { min: 0, max: 150, itemFormat: "{n}℃", format: "{n}℃", title: "サウナ室内の温度（下限）", def: 90 },
+    maleSaunaTempMax: { min: 0, max: 150, itemFormat: "{n}℃", format: "{n}℃", title: "サウナ室内の温度（上限）", def: 100 },
+    maleSaunaHumidityMin: { min: 0, max: 100, itemFormat: "{n}%", format: "{n}%", title: "サウナ室内の湿度（下限）", def: 10 },
+    maleSaunaHumidityMax: { min: 0, max: 100, itemFormat: "{n}%", format: "{n}%", title: "サウナ室内の湿度（上限）", def: 20 },
+    maleSaunaCapacityNumber: { min: 1, max: 30, itemFormat: "{n}人", format: "{n}人", title: "サウナ室内の定員", def: 10, labelMap: {30: "30人以上"} },
+    maleSaunaStoveCount: { min: 1, max: 10, itemFormat: "{n}台", format: "{n}台", title: "ストーブの台数", def: 1, labelMap: {10: "10台以上"} },
+    maleColdBathCount: { min: 1, max: 10, itemFormat: "{n}個", format: "{n}個", title: "水風呂の個数", def: 1, labelMap: {10: "10個以上"} },
+    maleColdBathTempMin: { min: 0, max: 40, itemFormat: "{n}℃", format: "{n}℃", title: "水風呂の温度（下限）", def: 16 },
+    maleColdBathTempMax: { min: 0, max: 40, itemFormat: "{n}℃", format: "{n}℃", title: "水風呂の温度（上限）", def: 18 },
+    maleColdBathCapacity: { min: 1, max: 10, itemFormat: "{n}人", format: "{n}人", title: "水風呂の定員", def: 4, labelMap: {10: "10人以上"} },
+    maleToriToiChairCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "ととのい椅子の数", def: 1, labelMap: {20: "20脚以上"} },
+    maleReclineChairCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "リクライニングチェアの数", def: 1, labelMap: {20: "20脚以上"} },
+    maleInfinityChairCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "インフィニティチェアの数", def: 1, labelMap: {20: "20脚以上"} },
+    maleBenchCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "ベンチの数", def: 1, labelMap: {20: "20脚以上"} },
+    maleDeckChairCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "デッキチェアの数", def: 1, labelMap: {20: "20脚以上"} },
+    maleSaunaLoylyIntervalMinutes: { min: 0, max: 120, step: 10, itemFormat: "{n}分", format: "{n}分おき", title: "ロウリュの開催間隔（10分刻み）", def: 30 },
+    maleColdBathDepth: { min: 10, max: 150, step: 5, itemFormat: "{n}cm", format: "およそ{n}cm", title: "水風呂の深さ（5cm刻み）", def: 80 },
+    femaleSaunaTempMin: { min: 0, max: 150, itemFormat: "{n}℃", format: "{n}℃", title: "サウナ室内の温度（下限）", def: 90 },
+    femaleSaunaTempMax: { min: 0, max: 150, itemFormat: "{n}℃", format: "{n}℃", title: "サウナ室内の温度（上限）", def: 100 },
+    femaleSaunaHumidityMin: { min: 0, max: 100, itemFormat: "{n}%", format: "{n}%", title: "サウナ室内の湿度（下限）", def: 10 },
+    femaleSaunaHumidityMax: { min: 0, max: 100, itemFormat: "{n}%", format: "{n}%", title: "サウナ室内の湿度（上限）", def: 20 },
+    femaleSaunaCapacityNumber: { min: 1, max: 30, itemFormat: "{n}人", format: "{n}人", title: "サウナ室内の定員", def: 10, labelMap: {30: "30人以上"} },
+    femaleSaunaStoveCount: { min: 1, max: 10, itemFormat: "{n}台", format: "{n}台", title: "ストーブの台数", def: 1, labelMap: {10: "10台以上"} },
+    femaleColdBathCount: { min: 1, max: 10, itemFormat: "{n}個", format: "{n}個", title: "水風呂の個数", def: 1, labelMap: {10: "10個以上"} },
+    femaleColdBathTempMin: { min: 0, max: 40, itemFormat: "{n}℃", format: "{n}℃", title: "水風呂の温度（下限）", def: 16 },
+    femaleColdBathTempMax: { min: 0, max: 40, itemFormat: "{n}℃", format: "{n}℃", title: "水風呂の温度（上限）", def: 18 },
+    femaleColdBathCapacity: { min: 1, max: 10, itemFormat: "{n}人", format: "{n}人", title: "水風呂の定員", def: 4, labelMap: {10: "10人以上"} },
+    femaleToriToiChairCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "ととのい椅子の数", def: 1, labelMap: {20: "20脚以上"} },
+    femaleReclineChairCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "リクライニングチェアの数", def: 1, labelMap: {20: "20脚以上"} },
+    femaleInfinityChairCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "インフィニティチェアの数", def: 1, labelMap: {20: "20脚以上"} },
+    femaleBenchCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "ベンチの数", def: 1, labelMap: {20: "20脚以上"} },
+    femaleDeckChairCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "デッキチェアの数", def: 1, labelMap: {20: "20脚以上"} },
+    femaleSaunaLoylyIntervalMinutes: { min: 0, max: 120, step: 10, itemFormat: "{n}分", format: "{n}分おき", title: "ロウリュの開催間隔（10分刻み）", def: 30 },
+    femaleColdBathDepth: { min: 10, max: 150, step: 5, itemFormat: "{n}cm", format: "およそ{n}cm", title: "水風呂の深さ（5cm刻み）", def: 80 },
     maleDryerFeeSec: { min: 30, max: 1800, step: 30, fmt: dryerSecText, title: "ドライヤーの時間（30秒刻み）", def: 180 },
     femaleDryerFeeSec: { min: 30, max: 1800, step: 30, fmt: dryerSecText, title: "ドライヤーの時間（30秒刻み）", def: 180 },
     maleDryerFeeYen: { min: 10, max: 1000, step: 10, fmt: (n) => `${n}円`, title: "ドライヤーの料金（10円刻み）", def: 100 },

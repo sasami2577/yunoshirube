@@ -1110,3 +1110,23 @@ details.onsen-region-fold[open]>summary.onsen-region-heading{border-bottom:1px d
 .detail-info-row.vote-row .dir-label{flex:0 0 31%;max-width:31%}
 .detail-info-row.vote-row .dir-value{flex:1 1 0}
 .vote-row .vote-badge{white-space:nowrap;font-size:.75rem;padding:4px 9px}
+
+/* Ver.1.55 */
+.note-yellow{margin:8px 0;padding:10px 12px;border:2px solid #f0c93a;background:#fff8d6;border-radius:12px;font-size:.8125rem;line-height:1.6;color:#6b5200;font-weight:700}
+.sauna-fee-note{display:none}
+fieldset:has(input[value="別料金"]:checked) .sauna-fee-note{display:block}
+.closed-badges.tint-badges label:has(input[value="必要"]){background:#ffd6d2;color:#b3261e}
+.closed-badges.tint-badges label:has(input[value="不要"]){background:#dbeafe;color:#1d4ed8}
+.closed-badges.tint-badges label:has(input[value="明るい"]){background:#fff3c2;color:#8a6a00}
+.closed-badges.tint-badges label:has(input[value="暗い"]){background:#c7d2fe;color:#312e81}
+.closed-badges.tint-badges label:has(input:checked){border-color:#d93025}
+.usage-chip.c-red{background:#ffd6d2;color:#b3261e}
+.usage-chip.c-blue{background:#cfe0ff;color:#1d4ed8}
+.usage-chip.c-yellow{background:#fff0b3;color:#8a6a00}
+.usage-chip.c-indigo{background:#c7d2fe;color:#312e81}
+.usage-chip.c-neutral{background:#f3ece6;color:#875020}
+.detail-tags.tags-2{display:grid!important;grid-template-columns:repeat(2,minmax(0,max-content));gap:6px;justify-content:end}
+.detail-tags.tags-2 .badge{white-space:normal;text-align:center}
+
+.detail-tags.tags-2{grid-template-columns:repeat(2,minmax(0,1fr))!important;justify-content:stretch!important}
+.detail-tags.tags-2 .badge{border-radius:14px;text-align:left;white-space:normal;line-height:1.4}

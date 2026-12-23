@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261223a">
+<link rel="stylesheet" href="styles.css?v=20261223b">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.54</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.55</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -1321,7 +1321,7 @@
 <label><input type="checkbox" name="springSmell" value="__other" id="springSmellOtherCheck">その他の匂い</label>
 </div>
 <textarea id="springSmellOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
-<p class="field-title">🫧 温泉の感触・肌触り（複数選択できます）</p><div class="checks closed-badges">
+<p class="field-title">🫧 温泉の肌触り（複数選択できます）</p><div class="checks closed-badges">
 <label><input type="checkbox" name="springTexture" value="さらさら">さらさら</label>
 <label><input type="checkbox" name="springTexture" value="なめらか">なめらか</label>
 <label><input type="checkbox" name="springTexture" value="つるつる">つるつる</label>
@@ -1513,10 +1513,10 @@
 <label><input type="radio" name="maleSaunaFeeType" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSaunaFeeType" value="別料金">別料金</label>
 <label><input type="radio" name="maleSaunaFeeType" value="入浴料込み">入浴料込み</label>
-</div></fieldset>
+</div><div class="note-yellow sauna-fee-note">サウナの料金は料金タブをご覧ください</div></fieldset>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナ設備の場所</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="maleSaunaFacilityLocation" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSaunaFacilityLocation" value="屋内">屋内</label>
 <label><input type="radio" name="maleSaunaFacilityLocation" value="屋外">屋外</label>
@@ -1527,7 +1527,7 @@
 <textarea id="maleSaunaFacilityLocationOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🕒 サウナの利用時間</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🕒 サウナの利用時間</legend><div class="checks closed-badges">
 <label><input type="radio" name="maleSaunaHoursType" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSaunaHoursType" value="営業時間と同じ">営業時間と同じ</label>
 <label><input type="radio" name="maleSaunaHoursType" value="利用時間あり" id="maleSaunaHoursTypeCustom">利用時間あり</label>
@@ -1561,14 +1561,14 @@
 </fieldset>
 
 <div class="grid two compact-top">
-<label>🌡 サウナ室内の温度（℃・下限）<input id="maleSaunaTempMin" type="number" step="0.1"></label>
-<label>🌡 サウナ室内の温度（℃・上限）<input id="maleSaunaTempMax" type="number" step="0.1"></label>
-<label>💧 サウナ室内の湿度（%・下限）<input id="maleSaunaHumidityMin" type="number"></label>
-<label>💧 サウナ室内の湿度（%・上限）<input id="maleSaunaHumidityMax" type="number"></label>
+<label>🌡 サウナ室内の温度（℃・下限）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleSaunaTempMin">選択してください</button><input id="maleSaunaTempMin" type="number" class="hidden" style="display:none"></label>
+<label>🌡 サウナ室内の温度（℃・上限）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleSaunaTempMax">選択してください</button><input id="maleSaunaTempMax" type="number" class="hidden" style="display:none"></label>
+<label>💧 サウナ室内の湿度（%・下限）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleSaunaHumidityMin">選択してください</button><input id="maleSaunaHumidityMin" type="number" class="hidden" style="display:none"></label>
+<label>💧 サウナ室内の湿度（%・上限）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleSaunaHumidityMax">選択してください</button><input id="maleSaunaHumidityMax" type="number" class="hidden" style="display:none"></label>
 </div>
 
 <div class="grid two compact-top">
-<label>👤 サウナ室内の定員（人）<input id="maleSaunaCapacityNumber" type="number" min="0"></label>
+<label>👤 サウナ室内の定員（人）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleSaunaCapacityNumber">選択してください</button><input id="maleSaunaCapacityNumber" type="number" class="hidden" style="display:none"></label>
 <label>サウナ室内の定員（区分）<select id="maleSaunaCapacityRange">
 <option value="">選択してください</option>
 <option>10人以下</option><option>11〜20人</option><option>21〜30人</option><option>31人以上</option>
@@ -1639,7 +1639,7 @@
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>🔥 ストーブタイプ</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="maleSaunaStoveType" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSaunaStoveType" value="電気ストーブ">電気ストーブ</label>
 <label><input type="radio" name="maleSaunaStoveType" value="薪ストーブ">薪ストーブ</label>
@@ -1653,11 +1653,11 @@
 
 <div class="fold hidden" id="maleSaunaStoveDetailsWrap"><p class="fold-title">🔥 ストーブの詳細（台数・製品名）</p>
 <p class="field-title">→ ストーブの台数</p>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="maleSaunaStoveCountStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSaunaStoveCountStatus" value="台数あり">台数を指定</label>
 </div>
-<label class="hidden compact-top" id="maleSaunaStoveCountWrap">台数（台）<input id="maleSaunaStoveCount" type="number" min="0"></label>
+<label class="hidden compact-top" id="maleSaunaStoveCountWrap">台数（台）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleSaunaStoveCount">選択してください</button><input id="maleSaunaStoveCount" type="number" class="hidden" style="display:none"></label>
 
 <label class="full compact-top">→ ストーブの製品名・メーカー<input id="maleSaunaStoveBrand"></label>
 </div>
@@ -1678,7 +1678,7 @@
 </div></fieldset>
 
 <div class="fold hidden" id="maleSaunaMatDetailsWrap"><p class="fold-title">🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</p>
-<fieldset class="full compact-top"><legend>サウナマットの種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>サウナマットの種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleSaunaMatType" value="ビート板タイプ">ビート板タイプ</label>
 <label><input type="checkbox" name="maleSaunaMatType" value="ウレタンタイプ">ウレタンタイプ</label>
 <label><input type="checkbox" name="maleSaunaMatType" value="ジョイントマットタイプ">ジョイントマットタイプ</label>
@@ -1690,7 +1690,7 @@
 <textarea id="maleSaunaMatTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>サウナマットの設置場所</legend><div class="checks">
+<fieldset class="full compact-top"><legend>サウナマットの設置場所</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleSaunaMatPlacement" value="サウナ室内に設置">サウナ室内に設置</label>
 <label><input type="checkbox" name="maleSaunaMatPlacement" value="サウナ室入口前に設置">サウナ室入口前に設置</label>
 <label><input type="checkbox" name="maleSaunaMatPlacement" value="浴場内に設置">浴場内に設置</label>
@@ -1700,7 +1700,7 @@
 <textarea id="maleSaunaMatPlacementOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>サウナマットの利用方法</legend><div class="checks">
+<fieldset class="full compact-top"><legend>サウナマットの利用方法</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleSaunaMatUsage" value="自由に利用可能">自由に利用可能</label>
 <label><input type="checkbox" name="maleSaunaMatUsage" value="持参可能">持参可能</label>
 <label><input type="checkbox" name="maleSaunaMatUsage" value="水洗い場所あり">水洗い場所あり</label>
@@ -1733,7 +1733,7 @@
 </div></fieldset>
 
 <div class="fold hidden" id="maleSaunaLoylyDetailsWrap"><p class="fold-title">🔥 ロウリュの詳細（種類〜ロウリュの備考）</p>
-<fieldset class="full compact-top"><legend>→ ロウリュの種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ ロウリュの種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleSaunaLoylyType" value="セルフロウリュ">セルフロウリュ</label>
 <label><input type="checkbox" name="maleSaunaLoylyType" value="スタッフロウリュ">スタッフロウリュ</label>
 <label><input type="checkbox" name="maleSaunaLoylyType" value="オートロウリュ">オートロウリュ</label>
@@ -1749,7 +1749,29 @@
 <label><input type="radio" name="maleSaunaAromaLoyly" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">アロマの種類<input id="maleSaunaAromaType"></label>
+<fieldset class="full compact-top"><legend>→ アロマの種類（複数選択可）</legend><div class="checks closed-badges">
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ラベンダー">ラベンダー</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ユーカリ">ユーカリ</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ミント（ペパーミント）">ミント（ペパーミント）</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="レモン">レモン</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="オレンジ">オレンジ</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="グレープフルーツ">グレープフルーツ</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ベルガモット">ベルガモット</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ヒノキ">ヒノキ</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ヒバ">ヒバ</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ゆず">ゆず</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="白樺（バーチ）">白樺（バーチ）</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ローズマリー">ローズマリー</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ティーツリー">ティーツリー</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ゼラニウム">ゼラニウム</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ローズ">ローズ</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="シダーウッド">シダーウッド</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="森林系ブレンド">森林系ブレンド</label>
+<label><input type="checkbox" name="maleSaunaAromaTypeSel" value="ハーブ系ブレンド">ハーブ系ブレンド</label>
+<label><input type="checkbox" id="maleSaunaAromaTypeOtherCheck">その他</label>
+</div>
+<textarea id="maleSaunaAromaTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
+</fieldset>
 
 <fieldset class="full compact-top"><legend>→ アウフグース・熱波</legend>
 <div class="checks">
@@ -1759,7 +1781,7 @@
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>→ 開催頻度</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="maleSaunaLoylyFrequency" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSaunaLoylyFrequency" value="毎時">毎時</label>
 <label><input type="radio" name="maleSaunaLoylyFrequency" value="定時">定時</label>
@@ -1768,15 +1790,15 @@
 </fieldset>
 
 <div class="grid two compact-top">
-<label>→ 開催時間（分おき）<input id="maleSaunaLoylyIntervalMinutes" type="number" min="0"></label>
+<label>→ 開催時間（分おき）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleSaunaLoylyIntervalMinutes">選択してください</button><input id="maleSaunaLoylyIntervalMinutes" type="number" class="hidden" style="display:none"></label>
 </div>
 <label class="full compact-top">開催時間の補足<textarea id="maleSaunaLoylyIntervalNote" rows="2"></textarea></label>
 
 <fieldset class="full compact-top"><legend>→ 予約</legend>
-<div class="checks">
+<div class="checks closed-badges tint-badges">
 <label><input type="radio" name="maleSaunaLoylyReservation" value="不明" checked>不明</label>
-<label><input type="radio" name="maleSaunaLoylyReservation" value="必要">必要</label>
-<label><input type="radio" name="maleSaunaLoylyReservation" value="不要">不要</label>
+<label><input type="radio" name="maleSaunaLoylyReservation" value="必要">🙆🏻‍♀️ あり（予約必要）</label>
+<label><input type="radio" name="maleSaunaLoylyReservation" value="不要">🙅🏻‍♀️ なし（予約不要）</label>
 </div>
 </fieldset>
 
@@ -1793,7 +1815,7 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>🚪 サウナ室のドア</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="maleSaunaDoorType" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSaunaDoorType" value="押し引きタイプ">押し引きタイプ</label>
 <label><input type="radio" name="maleSaunaDoorType" value="取っ手を回すタイプ">取っ手を回すタイプ</label>
@@ -1803,7 +1825,7 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>🚪 サウナ室内から出る際</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="maleSaunaExitDirection" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSaunaExitDirection" value="押して出る">押して出る</label>
 <label><input type="radio" name="maleSaunaExitDirection" value="引いて出る">引いて出る</label>
@@ -1811,10 +1833,10 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>💡 照明の明るさ</legend>
-<div class="checks">
+<div class="checks closed-badges tint-badges">
 <label><input type="radio" name="maleSaunaLightBrightness" value="不明" checked>不明</label>
-<label><input type="radio" name="maleSaunaLightBrightness" value="明るい">明るい</label>
-<label><input type="radio" name="maleSaunaLightBrightness" value="暗い">暗い</label>
+<label><input type="radio" name="maleSaunaLightBrightness" value="明るい">☀️ 明るい</label>
+<label><input type="radio" name="maleSaunaLightBrightness" value="暗い">🌙 暗い</label>
 </div>
 </fieldset>
 
@@ -1835,7 +1857,7 @@
 
 <div class="hidden" id="maleColdBathDetailWrap">
 
-<fieldset class="full compact-top"><legend>💧 水風呂の形状</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💧 水風呂の形状</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleColdBathShape" value="一般的タイプ">一般的タイプ</label>
 <label><input type="checkbox" name="maleColdBathShape" value="浅めタイプ">浅めタイプ</label>
 <label><input type="checkbox" name="maleColdBathShape" value="深めタイプ">深めタイプ</label>
@@ -1845,9 +1867,9 @@
 </div>
 </fieldset>
 
-<label class="full">💧 水風呂の個数<input id="maleColdBathCount" type="number" min="0" placeholder="例：2"></label>
+<label class="full">💧 水風呂の個数<button type="button" class="date-wheel-btn is-empty" data-number-id="maleColdBathCount">選択してください</button><input id="maleColdBathCount" type="number" class="hidden" style="display:none"></label>
 
-<fieldset class="full compact-top"><legend>💧 水風呂の設置場所</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💧 水風呂の設置場所</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleColdBathLocation" value="屋内">屋内</label>
 <label><input type="checkbox" name="maleColdBathLocation" value="屋外">屋外</label>
 <label><input type="checkbox" name="maleColdBathLocation" value="両方設置">両方設置</label>
@@ -1855,13 +1877,13 @@
 </fieldset>
 
 <div class="grid two compact-top">
-<label>🌡 水風呂の温度（℃・下限）<input id="maleColdBathTempMin" type="number" step="0.1"></label>
-<label>🌡 水風呂の温度（℃・上限）<input id="maleColdBathTempMax" type="number" step="0.1"></label>
-<label>👤 水風呂の定員（人）<input id="maleColdBathCapacity" type="number" min="0"></label>
-<label>💧 水風呂の深さ（およそ cm）<input id="maleColdBathDepth" type="number" min="0"></label>
+<label>🌡 水風呂の温度（℃・下限）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleColdBathTempMin">選択してください</button><input id="maleColdBathTempMin" type="number" class="hidden" style="display:none"></label>
+<label>🌡 水風呂の温度（℃・上限）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleColdBathTempMax">選択してください</button><input id="maleColdBathTempMax" type="number" class="hidden" style="display:none"></label>
+<label>👤 水風呂の定員（人）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleColdBathCapacity">選択してください</button><input id="maleColdBathCapacity" type="number" class="hidden" style="display:none"></label>
+<label>💧 水風呂の深さ（およそ cm）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleColdBathDepth">選択してください</button><input id="maleColdBathDepth" type="number" class="hidden" style="display:none"></label>
 </div>
 
-<fieldset class="full compact-top"><legend>💧 水風呂の水源</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💧 水風呂の水源</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleColdBathSource" value="水道水">水道水</label>
 <label><input type="checkbox" name="maleColdBathSource" value="地下水">地下水</label>
 <label><input type="checkbox" name="maleColdBathSource" value="天然水">天然水</label>
@@ -1872,7 +1894,7 @@
 <textarea id="maleColdBathSourceOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>💧 水風呂の冷却方法</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💧 水風呂の冷却方法</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleColdBathCooling" value="チラー冷却">チラー冷却</label>
 <label><input type="checkbox" name="maleColdBathCooling" value="自然冷却">自然冷却</label>
 <label><input type="checkbox" id="maleColdBathCoolingOtherCheck">その他</label>
@@ -1881,7 +1903,7 @@
 <textarea id="maleColdBathCoolingOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>💧 水風呂の水流</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💧 水風呂の水流</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleColdBathFlow" value="なし">なし</label>
 <label><input type="checkbox" name="maleColdBathFlow" value="バイブラ">バイブラ</label>
 <label><input type="checkbox" name="maleColdBathFlow" value="ジェット">ジェット</label>
@@ -1929,7 +1951,7 @@
 <label><input type="radio" name="maleOutdoor" value="なし">なし</label>
 </div></fieldset>
 
-<fieldset class="full compact-top"><legend>→ 外気浴の設置場所</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ 外気浴の設置場所</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleOutdoorLocation" value="露天エリア">露天エリア</label>
 <label><input type="checkbox" name="maleOutdoorLocation" value="専用外気浴スペース">専用外気浴スペース</label>
 <label><input type="checkbox" name="maleOutdoorLocation" value="ベランダ・テラス">ベランダ・テラス</label>
@@ -1945,7 +1967,7 @@
 <label><input type="radio" name="maleIndoorBathing" value="なし">なし</label>
 </div></fieldset>
 
-<fieldset class="full compact-top"><legend>→ 内気浴の設置場所</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ 内気浴の設置場所</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleIndoorLocation" value="浴場内エリア">浴場内エリア</label>
 <label><input type="checkbox" name="maleIndoorLocation" value="専用内気浴スペース">専用内気浴スペース</label>
 <label><input type="checkbox" id="maleIndoorLocationOtherCheck">その他</label>
@@ -1960,7 +1982,7 @@
 <label><input type="radio" name="maleToriToiChair" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="maleToriToiChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="maleToriToiChairCount" type="number" min="0"></label></div>
+<div class="hidden" id="maleToriToiChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleToriToiChairCount">選択してください</button><input id="maleToriToiChairCount" type="number" class="hidden" style="display:none"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 リクライニングチェア</legend>
 <div class="checks">
@@ -1969,7 +1991,7 @@
 <label><input type="radio" name="maleReclineChair" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="maleReclineChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="maleReclineChairCount" type="number" min="0"></label></div>
+<div class="hidden" id="maleReclineChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleReclineChairCount">選択してください</button><input id="maleReclineChairCount" type="number" class="hidden" style="display:none"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 インフィニティチェア</legend>
 <div class="checks">
@@ -1978,7 +2000,7 @@
 <label><input type="radio" name="maleInfinityChair" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="maleInfinityChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="maleInfinityChairCount" type="number" min="0"></label></div>
+<div class="hidden" id="maleInfinityChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleInfinityChairCount">選択してください</button><input id="maleInfinityChairCount" type="number" class="hidden" style="display:none"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 ベンチ</legend>
 <div class="checks">
@@ -1987,7 +2009,7 @@
 <label><input type="radio" name="maleBench" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="maleBenchDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="maleBenchCount" type="number" min="0"></label></div>
+<div class="hidden" id="maleBenchDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleBenchCount">選択してください</button><input id="maleBenchCount" type="number" class="hidden" style="display:none"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 デッキチェア</legend>
 <div class="checks">
@@ -1996,7 +2018,7 @@
 <label><input type="radio" name="maleDeckChair" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="maleDeckChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="maleDeckChairCount" type="number" min="0"></label></div>
+<div class="hidden" id="maleDeckChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<button type="button" class="date-wheel-btn is-empty" data-number-id="maleDeckChairCount">選択してください</button><input id="maleDeckChairCount" type="number" class="hidden" style="display:none"></label></div>
 
 <fieldset class="full compact-top"><legend>🌿 寝ころびスペース</legend>
 <div class="checks">
@@ -2005,9 +2027,21 @@
 <label><input type="radio" name="maleLayingSpace" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="maleLayingSpaceDetailWrap"><fieldset class="full compact-top"><legend>→ 材質</legend><div class="checks">
+<div class="hidden" id="maleLayingSpaceDetailWrap"><fieldset class="full compact-top"><legend>→ 材質</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleLayingSpaceMaterial" value="畳">畳</label>
 <label><input type="checkbox" name="maleLayingSpaceMaterial" value="木製">木製</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="人工芝">人工芝</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="天然芝">天然芝</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="ござ・い草">ござ・い草</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="ウレタンマット">ウレタンマット</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="ビニール・レザー系マット">ビニール・レザー系マット</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="ヨガマット">ヨガマット</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="すのこ">すのこ</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="ウッドデッキ">ウッドデッキ</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="タイル">タイル</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="石・岩盤">石・岩盤</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="コンクリート">コンクリート</label>
+<label><input type="checkbox" name="maleLayingSpaceMaterial" value="砂利・玉砂利">砂利・玉砂利</label>
 <label><input type="checkbox" id="maleLayingSpaceMaterialOtherCheck">その他</label>
 </div>
 <textarea id="maleLayingSpaceMaterialOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
@@ -2016,7 +2050,7 @@
 <label class="full compact-top">🌿 その他 ととのい設備<textarea id="maleToriToiOtherNote" rows="2"></textarea></label>
 
 <fieldset class="full compact-top"><legend>🏠 屋根・雨対策</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="maleRoofRainProtection" value="不明" checked>不明</label>
 <label><input type="radio" name="maleRoofRainProtection" value="全設置あり">全設置あり</label>
 <label><input type="radio" name="maleRoofRainProtection" value="一部あり">一部あり</label>
@@ -2025,7 +2059,7 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>☀️ 日なた・日陰</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="maleSunShade" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSunShade" value="日なた">日なた</label>
 <label><input type="radio" name="maleSunShade" value="一部日陰">一部日陰</label>
@@ -2033,7 +2067,7 @@
 </div>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🏞️ 景色・景観</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🏞️ 景色・景観</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleScenery" value="山・自然">山・自然</label>
 <label><input type="checkbox" name="maleScenery" value="海・湖">海・湖</label>
 <label><input type="checkbox" name="maleScenery" value="街並み">街並み</label>
@@ -2068,10 +2102,10 @@
 <label><input type="radio" name="femaleSaunaFeeType" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSaunaFeeType" value="別料金">別料金</label>
 <label><input type="radio" name="femaleSaunaFeeType" value="入浴料込み">入浴料込み</label>
-</div></fieldset>
+</div><div class="note-yellow sauna-fee-note">サウナの料金は料金タブをご覧ください</div></fieldset>
 
 <fieldset class="full compact-top"><legend>🧖‍♀️ サウナ設備の場所</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="femaleSaunaFacilityLocation" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSaunaFacilityLocation" value="屋内">屋内</label>
 <label><input type="radio" name="femaleSaunaFacilityLocation" value="屋外">屋外</label>
@@ -2082,7 +2116,7 @@
 <textarea id="femaleSaunaFacilityLocationOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🕒 サウナの利用時間</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🕒 サウナの利用時間</legend><div class="checks closed-badges">
 <label><input type="radio" name="femaleSaunaHoursType" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSaunaHoursType" value="営業時間と同じ">営業時間と同じ</label>
 <label><input type="radio" name="femaleSaunaHoursType" value="利用時間あり" id="femaleSaunaHoursTypeCustom">利用時間あり</label>
@@ -2116,14 +2150,14 @@
 </fieldset>
 
 <div class="grid two compact-top">
-<label>🌡 サウナ室内の温度（℃・下限）<input id="femaleSaunaTempMin" type="number" step="0.1"></label>
-<label>🌡 サウナ室内の温度（℃・上限）<input id="femaleSaunaTempMax" type="number" step="0.1"></label>
-<label>💧 サウナ室内の湿度（%・下限）<input id="femaleSaunaHumidityMin" type="number"></label>
-<label>💧 サウナ室内の湿度（%・上限）<input id="femaleSaunaHumidityMax" type="number"></label>
+<label>🌡 サウナ室内の温度（℃・下限）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleSaunaTempMin">選択してください</button><input id="femaleSaunaTempMin" type="number" class="hidden" style="display:none"></label>
+<label>🌡 サウナ室内の温度（℃・上限）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleSaunaTempMax">選択してください</button><input id="femaleSaunaTempMax" type="number" class="hidden" style="display:none"></label>
+<label>💧 サウナ室内の湿度（%・下限）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleSaunaHumidityMin">選択してください</button><input id="femaleSaunaHumidityMin" type="number" class="hidden" style="display:none"></label>
+<label>💧 サウナ室内の湿度（%・上限）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleSaunaHumidityMax">選択してください</button><input id="femaleSaunaHumidityMax" type="number" class="hidden" style="display:none"></label>
 </div>
 
 <div class="grid two compact-top">
-<label>👤 サウナ室内の定員（人）<input id="femaleSaunaCapacityNumber" type="number" min="0"></label>
+<label>👤 サウナ室内の定員（人）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleSaunaCapacityNumber">選択してください</button><input id="femaleSaunaCapacityNumber" type="number" class="hidden" style="display:none"></label>
 <label>サウナ室内の定員（区分）<select id="femaleSaunaCapacityRange">
 <option value="">選択してください</option>
 <option>10人以下</option><option>11〜20人</option><option>21〜30人</option><option>31人以上</option>
@@ -2194,7 +2228,7 @@
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>🔥 ストーブタイプ</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="femaleSaunaStoveType" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSaunaStoveType" value="電気ストーブ">電気ストーブ</label>
 <label><input type="radio" name="femaleSaunaStoveType" value="薪ストーブ">薪ストーブ</label>
@@ -2208,11 +2242,11 @@
 
 <div class="fold hidden" id="femaleSaunaStoveDetailsWrap"><p class="fold-title">🔥 ストーブの詳細（台数・製品名）</p>
 <p class="field-title">→ ストーブの台数</p>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="femaleSaunaStoveCountStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSaunaStoveCountStatus" value="台数あり">台数を指定</label>
 </div>
-<label class="hidden compact-top" id="femaleSaunaStoveCountWrap">台数（台）<input id="femaleSaunaStoveCount" type="number" min="0"></label>
+<label class="hidden compact-top" id="femaleSaunaStoveCountWrap">台数（台）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleSaunaStoveCount">選択してください</button><input id="femaleSaunaStoveCount" type="number" class="hidden" style="display:none"></label>
 
 <label class="full compact-top">→ ストーブの製品名・メーカー<input id="femaleSaunaStoveBrand"></label>
 </div>
@@ -2233,7 +2267,7 @@
 </div></fieldset>
 
 <div class="fold hidden" id="femaleSaunaMatDetailsWrap"><p class="fold-title">🧖‍♀️ サウナマットの詳細（種類・設置場所・利用方法）</p>
-<fieldset class="full compact-top"><legend>サウナマットの種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>サウナマットの種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleSaunaMatType" value="ビート板タイプ">ビート板タイプ</label>
 <label><input type="checkbox" name="femaleSaunaMatType" value="ウレタンタイプ">ウレタンタイプ</label>
 <label><input type="checkbox" name="femaleSaunaMatType" value="ジョイントマットタイプ">ジョイントマットタイプ</label>
@@ -2245,7 +2279,7 @@
 <textarea id="femaleSaunaMatTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>サウナマットの設置場所</legend><div class="checks">
+<fieldset class="full compact-top"><legend>サウナマットの設置場所</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleSaunaMatPlacement" value="サウナ室内に設置">サウナ室内に設置</label>
 <label><input type="checkbox" name="femaleSaunaMatPlacement" value="サウナ室入口前に設置">サウナ室入口前に設置</label>
 <label><input type="checkbox" name="femaleSaunaMatPlacement" value="浴場内に設置">浴場内に設置</label>
@@ -2255,7 +2289,7 @@
 <textarea id="femaleSaunaMatPlacementOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>サウナマットの利用方法</legend><div class="checks">
+<fieldset class="full compact-top"><legend>サウナマットの利用方法</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleSaunaMatUsage" value="自由に利用可能">自由に利用可能</label>
 <label><input type="checkbox" name="femaleSaunaMatUsage" value="持参可能">持参可能</label>
 <label><input type="checkbox" name="femaleSaunaMatUsage" value="水洗い場所あり">水洗い場所あり</label>
@@ -2288,7 +2322,7 @@
 </div></fieldset>
 
 <div class="fold hidden" id="femaleSaunaLoylyDetailsWrap"><p class="fold-title">🔥 ロウリュの詳細（種類〜ロウリュの備考）</p>
-<fieldset class="full compact-top"><legend>→ ロウリュの種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ ロウリュの種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleSaunaLoylyType" value="セルフロウリュ">セルフロウリュ</label>
 <label><input type="checkbox" name="femaleSaunaLoylyType" value="スタッフロウリュ">スタッフロウリュ</label>
 <label><input type="checkbox" name="femaleSaunaLoylyType" value="オートロウリュ">オートロウリュ</label>
@@ -2304,7 +2338,29 @@
 <label><input type="radio" name="femaleSaunaAromaLoyly" value="なし">なし</label>
 </div></fieldset>
 
-<label class="full compact-top">アロマの種類<input id="femaleSaunaAromaType"></label>
+<fieldset class="full compact-top"><legend>→ アロマの種類（複数選択可）</legend><div class="checks closed-badges">
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ラベンダー">ラベンダー</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ユーカリ">ユーカリ</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ミント（ペパーミント）">ミント（ペパーミント）</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="レモン">レモン</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="オレンジ">オレンジ</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="グレープフルーツ">グレープフルーツ</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ベルガモット">ベルガモット</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ヒノキ">ヒノキ</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ヒバ">ヒバ</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ゆず">ゆず</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="白樺（バーチ）">白樺（バーチ）</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ローズマリー">ローズマリー</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ティーツリー">ティーツリー</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ゼラニウム">ゼラニウム</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ローズ">ローズ</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="シダーウッド">シダーウッド</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="森林系ブレンド">森林系ブレンド</label>
+<label><input type="checkbox" name="femaleSaunaAromaTypeSel" value="ハーブ系ブレンド">ハーブ系ブレンド</label>
+<label><input type="checkbox" id="femaleSaunaAromaTypeOtherCheck">その他</label>
+</div>
+<textarea id="femaleSaunaAromaTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
+</fieldset>
 
 <fieldset class="full compact-top"><legend>→ アウフグース・熱波</legend>
 <div class="checks">
@@ -2314,7 +2370,7 @@
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>→ 開催頻度</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="femaleSaunaLoylyFrequency" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSaunaLoylyFrequency" value="毎時">毎時</label>
 <label><input type="radio" name="femaleSaunaLoylyFrequency" value="定時">定時</label>
@@ -2323,15 +2379,15 @@
 </fieldset>
 
 <div class="grid two compact-top">
-<label>→ 開催時間（分おき）<input id="femaleSaunaLoylyIntervalMinutes" type="number" min="0"></label>
+<label>→ 開催時間（分おき）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleSaunaLoylyIntervalMinutes">選択してください</button><input id="femaleSaunaLoylyIntervalMinutes" type="number" class="hidden" style="display:none"></label>
 </div>
 <label class="full compact-top">開催時間の補足<textarea id="femaleSaunaLoylyIntervalNote" rows="2"></textarea></label>
 
 <fieldset class="full compact-top"><legend>→ 予約</legend>
-<div class="checks">
+<div class="checks closed-badges tint-badges">
 <label><input type="radio" name="femaleSaunaLoylyReservation" value="不明" checked>不明</label>
-<label><input type="radio" name="femaleSaunaLoylyReservation" value="必要">必要</label>
-<label><input type="radio" name="femaleSaunaLoylyReservation" value="不要">不要</label>
+<label><input type="radio" name="femaleSaunaLoylyReservation" value="必要">🙆🏻‍♀️ あり（予約必要）</label>
+<label><input type="radio" name="femaleSaunaLoylyReservation" value="不要">🙅🏻‍♀️ なし（予約不要）</label>
 </div>
 </fieldset>
 
@@ -2348,7 +2404,7 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>🚪 サウナ室のドア</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="femaleSaunaDoorType" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSaunaDoorType" value="押し引きタイプ">押し引きタイプ</label>
 <label><input type="radio" name="femaleSaunaDoorType" value="取っ手を回すタイプ">取っ手を回すタイプ</label>
@@ -2358,7 +2414,7 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>🚪 サウナ室内から出る際</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="femaleSaunaExitDirection" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSaunaExitDirection" value="押して出る">押して出る</label>
 <label><input type="radio" name="femaleSaunaExitDirection" value="引いて出る">引いて出る</label>
@@ -2366,10 +2422,10 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>💡 照明の明るさ</legend>
-<div class="checks">
+<div class="checks closed-badges tint-badges">
 <label><input type="radio" name="femaleSaunaLightBrightness" value="不明" checked>不明</label>
-<label><input type="radio" name="femaleSaunaLightBrightness" value="明るい">明るい</label>
-<label><input type="radio" name="femaleSaunaLightBrightness" value="暗い">暗い</label>
+<label><input type="radio" name="femaleSaunaLightBrightness" value="明るい">☀️ 明るい</label>
+<label><input type="radio" name="femaleSaunaLightBrightness" value="暗い">🌙 暗い</label>
 </div>
 </fieldset>
 
@@ -2390,7 +2446,7 @@
 
 <div class="hidden" id="femaleColdBathDetailWrap">
 
-<fieldset class="full compact-top"><legend>💧 水風呂の形状</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💧 水風呂の形状</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleColdBathShape" value="一般的タイプ">一般的タイプ</label>
 <label><input type="checkbox" name="femaleColdBathShape" value="浅めタイプ">浅めタイプ</label>
 <label><input type="checkbox" name="femaleColdBathShape" value="深めタイプ">深めタイプ</label>
@@ -2400,9 +2456,9 @@
 </div>
 </fieldset>
 
-<label class="full">💧 水風呂の個数<input id="femaleColdBathCount" type="number" min="0" placeholder="例：2"></label>
+<label class="full">💧 水風呂の個数<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleColdBathCount">選択してください</button><input id="femaleColdBathCount" type="number" class="hidden" style="display:none"></label>
 
-<fieldset class="full compact-top"><legend>💧 水風呂の設置場所</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💧 水風呂の設置場所</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleColdBathLocation" value="屋内">屋内</label>
 <label><input type="checkbox" name="femaleColdBathLocation" value="屋外">屋外</label>
 <label><input type="checkbox" name="femaleColdBathLocation" value="両方設置">両方設置</label>
@@ -2410,13 +2466,13 @@
 </fieldset>
 
 <div class="grid two compact-top">
-<label>🌡 水風呂の温度（℃・下限）<input id="femaleColdBathTempMin" type="number" step="0.1"></label>
-<label>🌡 水風呂の温度（℃・上限）<input id="femaleColdBathTempMax" type="number" step="0.1"></label>
-<label>👤 水風呂の定員（人）<input id="femaleColdBathCapacity" type="number" min="0"></label>
-<label>💧 水風呂の深さ（およそ cm）<input id="femaleColdBathDepth" type="number" min="0"></label>
+<label>🌡 水風呂の温度（℃・下限）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleColdBathTempMin">選択してください</button><input id="femaleColdBathTempMin" type="number" class="hidden" style="display:none"></label>
+<label>🌡 水風呂の温度（℃・上限）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleColdBathTempMax">選択してください</button><input id="femaleColdBathTempMax" type="number" class="hidden" style="display:none"></label>
+<label>👤 水風呂の定員（人）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleColdBathCapacity">選択してください</button><input id="femaleColdBathCapacity" type="number" class="hidden" style="display:none"></label>
+<label>💧 水風呂の深さ（およそ cm）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleColdBathDepth">選択してください</button><input id="femaleColdBathDepth" type="number" class="hidden" style="display:none"></label>
 </div>
 
-<fieldset class="full compact-top"><legend>💧 水風呂の水源</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💧 水風呂の水源</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleColdBathSource" value="水道水">水道水</label>
 <label><input type="checkbox" name="femaleColdBathSource" value="地下水">地下水</label>
 <label><input type="checkbox" name="femaleColdBathSource" value="天然水">天然水</label>
@@ -2427,7 +2483,7 @@
 <textarea id="femaleColdBathSourceOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>💧 水風呂の冷却方法</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💧 水風呂の冷却方法</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleColdBathCooling" value="チラー冷却">チラー冷却</label>
 <label><input type="checkbox" name="femaleColdBathCooling" value="自然冷却">自然冷却</label>
 <label><input type="checkbox" id="femaleColdBathCoolingOtherCheck">その他</label>
@@ -2436,7 +2492,7 @@
 <textarea id="femaleColdBathCoolingOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>💧 水風呂の水流</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💧 水風呂の水流</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleColdBathFlow" value="なし">なし</label>
 <label><input type="checkbox" name="femaleColdBathFlow" value="バイブラ">バイブラ</label>
 <label><input type="checkbox" name="femaleColdBathFlow" value="ジェット">ジェット</label>
@@ -2484,7 +2540,7 @@
 <label><input type="radio" name="femaleOutdoor" value="なし">なし</label>
 </div></fieldset>
 
-<fieldset class="full compact-top"><legend>→ 外気浴の設置場所</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ 外気浴の設置場所</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleOutdoorLocation" value="露天エリア">露天エリア</label>
 <label><input type="checkbox" name="femaleOutdoorLocation" value="専用外気浴スペース">専用外気浴スペース</label>
 <label><input type="checkbox" name="femaleOutdoorLocation" value="ベランダ・テラス">ベランダ・テラス</label>
@@ -2500,7 +2556,7 @@
 <label><input type="radio" name="femaleIndoorBathing" value="なし">なし</label>
 </div></fieldset>
 
-<fieldset class="full compact-top"><legend>→ 内気浴の設置場所</legend><div class="checks">
+<fieldset class="full compact-top"><legend>→ 内気浴の設置場所</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleIndoorLocation" value="浴場内エリア">浴場内エリア</label>
 <label><input type="checkbox" name="femaleIndoorLocation" value="専用内気浴スペース">専用内気浴スペース</label>
 <label><input type="checkbox" id="femaleIndoorLocationOtherCheck">その他</label>
@@ -2515,7 +2571,7 @@
 <label><input type="radio" name="femaleToriToiChair" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="femaleToriToiChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="femaleToriToiChairCount" type="number" min="0"></label></div>
+<div class="hidden" id="femaleToriToiChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleToriToiChairCount">選択してください</button><input id="femaleToriToiChairCount" type="number" class="hidden" style="display:none"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 リクライニングチェア</legend>
 <div class="checks">
@@ -2524,7 +2580,7 @@
 <label><input type="radio" name="femaleReclineChair" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="femaleReclineChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="femaleReclineChairCount" type="number" min="0"></label></div>
+<div class="hidden" id="femaleReclineChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleReclineChairCount">選択してください</button><input id="femaleReclineChairCount" type="number" class="hidden" style="display:none"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 インフィニティチェア</legend>
 <div class="checks">
@@ -2533,7 +2589,7 @@
 <label><input type="radio" name="femaleInfinityChair" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="femaleInfinityChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="femaleInfinityChairCount" type="number" min="0"></label></div>
+<div class="hidden" id="femaleInfinityChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleInfinityChairCount">選択してください</button><input id="femaleInfinityChairCount" type="number" class="hidden" style="display:none"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 ベンチ</legend>
 <div class="checks">
@@ -2542,7 +2598,7 @@
 <label><input type="radio" name="femaleBench" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="femaleBenchDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="femaleBenchCount" type="number" min="0"></label></div>
+<div class="hidden" id="femaleBenchDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleBenchCount">選択してください</button><input id="femaleBenchCount" type="number" class="hidden" style="display:none"></label></div>
 
 <fieldset class="full compact-top"><legend>🪑 デッキチェア</legend>
 <div class="checks">
@@ -2551,7 +2607,7 @@
 <label><input type="radio" name="femaleDeckChair" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="femaleDeckChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<input id="femaleDeckChairCount" type="number" min="0"></label></div>
+<div class="hidden" id="femaleDeckChairDetailWrap"><label class="full compact-top">→ 椅子の数（脚）<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleDeckChairCount">選択してください</button><input id="femaleDeckChairCount" type="number" class="hidden" style="display:none"></label></div>
 
 <fieldset class="full compact-top"><legend>🌿 寝ころびスペース</legend>
 <div class="checks">
@@ -2560,9 +2616,21 @@
 <label><input type="radio" name="femaleLayingSpace" value="なし">なし</label>
 </div></fieldset>
 
-<div class="hidden" id="femaleLayingSpaceDetailWrap"><fieldset class="full compact-top"><legend>→ 材質</legend><div class="checks">
+<div class="hidden" id="femaleLayingSpaceDetailWrap"><fieldset class="full compact-top"><legend>→ 材質</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleLayingSpaceMaterial" value="畳">畳</label>
 <label><input type="checkbox" name="femaleLayingSpaceMaterial" value="木製">木製</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="人工芝">人工芝</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="天然芝">天然芝</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="ござ・い草">ござ・い草</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="ウレタンマット">ウレタンマット</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="ビニール・レザー系マット">ビニール・レザー系マット</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="ヨガマット">ヨガマット</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="すのこ">すのこ</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="ウッドデッキ">ウッドデッキ</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="タイル">タイル</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="石・岩盤">石・岩盤</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="コンクリート">コンクリート</label>
+<label><input type="checkbox" name="femaleLayingSpaceMaterial" value="砂利・玉砂利">砂利・玉砂利</label>
 <label><input type="checkbox" id="femaleLayingSpaceMaterialOtherCheck">その他</label>
 </div>
 <textarea id="femaleLayingSpaceMaterialOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
@@ -2571,7 +2639,7 @@
 <label class="full compact-top">🌿 その他 ととのい設備<textarea id="femaleToriToiOtherNote" rows="2"></textarea></label>
 
 <fieldset class="full compact-top"><legend>🏠 屋根・雨対策</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="femaleRoofRainProtection" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleRoofRainProtection" value="全設置あり">全設置あり</label>
 <label><input type="radio" name="femaleRoofRainProtection" value="一部あり">一部あり</label>
@@ -2580,7 +2648,7 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>☀️ 日なた・日陰</legend>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="femaleSunShade" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSunShade" value="日なた">日なた</label>
 <label><input type="radio" name="femaleSunShade" value="一部日陰">一部日陰</label>
@@ -2588,7 +2656,7 @@
 </div>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🏞️ 景色・景観</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🏞️ 景色・景観</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleScenery" value="山・自然">山・自然</label>
 <label><input type="checkbox" name="femaleScenery" value="海・湖">海・湖</label>
 <label><input type="checkbox" name="femaleScenery" value="街並み">街並み</label>
@@ -4471,7 +4539,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261223a"></script>
+<script src="app.js?v=20261223b"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
