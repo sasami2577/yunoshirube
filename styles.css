@@ -1177,3 +1177,8 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 .closed-badges.tint-badges label:has(input[value="日なた"]){background:#fff0b3;color:#8a6a00}
 .closed-badges.tint-badges label:has(input[value="一部日陰"]){background:#c9efc0;color:#1f6b2a}
 .closed-badges.tint-badges label:has(input[value="日陰"]){background:#cfe0ff;color:#1d4ed8}
+
+/* Ver.1.59 */
+.chair-val{justify-content:flex-end;gap:6px}
+.chair-cnt{min-width:0;text-align:right}
+.chair-cnt:empty{display:none}
