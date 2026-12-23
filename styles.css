@@ -1130,3 +1130,17 @@ fieldset:has(input[value="別料金"]:checked) .sauna-fee-note{display:block}
 
 .detail-tags.tags-2{grid-template-columns:repeat(2,minmax(0,1fr))!important;justify-content:stretch!important}
 .detail-tags.tags-2 .badge{border-radius:14px;text-align:left;white-space:normal;line-height:1.4}
+
+/* Ver.1.56 */
+.sect-sauna .detail-tags .badge,.sect-sauna .usage-chip.c-neutral{background:#ff9500;color:#3b1d00;border-color:#e07f00}
+.sect-cold .detail-tags .badge,.sect-cold .usage-chip.c-neutral{background:#2f6fb5;color:#fff;border-color:#235a96}
+.sect-tonoi .detail-tags .badge,.sect-tonoi .usage-chip.c-neutral{background:#2e9a57;color:#fff;border-color:#237a44}
+.closed-badges.tint-badges label:has(input[value="利用時間あり"]){background:#ffd6d2;color:#b3261e}
+.closed-badges.tint-badges label:has(input[value="営業時間と同じ"]){background:#dbeafe;color:#1d4ed8}
+.white-frame{background:#fff;border:1px solid #eadfd6;border-radius:14px;padding:6px 12px;margin:10px 0}
+fieldset:has(input[name$="LayingSpace"]),[id$="LayingSpaceDetailWrap"] fieldset{background:#fff!important}
+label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px 10px;border:2px solid #f0c93a;background:#fff8d6;border-radius:12px;font-weight:700}
+.chair-val{display:inline-flex;align-items:center;gap:10px}
+.chair-cnt{display:inline-block;min-width:4.6em;text-align:right;font-weight:700}
+.detail-tags.tags-2{grid-template-columns:repeat(2,minmax(0,max-content))!important;justify-content:end!important}
+.detail-tags.tags-2 .badge{white-space:normal;text-align:center}

@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261223b">
+<link rel="stylesheet" href="styles.css?v=20261223c">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.55</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.56</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -1515,7 +1515,7 @@
 <label><input type="radio" name="maleSaunaFeeType" value="入浴料込み">入浴料込み</label>
 </div><div class="note-yellow sauna-fee-note">サウナの料金は料金タブをご覧ください</div></fieldset>
 
-<fieldset class="full compact-top"><legend>🧖‍♀️ サウナ設備の場所</legend>
+<fieldset class="full compact-top"><legend>🧖‍♀️ サウナの設置場所</legend>
 <div class="checks closed-badges">
 <label><input type="radio" name="maleSaunaFacilityLocation" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSaunaFacilityLocation" value="屋内">屋内</label>
@@ -1527,7 +1527,7 @@
 <textarea id="maleSaunaFacilityLocationOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🕒 サウナの利用時間</legend><div class="checks closed-badges">
+<fieldset class="full compact-top"><legend>🕒 サウナの利用時間</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="maleSaunaHoursType" value="不明" checked>不明</label>
 <label><input type="radio" name="maleSaunaHoursType" value="営業時間と同じ">営業時間と同じ</label>
 <label><input type="radio" name="maleSaunaHoursType" value="利用時間あり" id="maleSaunaHoursTypeCustom">利用時間あり</label>
@@ -2104,7 +2104,7 @@
 <label><input type="radio" name="femaleSaunaFeeType" value="入浴料込み">入浴料込み</label>
 </div><div class="note-yellow sauna-fee-note">サウナの料金は料金タブをご覧ください</div></fieldset>
 
-<fieldset class="full compact-top"><legend>🧖‍♀️ サウナ設備の場所</legend>
+<fieldset class="full compact-top"><legend>🧖‍♀️ サウナの設置場所</legend>
 <div class="checks closed-badges">
 <label><input type="radio" name="femaleSaunaFacilityLocation" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSaunaFacilityLocation" value="屋内">屋内</label>
@@ -2116,7 +2116,7 @@
 <textarea id="femaleSaunaFacilityLocationOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🕒 サウナの利用時間</legend><div class="checks closed-badges">
+<fieldset class="full compact-top"><legend>🕒 サウナの利用時間</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="femaleSaunaHoursType" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleSaunaHoursType" value="営業時間と同じ">営業時間と同じ</label>
 <label><input type="radio" name="femaleSaunaHoursType" value="利用時間あり" id="femaleSaunaHoursTypeCustom">利用時間あり</label>
@@ -4539,7 +4539,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261223b"></script>
+<script src="app.js?v=20261223c"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
