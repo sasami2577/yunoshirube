@@ -1144,3 +1144,22 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 .chair-cnt{display:inline-block;min-width:4.6em;text-align:right;font-weight:700}
 .detail-tags.tags-2{grid-template-columns:repeat(2,minmax(0,max-content))!important;justify-content:end!important}
 .detail-tags.tags-2 .badge{white-space:normal;text-align:center}
+
+/* Ver.1.57 */
+.usage-chip.usage-chip.c-lime{background:#b5e04a;color:#2f4a00;border-color:#8fb82a}
+.usage-chip.usage-chip.c-sky{background:#7fd3f7;color:#05435f;border-color:#4fb4e0}
+.usage-chip.usage-chip.c-pink{background:#ffb3d1;color:#7a1040;border-color:#ee86b2}
+.usage-chip.usage-chip.c-peach{background:#ffd1a1;color:#7a3d00;border-color:#f0a860}
+.sect-box .detail-tags .badge.b-sky{background:#7fd3f7;color:#05435f;border-color:#4fb4e0}
+.sect-box .detail-tags .badge.b-lime{background:#b5e04a;color:#2f4a00;border-color:#8fb82a}
+.note-split{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.detail-tags.tags-2 .badge.badge-wide{grid-column:1/-1;white-space:nowrap;font-size:.72rem;justify-self:end;padding-left:8px;padding-right:8px}
+/* ストーブ・マット・ロウリュ・寝ころびスペース内は元の色 */
+.sect-box .fold-detail .detail-tags .badge,.sect-box .white-frame .detail-tags .badge{background:#f7f2ee;color:inherit}
+.sect-box .fold-detail .usage-chip.c-neutral,.sect-box .white-frame .usage-chip.c-neutral{background:#f3ece6;color:#875020}
+
+.sect-box .detail-tags .badge.b-pink{background:#ffb3d1;color:#7a1040;border-color:#ee86b2}
+.detail-tags.tags-2{grid-auto-flow:row dense}
+.detail-tags.tags-2 .badge{justify-self:stretch}
+.detail-tags.tags-2 .badge{padding-left:6px;padding-right:6px;font-size:.75rem}
+.detail-tags.tags-2 .badge.badge-wide{font-size:.72rem}
