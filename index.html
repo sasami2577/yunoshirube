@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261223d">
+<link rel="stylesheet" href="styles.css?v=20261223e">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.57</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.58</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -1545,7 +1545,7 @@
 </div></fieldset>
 
 
-<fieldset class="full compact-top"><legend>🧖‍♀️ サウナの種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🧖‍♀️ サウナの種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="maleSaunaTypes" value="遠赤外線サウナ">遠赤外線サウナ</label>
 <label><input type="checkbox" name="maleSaunaTypes" value="ドライサウナ">ドライサウナ</label>
 <label><input type="checkbox" name="maleSaunaTypes" value="スチームサウナ">スチームサウナ</label>
@@ -1638,15 +1638,14 @@
 <label><input type="radio" name="maleSaunaStones" value="なし">なし</label>
 </div></fieldset>
 
-<fieldset class="full compact-top"><legend>🔥 ストーブタイプ</legend>
+<fieldset class="full compact-top"><legend>🔥 ストーブタイプ（複数選択可）</legend>
 <div class="checks closed-badges">
-<label><input type="radio" name="maleSaunaStoveType" value="不明" checked>不明</label>
-<label><input type="radio" name="maleSaunaStoveType" value="電気ストーブ">電気ストーブ</label>
-<label><input type="radio" name="maleSaunaStoveType" value="薪ストーブ">薪ストーブ</label>
-<label><input type="radio" name="maleSaunaStoveType" value="ガスストーブ">ガスストーブ</label>
-<label><input type="radio" name="maleSaunaStoveType" value="遠赤外線ストーブ">遠赤外線ストーブ</label>
-<label><input type="radio" name="maleSaunaStoveType" value="ハイブリッド">ハイブリッド</label>
-<label><input type="radio" name="maleSaunaStoveType" value="その他">その他</label>
+<label><input type="checkbox" name="maleSaunaStoveTypeSel" value="電気ストーブ">電気ストーブ</label>
+<label><input type="checkbox" name="maleSaunaStoveTypeSel" value="薪ストーブ">薪ストーブ</label>
+<label><input type="checkbox" name="maleSaunaStoveTypeSel" value="ガスストーブ">ガスストーブ</label>
+<label><input type="checkbox" name="maleSaunaStoveTypeSel" value="遠赤外線ストーブ">遠赤外線ストーブ</label>
+<label><input type="checkbox" name="maleSaunaStoveTypeSel" value="ハイブリッド">ハイブリッド</label>
+<label><input type="checkbox" id="maleSaunaStoveTypeOtherCheck">その他</label>
 </div>
 <textarea id="maleSaunaStoveTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
@@ -1870,9 +1869,9 @@
 <label class="full">💧 水風呂の個数<button type="button" class="date-wheel-btn is-empty" data-number-id="maleColdBathCount">選択してください</button><input id="maleColdBathCount" type="number" class="hidden" style="display:none"></label>
 
 <fieldset class="full compact-top"><legend>💧 水風呂の設置場所</legend><div class="checks closed-badges">
-<label><input type="checkbox" name="maleColdBathLocation" value="屋内">屋内</label>
-<label><input type="checkbox" name="maleColdBathLocation" value="屋外">屋外</label>
-<label><input type="checkbox" name="maleColdBathLocation" value="両方設置">両方設置</label>
+<label><input type="radio" name="maleColdBathLocation" value="屋内">屋内</label>
+<label><input type="radio" name="maleColdBathLocation" value="屋外">屋外</label>
+<label><input type="radio" name="maleColdBathLocation" value="両方設置">両方設置</label>
 </div>
 </fieldset>
 
@@ -2050,20 +2049,20 @@
 <label class="full compact-top">🌿 その他 ととのい設備<textarea id="maleToriToiOtherNote" rows="2"></textarea></label>
 
 <fieldset class="full compact-top"><legend>🏠 屋根・雨対策</legend>
-<div class="checks closed-badges">
+<div class="checks closed-badges tint-badges">
 <label><input type="radio" name="maleRoofRainProtection" value="不明" checked>不明</label>
-<label><input type="radio" name="maleRoofRainProtection" value="全設置あり">全設置あり</label>
-<label><input type="radio" name="maleRoofRainProtection" value="一部あり">一部あり</label>
-<label><input type="radio" name="maleRoofRainProtection" value="なし">なし</label>
+<label><input type="radio" name="maleRoofRainProtection" value="全設置">🙆🏻‍♀️ 全設置</label>
+<label><input type="radio" name="maleRoofRainProtection" value="一部あり">🙋🏻‍♀️ 一部あり</label>
+<label><input type="radio" name="maleRoofRainProtection" value="設置なし">🙅🏻‍♀️ 設置なし</label>
 </div>
 </fieldset>
 
 <fieldset class="full compact-top"><legend>☀️ 日なた・日陰</legend>
-<div class="checks closed-badges">
+<div class="checks closed-badges tint-badges">
 <label><input type="radio" name="maleSunShade" value="不明" checked>不明</label>
-<label><input type="radio" name="maleSunShade" value="日なた">日なた</label>
-<label><input type="radio" name="maleSunShade" value="一部日陰">一部日陰</label>
-<label><input type="radio" name="maleSunShade" value="日陰">日陰</label>
+<label><input type="radio" name="maleSunShade" value="日なた">☀️ 日なた</label>
+<label><input type="radio" name="maleSunShade" value="一部日陰">🌥️ 一部日陰</label>
+<label><input type="radio" name="maleSunShade" value="日陰">☁️ 日陰</label>
 </div>
 </fieldset>
 
@@ -2134,7 +2133,7 @@
 </div></fieldset>
 
 
-<fieldset class="full compact-top"><legend>🧖‍♀️ サウナの種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🧖‍♀️ サウナの種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="femaleSaunaTypes" value="遠赤外線サウナ">遠赤外線サウナ</label>
 <label><input type="checkbox" name="femaleSaunaTypes" value="ドライサウナ">ドライサウナ</label>
 <label><input type="checkbox" name="femaleSaunaTypes" value="スチームサウナ">スチームサウナ</label>
@@ -2227,15 +2226,14 @@
 <label><input type="radio" name="femaleSaunaStones" value="なし">なし</label>
 </div></fieldset>
 
-<fieldset class="full compact-top"><legend>🔥 ストーブタイプ</legend>
+<fieldset class="full compact-top"><legend>🔥 ストーブタイプ（複数選択可）</legend>
 <div class="checks closed-badges">
-<label><input type="radio" name="femaleSaunaStoveType" value="不明" checked>不明</label>
-<label><input type="radio" name="femaleSaunaStoveType" value="電気ストーブ">電気ストーブ</label>
-<label><input type="radio" name="femaleSaunaStoveType" value="薪ストーブ">薪ストーブ</label>
-<label><input type="radio" name="femaleSaunaStoveType" value="ガスストーブ">ガスストーブ</label>
-<label><input type="radio" name="femaleSaunaStoveType" value="遠赤外線ストーブ">遠赤外線ストーブ</label>
-<label><input type="radio" name="femaleSaunaStoveType" value="ハイブリッド">ハイブリッド</label>
-<label><input type="radio" name="femaleSaunaStoveType" value="その他">その他</label>
+<label><input type="checkbox" name="femaleSaunaStoveTypeSel" value="電気ストーブ">電気ストーブ</label>
+<label><input type="checkbox" name="femaleSaunaStoveTypeSel" value="薪ストーブ">薪ストーブ</label>
+<label><input type="checkbox" name="femaleSaunaStoveTypeSel" value="ガスストーブ">ガスストーブ</label>
+<label><input type="checkbox" name="femaleSaunaStoveTypeSel" value="遠赤外線ストーブ">遠赤外線ストーブ</label>
+<label><input type="checkbox" name="femaleSaunaStoveTypeSel" value="ハイブリッド">ハイブリッド</label>
+<label><input type="checkbox" id="femaleSaunaStoveTypeOtherCheck">その他</label>
 </div>
 <textarea id="femaleSaunaStoveTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
@@ -2459,9 +2457,9 @@
 <label class="full">💧 水風呂の個数<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleColdBathCount">選択してください</button><input id="femaleColdBathCount" type="number" class="hidden" style="display:none"></label>
 
 <fieldset class="full compact-top"><legend>💧 水風呂の設置場所</legend><div class="checks closed-badges">
-<label><input type="checkbox" name="femaleColdBathLocation" value="屋内">屋内</label>
-<label><input type="checkbox" name="femaleColdBathLocation" value="屋外">屋外</label>
-<label><input type="checkbox" name="femaleColdBathLocation" value="両方設置">両方設置</label>
+<label><input type="radio" name="femaleColdBathLocation" value="屋内">屋内</label>
+<label><input type="radio" name="femaleColdBathLocation" value="屋外">屋外</label>
+<label><input type="radio" name="femaleColdBathLocation" value="両方設置">両方設置</label>
 </div>
 </fieldset>
 
@@ -2639,20 +2637,20 @@
 <label class="full compact-top">🌿 その他 ととのい設備<textarea id="femaleToriToiOtherNote" rows="2"></textarea></label>
 
 <fieldset class="full compact-top"><legend>🏠 屋根・雨対策</legend>
-<div class="checks closed-badges">
+<div class="checks closed-badges tint-badges">
 <label><input type="radio" name="femaleRoofRainProtection" value="不明" checked>不明</label>
-<label><input type="radio" name="femaleRoofRainProtection" value="全設置あり">全設置あり</label>
-<label><input type="radio" name="femaleRoofRainProtection" value="一部あり">一部あり</label>
-<label><input type="radio" name="femaleRoofRainProtection" value="なし">なし</label>
+<label><input type="radio" name="femaleRoofRainProtection" value="全設置">🙆🏻‍♀️ 全設置</label>
+<label><input type="radio" name="femaleRoofRainProtection" value="一部あり">🙋🏻‍♀️ 一部あり</label>
+<label><input type="radio" name="femaleRoofRainProtection" value="設置なし">🙅🏻‍♀️ 設置なし</label>
 </div>
 </fieldset>
 
 <fieldset class="full compact-top"><legend>☀️ 日なた・日陰</legend>
-<div class="checks closed-badges">
+<div class="checks closed-badges tint-badges">
 <label><input type="radio" name="femaleSunShade" value="不明" checked>不明</label>
-<label><input type="radio" name="femaleSunShade" value="日なた">日なた</label>
-<label><input type="radio" name="femaleSunShade" value="一部日陰">一部日陰</label>
-<label><input type="radio" name="femaleSunShade" value="日陰">日陰</label>
+<label><input type="radio" name="femaleSunShade" value="日なた">☀️ 日なた</label>
+<label><input type="radio" name="femaleSunShade" value="一部日陰">🌥️ 一部日陰</label>
+<label><input type="radio" name="femaleSunShade" value="日陰">☁️ 日陰</label>
 </div>
 </fieldset>
 
@@ -4539,7 +4537,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261223d"></script>
+<script src="app.js?v=20261223e"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

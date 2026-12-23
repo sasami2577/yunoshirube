@@ -1163,3 +1163,17 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 .detail-tags.tags-2 .badge{justify-self:stretch}
 .detail-tags.tags-2 .badge{padding-left:6px;padding-right:6px;font-size:.75rem}
 .detail-tags.tags-2 .badge.badge-wide{font-size:.72rem}
+
+/* Ver.1.58 */
+.chair-val{gap:6px}
+.chair-cnt{text-align:left;min-width:4.6em}
+.sect-box .white-frame .detail-tags .badge{background:#e3f4b0;color:#41560a}
+.sect-box .fold-detail .detail-tags .badge.b-purple{background:#e6dcff;color:#4c2a8a}
+.sect-box .fold-detail .detail-tags .badge.b-lblue{background:#d7efff;color:#0b4a73}
+.usage-chip.c-green{background:#c9efc0;color:#1f6b2a}
+.closed-badges.tint-badges label:has(input[value="全設置"]){background:#cfe0ff;color:#1d4ed8}
+.closed-badges.tint-badges label:has(input[value="一部あり"]){background:#fff0b3;color:#8a6a00}
+.closed-badges.tint-badges label:has(input[value="設置なし"]){background:#ffd6d2;color:#b3261e}
+.closed-badges.tint-badges label:has(input[value="日なた"]){background:#fff0b3;color:#8a6a00}
+.closed-badges.tint-badges label:has(input[value="一部日陰"]){background:#c9efc0;color:#1f6b2a}
+.closed-badges.tint-badges label:has(input[value="日陰"]){background:#cfe0ff;color:#1d4ed8}

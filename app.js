@@ -1726,10 +1726,7 @@
       sauna_sweat_towel_male: radioValue("maleSaunaSweatTowel"),
       sauna_mat_bring_male: radioValue("maleSaunaMatBring"),
       sauna_stones_male: radioValue("maleSaunaStones"),
-      sauna_stove_type_male:
-        radioValue("maleSaunaStoveType") === "その他" && value("maleSaunaStoveTypeOther")
-          ? value("maleSaunaStoveTypeOther")
-          : radioValue("maleSaunaStoveType"),
+      sauna_stove_type_male: [...checkedValues("maleSaunaStoveTypeSel"), ...(checkedBool("maleSaunaStoveTypeOtherCheck") ? [value("maleSaunaStoveTypeOther") || "その他"] : [])].join("、") || null,
       sauna_stove_count_status_male: radioValue("maleSaunaStoveCountStatus"),
       sauna_stove_count_male: numberValue("maleSaunaStoveCount"),
       sauna_stove_brand_male: value("maleSaunaStoveBrand"),
@@ -1781,7 +1778,7 @@
       cold_bath_availability_male: radioValue("maleColdBathAvailability"),
       cold_bath_count_male: numberValue("maleColdBathCount"),
       cold_bath_shape_male: checkedValues("maleColdBathShape"),
-      cold_bath_location_male: checkedValues("maleColdBathLocation"),
+      cold_bath_location_male: radioValue("maleColdBathLocation") ? [radioValue("maleColdBathLocation")] : [],
       cold_bath_source_male: [
         ...checkedValues("maleColdBathSource"),
         ...(checkedBool("maleColdBathSourceOtherCheck")
@@ -1892,10 +1889,7 @@
       sauna_sweat_towel_female: radioValue("femaleSaunaSweatTowel"),
       sauna_mat_bring_female: radioValue("femaleSaunaMatBring"),
       sauna_stones_female: radioValue("femaleSaunaStones"),
-      sauna_stove_type_female:
-        radioValue("femaleSaunaStoveType") === "その他" && value("femaleSaunaStoveTypeOther")
-          ? value("femaleSaunaStoveTypeOther")
-          : radioValue("femaleSaunaStoveType"),
+      sauna_stove_type_female: [...checkedValues("femaleSaunaStoveTypeSel"), ...(checkedBool("femaleSaunaStoveTypeOtherCheck") ? [value("femaleSaunaStoveTypeOther") || "その他"] : [])].join("、") || null,
       sauna_stove_count_status_female: radioValue("femaleSaunaStoveCountStatus"),
       sauna_stove_count_female: numberValue("femaleSaunaStoveCount"),
       sauna_stove_brand_female: value("femaleSaunaStoveBrand"),
@@ -1947,7 +1941,7 @@
       cold_bath_availability_female: radioValue("femaleColdBathAvailability"),
       cold_bath_count_female: numberValue("femaleColdBathCount"),
       cold_bath_shape_female: checkedValues("femaleColdBathShape"),
-      cold_bath_location_female: checkedValues("femaleColdBathLocation"),
+      cold_bath_location_female: radioValue("femaleColdBathLocation") ? [radioValue("femaleColdBathLocation")] : [],
       cold_bath_source_female: [
         ...checkedValues("femaleColdBathSource"),
         ...(checkedBool("femaleColdBathSourceOtherCheck")
@@ -2750,7 +2744,7 @@
     });
     // ストーブは「ストーブタイプが不明以外」のときに詳細を表示
     ["male", "female"].forEach((g) => {
-      $(`${g}SaunaStoveDetailsWrap`)?.classList.toggle("hidden", radioValue(`${g}SaunaStoveType`) === "不明");
+      $(`${g}SaunaStoveDetailsWrap`)?.classList.toggle("hidden", !checkedValues(`${g}SaunaStoveTypeSel`).length && !checkedBool(`${g}SaunaStoveTypeOtherCheck`));
     });
     syncMembershipFee();
     CONDITIONAL_GROUPS.forEach(([name, wrapId, onValue]) => {
@@ -2758,9 +2752,15 @@
     });
   }
 
-  ["maleSaunaStoveType", "femaleSaunaStoveType"].forEach((name) => {
-    document.querySelectorAll(`input[name="${name}"]`).forEach((radio) => {
-      radio.addEventListener("change", updateConditionalGroups);
+  ["maleSaunaStoveTypeSel", "femaleSaunaStoveTypeSel"].forEach((name) => {
+    document.querySelectorAll(`input[name="${name}"]`).forEach((box) => {
+      box.addEventListener("change", updateConditionalGroups);
+    });
+  });
+  ["maleSaunaStoveTypeOtherCheck", "femaleSaunaStoveTypeOtherCheck"].forEach((id) => {
+    $(id)?.addEventListener("change", (ev) => {
+      $(id.replace("Check", ""))?.classList.toggle("hidden", !ev.target.checked);
+      updateConditionalGroups();
     });
   });
   CONDITIONAL_GROUPS.forEach(([name]) => {
@@ -3130,13 +3130,7 @@
     setRadioValue("maleSaunaMatBring", item.sauna_mat_bring_male);
     setRadioValue("maleSaunaStones", item.sauna_stones_male);
 
-    if (["不明", "電気ストーブ", "薪ストーブ", "ガスストーブ", "遠赤外線ストーブ", "ハイブリッド"].includes(item.sauna_stove_type_male)) {
-      setRadioValue("maleSaunaStoveType", item.sauna_stove_type_male);
-    } else if (item.sauna_stove_type_male) {
-      setRadioValue("maleSaunaStoveType", "その他");
-      setValue("maleSaunaStoveTypeOther", item.sauna_stove_type_male);
-      $("maleSaunaStoveTypeOther")?.classList.remove("hidden");
-    }
+    setCheckboxGroup("maleSaunaStoveTypeSel", ["電気ストーブ", "薪ストーブ", "ガスストーブ", "遠赤外線ストーブ", "ハイブリッド"], splitAroma(item.sauna_stove_type_male).filter((x) => x !== "不明"), "maleSaunaStoveTypeOtherCheck", "maleSaunaStoveTypeOther");
     setRadioValue("maleSaunaStoveCountStatus", item.sauna_stove_count_status_male);
     setRadioValue("maleSaunaStoveCountStatus", item.sauna_stove_count_status_male);
     setValue("maleSaunaStoveCount", item.sauna_stove_count_male);
@@ -3196,7 +3190,7 @@
     setRadioValue("maleColdBathAvailability", item.cold_bath_availability_male);
     setValue("maleColdBathCount", item.cold_bath_count_male);
     setCheckboxGroup("maleColdBathShape", ["一般的タイプ", "浅めタイプ", "深めタイプ", "壺タイプ", "1人用タイプ", "大型・プール"], item.cold_bath_shape_male, null, null);
-    setCheckboxGroup("maleColdBathLocation", ["屋内", "屋外", "両方設置"], item.cold_bath_location_male, null, null);
+    setRadioValue("maleColdBathLocation", Array.isArray(item.cold_bath_location_male) ? item.cold_bath_location_male[0] : item.cold_bath_location_male);
     setCheckboxGroup("maleColdBathSource", ["水道水", "地下水", "天然水", "井戸水", "不明"], item.cold_bath_source_male, "maleColdBathSourceOtherCheck", "maleColdBathSourceOther");
     setCheckboxGroup("maleColdBathCooling", ["チラー冷却", "自然冷却", "不明"], item.cold_bath_cooling_male, "maleColdBathCoolingOtherCheck", "maleColdBathCoolingOther");
     setCheckboxGroup("maleColdBathFlow", ["なし", "バイブラ", "ジェット", "不明"], item.cold_bath_flow_male, "maleColdBathFlowOtherCheck", "maleColdBathFlowOther");
@@ -3226,7 +3220,7 @@
     setRadioValue("maleLayingSpace", item.laying_space_male);
     setCheckboxGroup("maleLayingSpaceMaterial", ["畳", "木製"], item.laying_space_material_male, "maleLayingSpaceMaterialOtherCheck", "maleLayingSpaceMaterialOther");
     setValue("maleToriToiOtherNote", item.tori_toi_other_note_male);
-    setRadioValue("maleRoofRainProtection", item.roof_rain_protection_male);
+    setRadioValue("maleRoofRainProtection", ROOF_NORM[item.roof_rain_protection_male] || item.roof_rain_protection_male);
     setRadioValue("maleSunShade", item.sun_shade_male);
     setCheckboxGroup("maleScenery", ["山・自然", "海・湖", "街並み", "庭園", "星空"], item.scenery_male, "maleSceneryOtherCheck", "maleSceneryOther");
     setValue("maleOutdoorIndoorNote", item.outdoor_indoor_note_male);
@@ -3281,13 +3275,7 @@
     setRadioValue("femaleSaunaMatBring", item.sauna_mat_bring_female);
     setRadioValue("femaleSaunaStones", item.sauna_stones_female);
 
-    if (["不明", "電気ストーブ", "薪ストーブ", "ガスストーブ", "遠赤外線ストーブ", "ハイブリッド"].includes(item.sauna_stove_type_female)) {
-      setRadioValue("femaleSaunaStoveType", item.sauna_stove_type_female);
-    } else if (item.sauna_stove_type_female) {
-      setRadioValue("femaleSaunaStoveType", "その他");
-      setValue("femaleSaunaStoveTypeOther", item.sauna_stove_type_female);
-      $("femaleSaunaStoveTypeOther")?.classList.remove("hidden");
-    }
+    setCheckboxGroup("femaleSaunaStoveTypeSel", ["電気ストーブ", "薪ストーブ", "ガスストーブ", "遠赤外線ストーブ", "ハイブリッド"], splitAroma(item.sauna_stove_type_female).filter((x) => x !== "不明"), "femaleSaunaStoveTypeOtherCheck", "femaleSaunaStoveTypeOther");
     setRadioValue("femaleSaunaStoveCountStatus", item.sauna_stove_count_status_female);
     setRadioValue("femaleSaunaStoveCountStatus", item.sauna_stove_count_status_female);
     setValue("femaleSaunaStoveCount", item.sauna_stove_count_female);
@@ -3347,7 +3335,7 @@
     setRadioValue("femaleColdBathAvailability", item.cold_bath_availability_female);
     setValue("femaleColdBathCount", item.cold_bath_count_female);
     setCheckboxGroup("femaleColdBathShape", ["一般的タイプ", "浅めタイプ", "深めタイプ", "壺タイプ", "1人用タイプ", "大型・プール"], item.cold_bath_shape_female, null, null);
-    setCheckboxGroup("femaleColdBathLocation", ["屋内", "屋外", "両方設置"], item.cold_bath_location_female, null, null);
+    setRadioValue("femaleColdBathLocation", Array.isArray(item.cold_bath_location_female) ? item.cold_bath_location_female[0] : item.cold_bath_location_female);
     setCheckboxGroup("femaleColdBathSource", ["水道水", "地下水", "天然水", "井戸水", "不明"], item.cold_bath_source_female, "femaleColdBathSourceOtherCheck", "femaleColdBathSourceOther");
     setCheckboxGroup("femaleColdBathCooling", ["チラー冷却", "自然冷却", "不明"], item.cold_bath_cooling_female, "femaleColdBathCoolingOtherCheck", "femaleColdBathCoolingOther");
     setCheckboxGroup("femaleColdBathFlow", ["なし", "バイブラ", "ジェット", "不明"], item.cold_bath_flow_female, "femaleColdBathFlowOtherCheck", "femaleColdBathFlowOther");
@@ -3377,7 +3365,7 @@
     setRadioValue("femaleLayingSpace", item.laying_space_female);
     setCheckboxGroup("femaleLayingSpaceMaterial", ["畳", "木製"], item.laying_space_material_female, "femaleLayingSpaceMaterialOtherCheck", "femaleLayingSpaceMaterialOther");
     setValue("femaleToriToiOtherNote", item.tori_toi_other_note_female);
-    setRadioValue("femaleRoofRainProtection", item.roof_rain_protection_female);
+    setRadioValue("femaleRoofRainProtection", ROOF_NORM[item.roof_rain_protection_female] || item.roof_rain_protection_female);
     setRadioValue("femaleSunShade", item.sun_shade_female);
     setCheckboxGroup("femaleScenery", ["山・自然", "海・湖", "街並み", "庭園", "星空"], item.scenery_female, "femaleSceneryOtherCheck", "femaleSceneryOther");
     setValue("femaleOutdoorIndoorNote", item.outdoor_indoor_note_female);
@@ -4964,6 +4952,14 @@
       const chip = document.createElement("span");
       let cls = sp[0];
       const lab = (dt.textContent || "").trim();
+      if (/屋根・雨対策/.test(lab)) {
+        const t = ROOF_NORM[text] || text;
+        const m = { "全設置": ["c-blue", "🙆🏻‍♀️ 全設置"], "一部あり": ["c-yellow", "🙋🏻‍♀️ 一部あり"], "設置なし": ["c-red", "🙅🏻‍♀️ 設置なし"] }[t];
+        if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
+      } else if (/日なた・日陰/.test(lab)) {
+        const m = { "日なた": ["c-yellow", "☀️ 日なた"], "一部日陰": ["c-green", "🌥️ 一部日陰"], "日陰": ["c-blue", "☁️ 日陰"] }[text];
+        if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
+      }
       if (/設置場所/.test(lab) && /サウナ|水風呂/.test(lab)) cls = { "屋内": "c-lime", "屋外": "c-sky", "両方設置": "c-pink" }[text] || cls;
       else if (/サウナ室のドア|サウナ室内から出る際/.test(lab) && cls === "c-neutral") cls = "c-peach";
       chip.className = `usage-chip ${cls}`;
@@ -5514,6 +5510,7 @@
     return detailRow(label, `<span class="chair-val">${triChipHtml(v)}<span class="chair-cnt">${escapeHtml(cnt)}</span></span>`);
   }
   const AROMA_TYPES = ["ラベンダー","ユーカリ","ミント（ペパーミント）","レモン","オレンジ","グレープフルーツ","ベルガモット","ヒノキ","ヒバ","ゆず","白樺（バーチ）","ローズマリー","ティーツリー","ゼラニウム","ローズ","シダーウッド","森林系ブレンド","ハーブ系ブレンド"];
+  const ROOF_NORM = { "全設置あり": "全設置", "なし": "設置なし" };
   const splitAroma = (v) => (Array.isArray(v) ? v : String(v || "").split("、")).map((x) => String(x).trim()).filter(Boolean);
   // 1行に2項目ずつ並べるタグ
   function detailTags2(list) {
@@ -6440,10 +6437,10 @@
             ${detailField("🪨 サウナストーン", item.sauna_stones_male)}
           </div>
 
-          ${item.sauna_stove_type_male && item.sauna_stove_type_male !== "不明" ? `
+          ${splitAroma(item.sauna_stove_type_male).filter((x) => x !== "不明").length ? `
           <div class="fold-detail"><p class="fold-title">🔥 サウナストーブ</p>
           <div class="detail-grid">
-            ${detailField("🔥 ストーブタイプ", item.sauna_stove_type_male)}
+            </div><p class="field-title">🔥 ストーブタイプ</p>${detailTags(splitAroma(item.sauna_stove_type_male).filter((x) => x !== "不明"))}<div class="detail-grid">
             ${detailField(
               "→ ストーブの台数",
               item.sauna_stove_count_status_male === "台数あり" && item.sauna_stove_count_male != null
@@ -6463,11 +6460,11 @@
           <div class="fold-detail"><p class="fold-title">🧖‍♀️ サウナマットの貸し出し</p>
             <div class="detail-grid">${detailField("サウナマットの貸し出し", item.sauna_mat_rental_male)}</div>
             <p class="field-title">サウナマットの種類</p>
-            ${detailTags(item.sauna_mat_type_male)}
+            ${detailTags(item.sauna_mat_type_male, "b-lblue")}
             <p class="field-title">サウナマットの設置場所</p>
-            ${detailTags(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).place)}
+            ${detailTags(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).place, "b-lblue")}
             <p class="field-title">サウナマットの利用方法</p>
-            ${detailTags(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).usage)}
+            ${detailTags(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).usage, "b-lblue")}
           </div>` : ""}
           <div class="detail-grid">
             ${item.sauna_mat_rental_male && item.sauna_mat_rental_male !== "あり" ? detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_male) : ""}
@@ -6480,7 +6477,7 @@
             <div class="detail-grid">
               ${detailField("🔥 ロウリュ", item.sauna_loyly_male)}
               ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_male)}
-              ${splitAroma(item.sauna_aroma_type_male).length ? detailRow("アロマの種類", detailTags(splitAroma(item.sauna_aroma_type_male))) : ""}
+              ${splitAroma(item.sauna_aroma_type_male).length ? detailRow("アロマの種類", detailTags(splitAroma(item.sauna_aroma_type_male), "b-purple")) : ""}
               ${detailField("→ アウフグース・熱波", item.sauna_aufguss_male)}
               ${detailField("→ 開催頻度", item.sauna_loyly_frequency_male)}
               ${detailField("開催時間", item.sauna_loyly_interval_minutes_male != null ? `${item.sauna_loyly_interval_minutes_male}分おき` : "")}
@@ -6665,10 +6662,10 @@
             ${detailField("🪨 サウナストーン", item.sauna_stones_female)}
           </div>
 
-          ${item.sauna_stove_type_female && item.sauna_stove_type_female !== "不明" ? `
+          ${splitAroma(item.sauna_stove_type_female).filter((x) => x !== "不明").length ? `
           <div class="fold-detail"><p class="fold-title">🔥 サウナストーブ</p>
           <div class="detail-grid">
-            ${detailField("🔥 ストーブタイプ", item.sauna_stove_type_female)}
+            </div><p class="field-title">🔥 ストーブタイプ</p>${detailTags(splitAroma(item.sauna_stove_type_female).filter((x) => x !== "不明"))}<div class="detail-grid">
             ${detailField(
               "→ ストーブの台数",
               item.sauna_stove_count_status_female === "台数あり" && item.sauna_stove_count_female != null
@@ -6688,11 +6685,11 @@
           <div class="fold-detail"><p class="fold-title">🧖‍♀️ サウナマットの貸し出し</p>
             <div class="detail-grid">${detailField("サウナマットの貸し出し", item.sauna_mat_rental_female)}</div>
             <p class="field-title">サウナマットの種類</p>
-            ${detailTags(item.sauna_mat_type_female)}
+            ${detailTags(item.sauna_mat_type_female, "b-lblue")}
             <p class="field-title">サウナマットの設置場所</p>
-            ${detailTags(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).place)}
+            ${detailTags(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).place, "b-lblue")}
             <p class="field-title">サウナマットの利用方法</p>
-            ${detailTags(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).usage)}
+            ${detailTags(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).usage, "b-lblue")}
           </div>` : ""}
           <div class="detail-grid">
             ${item.sauna_mat_rental_female && item.sauna_mat_rental_female !== "あり" ? detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_female) : ""}
@@ -6705,7 +6702,7 @@
             <div class="detail-grid">
               ${detailField("🔥 ロウリュ", item.sauna_loyly_female)}
               ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_female)}
-              ${splitAroma(item.sauna_aroma_type_female).length ? detailRow("アロマの種類", detailTags(splitAroma(item.sauna_aroma_type_female))) : ""}
+              ${splitAroma(item.sauna_aroma_type_female).length ? detailRow("アロマの種類", detailTags(splitAroma(item.sauna_aroma_type_female), "b-purple")) : ""}
               ${detailField("→ アウフグース・熱波", item.sauna_aufguss_female)}
               ${detailField("→ 開催頻度", item.sauna_loyly_frequency_female)}
               ${detailField("開催時間", item.sauna_loyly_interval_minutes_female != null ? `${item.sauna_loyly_interval_minutes_female}分おき` : "")}
@@ -11295,7 +11292,6 @@
     ["male", "female"].forEach((gender) => {
       [
         ["SaunaFacilityLocation", "SaunaFacilityLocationOther"],
-        ["SaunaStoveType", "SaunaStoveTypeOther"],
         ["SaunaDoorType", "SaunaDoorTypeOther"]
       ].forEach(([groupSuffix, wrapSuffix]) => {
         const groupName = `${gender}${groupSuffix}`;
