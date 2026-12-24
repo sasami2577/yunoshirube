@@ -1196,3 +1196,17 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 .closed-badges.tint-badges label:has(input[value="無料"]){background:#dbeafe;color:#1d4ed8}
 .closed-badges.tint-badges label:has(input[value="可能"]){background:#cfe0ff;color:#1d4ed8}
 .closed-badges.tint-badges label:has(input[value="禁止"]){background:#ffd6d2;color:#b3261e}
+
+/* Ver.1.61 */
+.fb-blue .detail-tags .badge,.fb-blue .detail-tags.tags-2 .badge{background:#a9d4f7;color:#0b3d66}
+.fb-yellow .frame-title,.fb-green .frame-title{display:inline-block;padding:0 2px}
+.fb-yellow .frame-title{background:linear-gradient(transparent 55%,#ffe14d 55%)}
+.fb-green .frame-title{background:linear-gradient(transparent 55%,#b6e04a 55%)}
+.usage-chip.usage-chip.c-orange{background:#ffcf8f;color:#7a3d00;border-color:#f0a860}
+.closed-badges.tint-badges label:has(input[value="シャンプーのみ"]){background:#cdeefc;color:#0b5a7a}
+.closed-badges.tint-badges label:has(input[value="コンディショナーのみ"]){background:#c9efc0;color:#1f6b2a}
+.closed-badges.tint-badges label:has(input[value="両方別々に設置"]){background:#ffd9a0;color:#7a3d00}
+.closed-badges.tint-badges label:has(input[value="両方なし"]){background:#ffd6d2;color:#b3261e}
+.closed-badges.tint-badges label:has(input[value="リンスインシャンプー"]){background:#ffd0e4;color:#9d174d}
+.closed-badges label:has(input:disabled){opacity:.4;cursor:not-allowed}
+#pbTypeRows .pb-type-del{width:28px!important;min-width:28px!important;height:28px;padding:0!important;font-size:16px;line-height:1;border-radius:6px;flex:0 0 auto}

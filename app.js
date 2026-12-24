@@ -1495,7 +1495,7 @@
       disability_fees: collectFeeRows("disabilityFeeRows"),
       private_bath_fees: collectFeeRows("privateBathFeeRows", "家族・貸切風呂"),
       private_bath_duration: numberValue("pbDuration"),
-      private_bath_count: (() => { const v = value("pbCount"); if (v === "") return null; return v === "0" ? "不明" : v === "11" ? "10以上" : v; })(),
+      private_bath_count: (() => { const v = value("pbCount"); if (v === "") return null; return v === "20" ? "20以上" : v; })(),
       private_bath_capacity_status: radioValue("pbCapacityStatus"),
       private_bath_capacity: numberValue("pbCapacity"),
       private_bath_types: collectPbTypes(),
@@ -4964,7 +4964,9 @@
         const m = { "日なた": ["c-yellow", "☀️ 日なた"], "一部日陰": ["c-green", "🌥️ 一部日陰"], "日陰": ["c-blue", "☁️ 日陰"] }[text];
         if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
       }
-      if (/ドライヤー持ち込み/.test(lab)) {
+      if (/シャンプー・コンディショナー/.test(lab) && SHAMPOO_CHIPS[text]) {
+        sp[0] = SHAMPOO_CHIPS[text][0]; sp[1] = SHAMPOO_CHIPS[text][1]; cls = sp[0];
+      } else if (/ドライヤー持ち込み/.test(lab)) {
         const m = { "可能": ["c-blue", "🙆🏻‍♀️ 可能"], "禁止": ["c-red", "🙅🏻‍♀️ 禁止"] }[text];
         if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
       } else if (/^🪙 利用料金/.test(lab)) {
@@ -5111,6 +5113,48 @@
     return `<span class="usage-chip u-unknown">🤷🏻‍♀️ 不明</span>`;
   }
 
+  const SHAMPOO_CHIPS = {
+    "シャンプーのみ": ["c-sky", "シャンプーのみ"], "コンディショナーのみ": ["c-green", "コンディショナーのみ"],
+    "両方別々に設置": ["c-orange", "🙆🏻‍♀️ 両方別々に設置"], "両方なし": ["c-red", "🙅🏻‍♀️ 両方なし"], "リンスインシャンプー": ["c-pink", "リンスインシャンプー"]
+  };
+  function shampooChipHtml(v) {
+    const m = SHAMPOO_CHIPS[v];
+    return m ? `<span class="usage-chip ${m[0]}">${escapeHtml(m[1])}</span>` : triChipHtml(v);
+  }
+  document.addEventListener("change", (ev) => {
+    const t = ev.target;
+    if (t && t.name === "pbCapacityStatus") {
+      $("pbCapacityWrap")?.classList.toggle("hidden", t.value !== "人数あり");
+      refreshWheelFields();
+    }
+    if (t && t.type === "checkbox" && t.name && EXCL_RE.test(t.name) && t.checked && (t.value === "不明" || t.value === "なし")) {
+      document.querySelectorAll(`input[name="${t.name}"]`).forEach((b) => { if (b !== t) b.checked = false; });
+      const oc = $(`${t.name}OtherCheck`);
+      if (oc) { oc.checked = false; $(`${t.name}Other`)?.classList.add("hidden"); }
+    }
+    if (t && t.type === "checkbox" && t.name && EXCL_RE.test(t.name) && t.checked && t.value !== "不明" && t.value !== "なし") {
+      document.querySelectorAll(`input[name="${t.name}"]`).forEach((b) => { if (b.value === "不明" || b.value === "なし") b.checked = false; });
+    }
+    if (t && t.name && EXCL_RE.test(t.name)) syncExclusive(t.name);
+    if (t && t.id && /OtherCheck$/.test(t.id) && EXCL_RE.test(t.id.replace(/OtherCheck$/, ""))) syncExclusive(t.id.replace(/OtherCheck$/, ""));
+  });
+  const EXCL_RE = /^(male|female)(LockerKeyType|LockerWristbandType|LockerWristbandUse|LockerSize|ShoeboxType|ShoeboxKeyType)$/;
+  function syncExclusive(name) {
+    const boxes = [...document.querySelectorAll(`input[name="${name}"]`)];
+    const lock = boxes.find((b) => b.checked && (b.value === "不明" || b.value === "なし"));
+    boxes.forEach((b) => { b.disabled = !!lock && b !== lock; });
+    const oc = $(`${name}OtherCheck`);
+    if (oc) oc.disabled = !!lock;
+    // 「不明」「なし」以外を選んだら、「不明」「なし」は外す
+    if (!lock) {
+      const other = boxes.some((b) => b.checked) || (oc && oc.checked);
+      boxes.forEach((b) => { if (b.value === "不明" || b.value === "なし") b.disabled = false; });
+      void other;
+    }
+  }
+  function syncAllExclusive() {
+    ["male", "female"].forEach((g) => ["LockerKeyType", "LockerWristbandType", "LockerWristbandUse", "LockerSize", "ShoeboxType", "ShoeboxKeyType"].forEach((n) => syncExclusive(g + n)));
+  }
   function addPbType(data = {}) {
     const box = $("pbTypeRows");
     if (!box) return;
@@ -5128,13 +5172,13 @@
       <div class="pb-type-head"><b>♨️ 浴場の種類</b><button type="button" class="remove-rental pb-type-del" aria-label="この種類を削除">×</button></div>
       <label class="compact-top">名称・部屋名（任意）<input type="text" class="pb-name" maxlength="30" placeholder="例：檜風呂の部屋／全部屋共通" value="${escapeHtml(data.name || "")}"></label>
       <p class="field-title">♨️ 浴槽の形状</p>
-      <div class="checks">${checks("pb-shape", PB_SHAPES, shapes)}</div>
+      <div class="checks closed-badges">${checks("pb-shape", PB_SHAPES, shapes)}</div>
       <input type="text" class="pb-shape-other compact-top" placeholder="その他の形状（任意）" value="${escapeHtml(otherShape)}">
       <p class="field-title">🛀 浴槽の機能・種類</p>
-      <div class="checks">${checks("pb-func", PB_FUNCS, funcs)}</div>
+      <div class="checks closed-badges">${checks("pb-func", PB_FUNCS, funcs)}</div>
       <input type="text" class="pb-func-other compact-top" placeholder="その他の機能・種類（任意）" value="${escapeHtml(otherFunc)}">
       <p class="field-title">🌊 壁画・装飾</p>
-      <div class="checks">${["不明", "あり", "なし"].map((v) => `<label><input type="radio" class="pb-mural" name="pbMural${id}" value="${v}"${v === mural ? " checked" : ""}>${v}</label>`).join("")}</div>
+      <div class="checks closed-badges">${["不明", "あり", "なし"].map((v) => `<label><input type="radio" class="pb-mural" name="pbMural${id}" value="${v}"${v === mural ? " checked" : ""}>${v}</label>`).join("")}</div>
       <input type="text" class="pb-mural-note compact-top" placeholder="壁画・装飾の内容（任意）" value="${escapeHtml(data.mural_note || "")}">`;
     box.appendChild(el);
   }
@@ -5274,7 +5318,7 @@
   function populatePrivateBath(item) {
     setValue("pbDuration", item.private_bath_duration);
     const cnt = item.private_bath_count;
-    setValue("pbCount", cnt == null || cnt === "" ? "" : cnt === "不明" ? "0" : cnt === "10以上" ? "11" : cnt);
+    setValue("pbCount", cnt == null || cnt === "" || cnt === "不明" ? "" : cnt === "20以上" ? "20" : cnt === "10以上" ? "10" : cnt);
     setRadioValue("pbCapacityStatus", item.private_bath_capacity_status);
     setValue("pbCapacity", item.private_bath_capacity);
     $("pbCapacityWrap")?.classList.toggle("hidden", item.private_bath_capacity_status !== "人数あり");
@@ -5304,9 +5348,9 @@
 
   function renderPrivateBathDetail(item) {
     const cnt = item.private_bath_count;
-    const cntText = cnt == null || cnt === "" || cnt === "不明" ? "" : cnt === "10以上" ? "10個以上" : `${cnt}個`;
+    const cntText = cnt == null || cnt === "" || cnt === "不明" ? "" : /以上$/.test(cnt) ? `${String(cnt).replace("以上", "")}個以上` : `${cnt}個`;
     const capText = item.private_bath_capacity_status === "人数あり" && item.private_bath_capacity != null
-      ? `${item.private_bath_capacity}人`
+      ? (Number(item.private_bath_capacity) >= 10 ? "10人以上" : `${item.private_bath_capacity}人`)
       : item.private_bath_capacity_status && item.private_bath_capacity_status !== "不明" ? item.private_bath_capacity_status : "";
     const types = Array.isArray(item.private_bath_types) && item.private_bath_types.length ? item.private_bath_types : [{}];
     const typeHtml = types.map((t, i) => {
@@ -5321,7 +5365,7 @@
     return `
       ${detailRowT("⏱ 時間", item.private_bath_duration != null && item.private_bath_duration !== "" ? `${item.private_bath_duration}分` : "")}
       ${detailRowT("🔢 貸切風呂の個数", cntText)}
-      ${detailRowT("👤 定員", capText)}
+      ${detailRow("👤 定員", capText ? `<span class="badge">${escapeHtml(capText)}</span>` : "")}
       ${typeHtml}
       ${detailRow("🚿 シャワーの種類", detailTags(item.private_bath_shower_type))}
       ${detailRow("🚰 吐水口・カラン", triChipHtml(item.private_bath_faucet))}
@@ -5329,7 +5373,7 @@
       ${detailRow("🛀 手すり", triChipHtml(item.private_bath_handrail))}
       ${detailRow("🚽 個室内のトイレ", triChipHtml(item.private_bath_toilet))}
       ${detailSubhead("🧴 アメニティ一覧")}
-      ${PB_AMENITIES.map((label, i) => detailRow(label, i === 0 && am[label] && am[label] !== "不明" ? `<span class="badge">${escapeHtml(am[label])}</span>` : triChipHtml(am[label]))).join("")}
+      ${PB_AMENITIES.map((label, i) => detailRow(label, i === 0 ? shampooChipHtml(am[label]) : triChipHtml(am[label]))).join("")}
       <div class="detail-gap"></div>
       ${item.private_bath_note ? detailRow("📝 その他 特記事項", escapeHtml(item.private_bath_note)) : ""}${noteImgs(item, "private_bath_note")}
     `;
@@ -6953,13 +6997,13 @@
             ${detailField("🔐 ロッカー数", item.locker_count_male)}
           </div>
           <p class="field-subtitle">🔐 ロッカーキーの仕組み</p>
-          ${detailTags(item.locker_key_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.locker_key_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">⌚️ リストバンドの種類</p>
-          ${detailTags(item.locker_wristband_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.locker_wristband_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">⌚️ リストバンド用途</p>
-          ${detailTags(item.locker_wristband_use_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.locker_wristband_use_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🔐 ロッカーの大きさ</p>
-          ${detailTags(item.locker_size_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.locker_size_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-gap"></div>
           <div class="detail-grid">
             ${detailField("🔐 ロッカー内の仕切り・2段タイプ", item.locker_divider_male)}
@@ -6980,9 +7024,9 @@
             ${detailField("🪙 利用料金", item.shoebox_fee_male)}
           </div>
           <p class="field-subtitle">👟 靴箱の仕組み</p>
-          ${detailTags(item.shoebox_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.shoebox_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🔐 靴箱の鍵の仕組み</p>
-          ${detailTags(item.shoebox_key_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.shoebox_key_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${noteBlock(item, "shoebox_note_male")}
         </section>
         <section class="detail-section" data-tab="locker-female">
@@ -6991,13 +7035,13 @@
             ${detailField("🔐 ロッカー数", item.locker_count_female)}
           </div>
           <p class="field-subtitle">🔐 ロッカーキーの仕組み</p>
-          ${detailTags(item.locker_key_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.locker_key_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">⌚️ リストバンドの種類</p>
-          ${detailTags(item.locker_wristband_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.locker_wristband_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">⌚️ リストバンド用途</p>
-          ${detailTags(item.locker_wristband_use_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.locker_wristband_use_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🔐 ロッカーの大きさ</p>
-          ${detailTags(item.locker_size_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.locker_size_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-gap"></div>
           <div class="detail-grid">
             ${detailField("🔐 ロッカー内の仕切り・2段タイプ", item.locker_divider_female)}
@@ -7018,9 +7062,9 @@
             ${detailField("🪙 利用料金", item.shoebox_fee_female)}
           </div>
           <p class="field-subtitle">👟 靴箱の仕組み</p>
-          ${detailTags(item.shoebox_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.shoebox_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🔐 靴箱の鍵の仕組み</p>
-          ${detailTags(item.shoebox_key_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.shoebox_key_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${noteBlock(item, "shoebox_note_female")}
         </section>`}
 
@@ -9864,7 +9908,9 @@
     femaleDryerFeeSec: { min: 30, max: 1800, step: 30, fmt: dryerSecText, title: "ドライヤーの時間（30秒刻み）", def: 180 },
     maleDryerFeeYen: { min: 10, max: 1000, step: 10, fmt: (n) => `${n}円`, title: "ドライヤーの料金（10円刻み）", def: 100 },
     femaleDryerFeeYen: { min: 10, max: 1000, step: 10, fmt: (n) => `${n}円`, title: "ドライヤーの料金（10円刻み）", def: 100 },
-    pbCount: { min: 0, max: 11, itemFormat: "{n}個", format: "{n}個", title: "貸切風呂の個数", def: 1, labelMap: { 0: "不明", 11: "10個以上" } },
+    pbCount: { min: 1, max: 20, itemFormat: "{n}個", format: "{n}個", title: "貸切風呂の個数", def: 1, labelMap: { 20: "20個以上" } },
+    pbDuration: { min: 5, max: 100, step: 5, itemFormat: "{n}分", format: "{n}分", title: "時間（5分刻み）", def: 60 },
+    pbCapacity: { min: 1, max: 10, itemFormat: "{n}人", format: "{n}人", title: "家族風呂・貸切風呂の定員", def: 4, labelMap: { 10: "10人以上" } },
     childBoyAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "男児の年齢制限（歳以下）", def: 12 },
     childGirlAgeLimit: { min: 0, max: 18, itemFormat: "{n}歳", format: "{n}歳以下", title: "女児の年齢制限（歳以下）", def: 12 },
     childBoyGradeLimit: { min: 1, max: 6, itemFormat: "{n}年生", format: "小学{n}年生まで", title: "男児（小学〇年生まで）", def: 6 },
@@ -10255,6 +10301,7 @@
 
   // ボタンの表示（「2024年5月12日」「小学3年生まで」など）を、入力欄の値に合わせて更新する
   function refreshWheelFields() {
+    syncAllExclusive();
     document.querySelectorAll(".date-wheel-field").forEach((field) => {
       const p = field.dataset.datePrefix;
       const y = $(`${p}Year`)?.value, m = $(`${p}Month`)?.value, d = $(`${p}Day`)?.value;

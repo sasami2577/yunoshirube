@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261224a">
+<link rel="stylesheet" href="styles.css?v=20261224b">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.60</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.61</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -2758,12 +2758,12 @@
 
 <div class="frame-box fb-yellow">
 <p class="frame-title">浴場内のアメニティ</p>
-<fieldset class="full"><legend>🧴 シャンプー・コンディショナー</legend><div class="checks closed-badges">
+<fieldset class="full"><legend>🧴 シャンプー・コンディショナー</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="maleShampooConditioner" value="不明" checked>不明</label>
 <label><input type="radio" name="maleShampooConditioner" value="シャンプーのみ">シャンプーのみ</label>
 <label><input type="radio" name="maleShampooConditioner" value="コンディショナーのみ">コンディショナーのみ</label>
-<label><input type="radio" name="maleShampooConditioner" value="両方別々に設置">両方別々に設置</label>
-<label><input type="radio" name="maleShampooConditioner" value="両方なし">両方なし</label>
+<label><input type="radio" name="maleShampooConditioner" value="両方別々に設置">🙆🏻‍♀️ 両方別々に設置</label>
+<label><input type="radio" name="maleShampooConditioner" value="両方なし">🙅🏻‍♀️ 両方なし</label>
 <label><input type="radio" name="maleShampooConditioner" value="リンスインシャンプー">リンスインシャンプー</label>
 </div></fieldset>
 
@@ -3026,12 +3026,12 @@
 
 <div class="frame-box fb-yellow">
 <p class="frame-title">浴場内のアメニティ</p>
-<fieldset class="full"><legend>🧴 シャンプー・コンディショナー</legend><div class="checks closed-badges">
+<fieldset class="full"><legend>🧴 シャンプー・コンディショナー</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="femaleShampooConditioner" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleShampooConditioner" value="シャンプーのみ">シャンプーのみ</label>
 <label><input type="radio" name="femaleShampooConditioner" value="コンディショナーのみ">コンディショナーのみ</label>
-<label><input type="radio" name="femaleShampooConditioner" value="両方別々に設置">両方別々に設置</label>
-<label><input type="radio" name="femaleShampooConditioner" value="両方なし">両方なし</label>
+<label><input type="radio" name="femaleShampooConditioner" value="両方別々に設置">🙆🏻‍♀️ 両方別々に設置</label>
+<label><input type="radio" name="femaleShampooConditioner" value="両方なし">🙅🏻‍♀️ 両方なし</label>
 <label><input type="radio" name="femaleShampooConditioner" value="リンスインシャンプー">リンスインシャンプー</label>
 </div></fieldset>
 
@@ -3277,6 +3277,7 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>🔐 ロッカーの大きさ</legend><div class="checks closed-badges">
+<label><input type="checkbox" name="maleLockerSize" value="不明">不明</label>
 <label><input type="checkbox" name="maleLockerSize" value="正方形タイプ">正方形タイプ</label>
 <label><input type="checkbox" name="maleLockerSize" value="縦長タイプ">縦長タイプ</label>
 <label><input type="checkbox" name="maleLockerSize" value="通常型タイプ">通常型タイプ</label>
@@ -3492,6 +3493,7 @@
 </fieldset>
 
 <fieldset class="full compact-top"><legend>🔐 ロッカーの大きさ</legend><div class="checks closed-badges">
+<label><input type="checkbox" name="femaleLockerSize" value="不明">不明</label>
 <label><input type="checkbox" name="femaleLockerSize" value="正方形タイプ">正方形タイプ</label>
 <label><input type="checkbox" name="femaleLockerSize" value="縦長タイプ">縦長タイプ</label>
 <label><input type="checkbox" name="femaleLockerSize" value="通常型タイプ">通常型タイプ</label>
@@ -3554,18 +3556,20 @@
 <section class="form-section" data-tab="private"><h3>👨‍👩‍👦 家族・貸切風呂</h3>
 <p class="note-inline">※料金は「料金・決済方法」タブの「👨‍👩‍👦 家族・貸切風呂料金」に入力してください</p>
 
-<label class="compact-top">⏱ 時間（分）<input id="pbDuration" type="number" min="0" placeholder="例：45"></label>
+<div class="compact-top"><p class="field-title">⏱ 時間（分）</p>
+<button type="button" class="date-wheel-btn is-empty" data-number-id="pbDuration">選択してください</button><input id="pbDuration" type="number" class="hidden" style="display:none" min="0"></div>
 
 <div class="compact-top"><p class="field-title">🔢 貸切風呂の個数</p>
 <button type="button" class="date-wheel-btn is-empty" data-number-id="pbCount">選択してください</button><input id="pbCount" type="number" class="hidden" style="display:none" min="0"></div>
 
 <p class="field-title compact-top">👤 家族風呂・貸切風呂の定員</p>
-<div class="checks">
+<div class="checks closed-badges">
 <label><input type="radio" name="pbCapacityStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="pbCapacityStatus" value="人数あり">人数を指定</label>
 <label><input type="radio" name="pbCapacityStatus" value="定員なし">定員なし</label>
 </div>
-<label class="hidden compact-top" id="pbCapacityWrap">定員（人）<input id="pbCapacity" type="number" min="0"></label>
+<div class="hidden compact-top" id="pbCapacityWrap"><p class="field-title">定員（人）</p>
+<button type="button" class="date-wheel-btn is-empty" data-number-id="pbCapacity">選択してください</button><input id="pbCapacity" type="number" class="hidden" style="display:none" min="0"></div>
 
 <fieldset class="full compact-top"><legend>♨️ 浴場の種類ごとの浴槽情報</legend>
 <p class="note-inline">※形状・機能・壁画が浴場（部屋）の種類ごとに違う場合は「＋ 浴場の種類を追加」で、種類ごとに入力できます。全部同じなら1つだけ入力してください。</p>
@@ -3573,7 +3577,7 @@
 <button type="button" id="addPbType" class="secondary">＋ 浴場の種類を追加</button>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🚿 シャワーの種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🚿 シャワーの種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="pbShowerType" value="押すタイプ">押すタイプ</label>
 <label><input type="checkbox" name="pbShowerType" value="レバータイプ">レバータイプ</label>
 <label><input type="checkbox" name="pbShowerType" value="不明">不明</label>
@@ -3612,12 +3616,12 @@
 
 <fieldset class="full compact-top"><legend>🧴 アメニティ一覧</legend>
 <p class="field-title">🧴 シャンプー・コンディショナー</p>
-<div class="checks">
+<div class="checks closed-badges tint-badges">
 <label><input type="radio" name="pbAmenity0" value="不明" checked>不明</label>
 <label><input type="radio" name="pbAmenity0" value="シャンプーのみ">シャンプーのみ</label>
 <label><input type="radio" name="pbAmenity0" value="コンディショナーのみ">コンディショナーのみ</label>
-<label><input type="radio" name="pbAmenity0" value="両方別々に設置">両方別々に設置</label>
-<label><input type="radio" name="pbAmenity0" value="両方なし">両方なし</label>
+<label><input type="radio" name="pbAmenity0" value="両方別々に設置">🙆🏻‍♀️ 両方別々に設置</label>
+<label><input type="radio" name="pbAmenity0" value="両方なし">🙅🏻‍♀️ 両方なし</label>
 <label><input type="radio" name="pbAmenity0" value="リンスインシャンプー">リンスインシャンプー</label>
 </div>
 <p class="field-title">🧴 ボディソープ</p>
@@ -4573,7 +4577,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261224a"></script>
+<script src="app.js?v=20261224b"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
