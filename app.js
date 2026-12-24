@@ -2739,14 +2739,14 @@
     if (!Array.isArray(list)) return "";
     return list
       .filter((w) => w && (w.open || w.close))
-      .map((w) => `${ft(w.open) || "?"}〜${ft(w.close) || "?"}${loLabel && w.lastEntry ? `（${loLabel}${ft(w.lastEntry)}）` : ""}`)
+      .map((w) => `${ft(w.open) || "?"} 〜 ${ft(w.close) || "?"}${loLabel && w.lastEntry ? `（${loLabel}${ft(w.lastEntry)}）` : ""}`)
       .join("　");
   }
 
   // 休止時間の表示用（例：「12:00〜14:00」）
   function pauseRangeText(start, end) {
     if (!start && !end) return "";
-    return `${ft(start) || "?"}〜${ft(end) || "?"}`;
+    return `${ft(start) || "?"} 〜 ${ft(end) || "?"}`;
   }
 
   function updateConditionalGroups() {
@@ -4783,14 +4783,14 @@
         const hoursText = item.is_24_hours
           ? "24時間営業"
           : item.open_time || item.close_time
-          ? `${ft(item.open_time) || "?"}〜${ft(item.close_time) || "?"}`
+          ? `${ft(item.open_time) || "?"} 〜 ${ft(item.close_time) || "?"}`
           : "";
 
         const closedDaysText = getClosedDayTags(item).join("・");
 
         const morningBathHoursText =
           item.morning_bath_open_time || item.morning_bath_close_time
-            ? `${ft(item.morning_bath_open_time) || "?"}〜${ft(item.morning_bath_close_time) || "?"}`
+            ? `${ft(item.morning_bath_open_time) || "?"} 〜 ${ft(item.morning_bath_close_time) || "?"}`
             : "";
 
         const categoryTags = Object.keys(CATEGORY_TAG_EMOJIS).filter((cat) => {
@@ -5387,7 +5387,7 @@
       return detailRow(`🛏 ${escapeHtml(r.name || "客室")}`, `<span style="white-space:nowrap">${parts.join("　")}</span>`);
     }).join("");
     const ci = item.accommodation_checkin_start || item.accommodation_checkin_end
-      ? `${ft(item.accommodation_checkin_start) || "?"}〜${ft(item.accommodation_checkin_end) || ""}` : "";
+      ? `${ft(item.accommodation_checkin_start) || "?"} 〜 ${ft(item.accommodation_checkin_end) || ""}` : "";
     const co = item.accommodation_checkout ? ft(item.accommodation_checkout) : "";
     const links = [
       [item.website, "公式サイト"],
@@ -5683,16 +5683,21 @@
   function detailTags2(list, wideLen = 0, opts = {}) {
     if (!Array.isArray(list) || !list.length) return "";
     const wideSet = ["フィンランド式サウナ（ロウリュ）", "施錠なし（カゴ・棚）", ...(opts.wide || [])];
-    const wide = list.map((v) => wideSet.includes(v) || (wideLen && String(v).length >= wideLen));
+    let wide = list.map((v) => wideSet.includes(v) || (wideLen && String(v).length >= wideLen));
+    // 指定された2項目が両方あるときは、まとめて1行（右詰め）にする
+    const pair = opts.pair && opts.pair.every((p) => list.includes(p)) ? opts.pair : null;
+    if (pair) { list = [...list.filter((v) => !pair.includes(v)), ...pair]; wide = list.map((v, i) => i >= list.length - 2 ? false : (wideSet.includes(v) || (wideLen && String(v).length >= wideLen))); }
     // 1行に1個だけ残るバッジは、右列に寄せて他とそろえる
     const solo = list.map(() => false);
     let col = 0;
+    // 先頭に2項目分の幅を確保するため、ペアの手前で列をそろえる
     wide.forEach((w, i) => {
+      if (pair && i === list.length - 2 && col === 1) solo[i - 1] = true, col = 0;
       if (w) { if (col === 1) solo[i - 1] = true; col = 0; }
       else col = (col + 1) % 2;
     });
     if (col === 1) solo[list.length - 1] = true;
-    return `<div class="detail-tags tags-2">${list.map((v, i) => `<span class="badge${wide[i] ? " badge-wide" : ""}${solo[i] ? " badge-solo" : ""}${opts.nowrap ? " badge-nw" : ""}">${escapeHtml(v)}</span>`).join("")}</div>`;
+    return `<div class="detail-tags tags-2">${list.map((v, i) => `<span class="badge${wide[i] ? " badge-wide" : ""}${solo[i] ? " badge-solo" : ""}${pair && i >= list.length - 2 ? " badge-pair" : ""}${opts.nowrap ? " badge-nw" : ""}">${escapeHtml(v)}</span>`).join("")}</div>`;
   }
   function detailTags(list, cls = "") {
     if (!Array.isArray(list) || !list.length) return "";
@@ -6076,7 +6081,7 @@
     const hours = item.is_24_hours
       ? "24時間営業"
       : item.open_time || item.close_time
-      ? `${ft(item.open_time) || ""}${item.open_time || item.close_time ? "〜" : ""}${ft(item.close_time) || ""}`
+      ? `${ft(item.open_time) || ""}${item.open_time || item.close_time ? " 〜 " : ""}${ft(item.close_time) || ""}`
       : "";
 
     const links = [
@@ -6190,7 +6195,7 @@
           ${
             hoursSectionEnabled(item, "weekday") && item.weekday_hours_overrides && Object.keys(item.weekday_hours_overrides).length
               ? `${Object.entries(item.weekday_hours_overrides)
-                  .map(([day, t]) => `🗓 ${escapeHtml(day === "祝" ? "祝日" : (Array.isArray(t.nth) && t.nth.length ? `毎月${[...t.nth].map(Number).sort((x, y) => (x === -1 ? 9 : x) - (y === -1 ? 9 : y)).map((n) => (n === -1 ? "最終" : `第${n}`)).join("・")}${day}曜日` : `${day}曜日`))}：${escapeHtml(ft(t.open) || "?")}〜${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
+                  .map(([day, t]) => `🗓 ${escapeHtml(day === "祝" ? "祝日" : (Array.isArray(t.nth) && t.nth.length ? `毎月${[...t.nth].map(Number).sort((x, y) => (x === -1 ? 9 : x) - (y === -1 ? 9 : y)).map((n) => (n === -1 ? "最終" : `第${n}`)).join("・")}${day}曜日` : `${day}曜日`))}：${escapeHtml(ft(t.open) || "?")} 〜 ${escapeHtml(ft(t.close) || "?")}${t.lastEntry ? `（最終受付${escapeHtml(ft(t.lastEntry))}）` : ""}`)
                   .map((r) => detailRowFromText(r, "hours-d hours-w"))
                   .join("")}`
               : ""
@@ -6211,26 +6216,26 @@
                     .filter((w) => w.open || w.close)
                     .map((w) => {
                       const rowDays = Array.isArray(w.days) && w.days.length ? w.days : parentDays;
-                      return `${icon} ${label}：${escapeHtml(daysSuffix(rowDays))}${escapeHtml(ft(w.open) || "?")}〜${escapeHtml(ft(w.close) || "?")}${lastEntrySuffix(w.lastEntry)}`;
+                      return `${icon} ${label}：${escapeHtml(daysSuffix(rowDays))}${escapeHtml(ft(w.open) || "?")} 〜 ${escapeHtml(ft(w.close) || "?")}${lastEntrySuffix(w.lastEntry)}`;
                     })
                 : [];
 
             const rows = [
               ...(hoursSectionEnabled(item, "overnight") ? [
               item.overnight_open_time || item.overnight_close_time
-                ? `🛌 宿泊者限定：${escapeHtml(daysSuffix(item.overnight_days))}${escapeHtml(ft(item.overnight_open_time) || "?")}〜${escapeHtml(ft(item.overnight_close_time) || "?")}${lastEntrySuffix(item.overnight_last_entry)}`
+                ? `🛌 宿泊者限定：${escapeHtml(daysSuffix(item.overnight_days))}${escapeHtml(ft(item.overnight_open_time) || "?")} 〜 ${escapeHtml(ft(item.overnight_close_time) || "?")}${lastEntrySuffix(item.overnight_last_entry)}`
                 : null,
               ...additionalRows("🛌", "宿泊者限定", item.overnight_days, item.overnight_additional_hours)
               ] : []),
               ...(hoursSectionEnabled(item, "morning") ? [
               item.morning_bath_open_time || item.morning_bath_close_time
-                ? `🌅 朝風呂：${escapeHtml(daysSuffix(item.morning_bath_days))}${escapeHtml(ft(item.morning_bath_open_time) || "?")}〜${escapeHtml(ft(item.morning_bath_close_time) || "?")}${lastEntrySuffix(item.morning_bath_last_entry)}`
+                ? `🌅 朝風呂：${escapeHtml(daysSuffix(item.morning_bath_days))}${escapeHtml(ft(item.morning_bath_open_time) || "?")} 〜 ${escapeHtml(ft(item.morning_bath_close_time) || "?")}${lastEntrySuffix(item.morning_bath_last_entry)}`
                 : null,
               ...additionalRows("🌅", "朝風呂", item.morning_bath_days, item.morning_bath_additional_hours)
               ] : []),
               ...(hoursSectionEnabled(item, "other") ? [
               item.other_hours_open_time || item.other_hours_close_time
-                ? `🕒 ${escapeHtml(item.other_hours_label || "その他の営業時間")}：${escapeHtml(daysSuffix(item.other_hours_days))}${escapeHtml(ft(item.other_hours_open_time) || "?")}〜${escapeHtml(ft(item.other_hours_close_time) || "?")}${lastEntrySuffix(item.other_hours_last_entry)}`
+                ? `🕒 ${escapeHtml(item.other_hours_label || "その他の営業時間")}：${escapeHtml(daysSuffix(item.other_hours_days))}${escapeHtml(ft(item.other_hours_open_time) || "?")} 〜 ${escapeHtml(ft(item.other_hours_close_time) || "?")}${lastEntrySuffix(item.other_hours_last_entry)}`
                 : null,
               ...additionalRows(
                 "🕒",
@@ -6256,7 +6261,7 @@
               if (st === "なし") return detailRow(label, "定休日なし");
               if (st !== "あり") return "";
               const a = md(s), b = md(e);
-              return detailRow(label, a && b ? `${a}〜${b}` : (a || b || "あり"));
+              return detailRow(label, a && b ? `${a} 〜 ${b}` : (a || b || "あり"));
             };
             return line("🎑 お盆期間の定休日", item.closed_obon_status, item.closed_obon_start, item.closed_obon_end)
               + line("🎍 年末年始の定休日", item.closed_newyear_status, item.closed_newyear_start, item.closed_newyear_end);
@@ -6565,25 +6570,25 @@
                   ${detailField(
                     "平日",
                     item.sauna_hours_weekday_open_male || item.sauna_hours_weekday_close_male
-                      ? `${ft(item.sauna_hours_weekday_open_male) || "?"}〜${ft(item.sauna_hours_weekday_close_male) || "?"}`
+                      ? `${ft(item.sauna_hours_weekday_open_male) || "?"} 〜 ${ft(item.sauna_hours_weekday_close_male) || "?"}`
                       : ""
                   )}
                   ${detailField(
                     "土曜日",
                     item.sauna_hours_saturday_open_male || item.sauna_hours_saturday_close_male
-                      ? `${ft(item.sauna_hours_saturday_open_male) || "?"}〜${ft(item.sauna_hours_saturday_close_male) || "?"}`
+                      ? `${ft(item.sauna_hours_saturday_open_male) || "?"} 〜 ${ft(item.sauna_hours_saturday_close_male) || "?"}`
                       : ""
                   )}
                   ${detailField(
                     "日曜日",
                     item.sauna_hours_sunday_open_male || item.sauna_hours_sunday_close_male
-                      ? `${ft(item.sauna_hours_sunday_open_male) || "?"}〜${ft(item.sauna_hours_sunday_close_male) || "?"}`
+                      ? `${ft(item.sauna_hours_sunday_open_male) || "?"} 〜 ${ft(item.sauna_hours_sunday_close_male) || "?"}`
                       : ""
                   )}
                   ${detailField(
                     "祝日",
                     item.sauna_hours_holiday_open_male || item.sauna_hours_holiday_close_male
-                      ? `${ft(item.sauna_hours_holiday_open_male) || "?"}〜${ft(item.sauna_hours_holiday_close_male) || "?"}`
+                      ? `${ft(item.sauna_hours_holiday_open_male) || "?"} 〜 ${ft(item.sauna_hours_holiday_close_male) || "?"}`
                       : ""
                   )}
                 </div>
@@ -6790,25 +6795,25 @@
                   ${detailField(
                     "平日",
                     item.sauna_hours_weekday_open_female || item.sauna_hours_weekday_close_female
-                      ? `${ft(item.sauna_hours_weekday_open_female) || "?"}〜${ft(item.sauna_hours_weekday_close_female) || "?"}`
+                      ? `${ft(item.sauna_hours_weekday_open_female) || "?"} 〜 ${ft(item.sauna_hours_weekday_close_female) || "?"}`
                       : ""
                   )}
                   ${detailField(
                     "土曜日",
                     item.sauna_hours_saturday_open_female || item.sauna_hours_saturday_close_female
-                      ? `${ft(item.sauna_hours_saturday_open_female) || "?"}〜${ft(item.sauna_hours_saturday_close_female) || "?"}`
+                      ? `${ft(item.sauna_hours_saturday_open_female) || "?"} 〜 ${ft(item.sauna_hours_saturday_close_female) || "?"}`
                       : ""
                   )}
                   ${detailField(
                     "日曜日",
                     item.sauna_hours_sunday_open_female || item.sauna_hours_sunday_close_female
-                      ? `${ft(item.sauna_hours_sunday_open_female) || "?"}〜${ft(item.sauna_hours_sunday_close_female) || "?"}`
+                      ? `${ft(item.sauna_hours_sunday_open_female) || "?"} 〜 ${ft(item.sauna_hours_sunday_close_female) || "?"}`
                       : ""
                   )}
                   ${detailField(
                     "祝日",
                     item.sauna_hours_holiday_open_female || item.sauna_hours_holiday_close_female
-                      ? `${ft(item.sauna_hours_holiday_open_female) || "?"}〜${ft(item.sauna_hours_holiday_close_female) || "?"}`
+                      ? `${ft(item.sauna_hours_holiday_open_female) || "?"} 〜 ${ft(item.sauna_hours_holiday_close_female) || "?"}`
                       : ""
                   )}
                 </div>
@@ -7251,8 +7256,7 @@
           ${
             item.restaurant_hours_type === "営業時間あり"
               ? `<div class="detail-grid">
-                  ${detailField("開店時間", ft(item.restaurant_open_time))}
-                  ${detailField("閉店時間", ft(item.restaurant_close_time))}
+                  ${detailField("営業時間", `${ft(item.restaurant_open_time) || "?"} 〜 ${ft(item.restaurant_close_time) || "?"}`)}
                   ${detailField("ラストオーダー", item.restaurant_last_order)}
                 </div>`
               : ""
@@ -7260,7 +7264,7 @@
           ${additionalHoursText(item.restaurant_additional_hours, "ラストオーダー ") ? detailRow("🕒 追加の営業時間（お食事処）", `<span class="fee-txt add-hours">${escapeHtml(additionalHoursText(item.restaurant_additional_hours, "ラストオーダー "))}</span>`) : ""}
           ${detailRow("💴 決済方法（お食事処）", detailTags2(item.restaurant_payment, 0, { nowrap: true }), "pay-row")}
           <p class="field-subtitle">🍺 その他の情報</p>
-          ${detailTags2(item.restaurant_other_info, 7) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.restaurant_other_info, 7, { pair: ["座席あり", "個室・座敷あり"] }) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${noteBlock(item, "restaurant_note")}
           ` : ""}
           </div>
@@ -7298,8 +7302,7 @@
           ${
             item.shop_hours_type === "利用時間あり"
               ? `<div class="detail-grid">
-                  ${detailField("開店時間", ft(item.shop_hours_open))}
-                  ${detailField("閉店時間", ft(item.shop_hours_close))}
+                  ${detailField("営業時間", `${ft(item.shop_hours_open) || "?"} 〜 ${ft(item.shop_hours_close) || "?"}`)}
                 </div>`
               : ""
           }
@@ -8988,7 +8991,7 @@
     const hoursText = item.is_24_hours
       ? "24時間営業"
       : item.open_time || item.close_time
-      ? `${ft(item.open_time) || "?"}〜${ft(item.close_time) || "?"}`
+      ? `${ft(item.open_time) || "?"} 〜 ${ft(item.close_time) || "?"}`
       : "";
     const closedDaysText = getClosedDayTags(item).join("・");
     const priceParts = Array.isArray(item.bath_fees)

@@ -1265,3 +1265,14 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 .detail-tags.tags-2 .badge.badge-wide{white-space:nowrap;font-size:.75rem}
 .detail-tags.tags-2 .badge.badge-nw{white-space:nowrap}
 .detail-info-row.pay-row .dir-value{flex:1 1 auto!important}
+
+.hours-main-field{grid-column:1/-1}
+.hours-main-field .field-title{margin:0 0 4px}
+.hours-main-field .hours-time-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.hours-main-field .hours-time-line>.time-select{flex:1 1 140px;min-width:140px;margin-top:0}
+.hours-main-field .hours-time-line>span{color:#837d77;font-weight:700;padding:0 2px}
+.detail-tags.tags-2 .badge.badge-pair{white-space:nowrap}
+/* 茶色いバッジの縁どり（薄い茶色の線） */
+.detail-tags .badge:where(:not([class*="b-"])){border:1px solid #dcc7ae}
+.detail-info-row .dir-value>.badge:where(:not([class*="b-"])){border:1px solid #dcc7ae}
+.detail-tags.tags-2 .badge.badge-pair{font-size:.7rem;padding-left:4px;padding-right:4px;letter-spacing:-.02em}
