@@ -4933,7 +4933,10 @@
   // 男女で内容が同じタブは、女性側を消して「男性・女性」の表記もなくす
   function mergeCommonGender(root) {
     const strip = (s) => s.replace(/^\s*(🚹\s*男性|🚺\s*女性)\s*/, "");
-    const sig = (s) => { const cl = s.cloneNode(true); cl.querySelector("h3")?.remove(); return cl.innerHTML; };
+    // 表示される文字と画像だけで比べる（見た目用のクラスや属性の違いは無視）
+    const sig = (s) => { const cl = s.cloneNode(true); cl.querySelector("h3")?.remove(); return cl.textContent.replace(/\s+/g, " ").trim() + "|" + [...cl.querySelectorAll("img")].map((i) => i.getAttribute("src")).join(","); };
+    const diag = /[?&]diag=1/.test(location.search);
+    const diagLines = [];
     root.querySelectorAll("dt").forEach((dt) => { if (/ｼｬﾝﾌﾟｰ/.test(dt.textContent)) dt.classList.add("nowrap-label"); });
     ["facility", "sauna", "amenity", "locker"].forEach((k) => {
       const ms = [...root.querySelectorAll(`.detail-section[data-tab="${k}-male"]`)];
@@ -4941,13 +4944,32 @@
       if (!ms.length) return;
       let mm = ms;
       if (k === "locker" && ms.length > fs.length) mm = ms.filter((s) => !/靴箱/.test(s.querySelector("h3")?.textContent || ""));
-      if (mm.length !== fs.length || !mm.every((s, i) => sig(s) === sig(fs[i]))) return;
+      if (mm.length !== fs.length || !mm.every((s, i) => sig(s) === sig(fs[i]))) {
+        if (diag) {
+          diagLines.push(`【${k}】 男性${mm.length}件／女性${fs.length}件`);
+          mm.forEach((s, i) => {
+            if (!fs[i]) return;
+            const A = sig(s).split(/ (?=[^ ]*[：:])| \| /), B = sig(fs[i]).split(/ (?=[^ ]*[：:])| \| /);
+            const sa = sig(s), sb = sig(fs[i]);
+            let p = 0; while (p < sa.length && sa[p] === sb[p]) p++;
+            diagLines.push(`  最初に違う箇所\n  男性: …${sa.slice(Math.max(0, p - 25), p + 40)}\n  女性: …${sb.slice(Math.max(0, p - 25), p + 40)}`);
+            void A; void B;
+          });
+        }
+        return;
+      }
       fs.forEach((s) => s.remove());
       root.querySelector(`#detailTabBar [data-tab-target="${k}-female"]`)?.remove();
       ms.forEach((s) => { const t = s.querySelector("h3"); if (t) t.textContent = strip(t.textContent); });
       const btn = root.querySelector(`#detailTabBar [data-tab-target="${k}-male"]`);
       if (btn) btn.textContent = strip(btn.textContent);
     });
+    if (diag) {
+      const pre = document.createElement("pre");
+      pre.style.cssText = "white-space:pre-wrap;background:#fff8d6;border:1px solid #f0c93a;padding:8px;font-size:11px;margin:8px 0";
+      pre.textContent = "【診断】男女で違う箇所\n" + (diagLines.join("\n") || "（男女のタブはすべて共通として統合されています）");
+      root.prepend(pre);
+    }
   }
   function decorateTriValues(root) {
     if (!root) return;
