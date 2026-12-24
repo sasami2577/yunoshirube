@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261225b">
+<link rel="stylesheet" href="styles.css?v=20261225c">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.63</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.64</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -3768,7 +3768,8 @@
 
 <div class="hidden" id="restaurantDetailWrap">
 
-<fieldset class="full compact-top"><legend>🍴 お食事処の種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🍴 お食事処の種類</legend><div class="checks closed-badges">
+<label><input type="checkbox" name="restaurantTypes" value="不明">不明</label>
 <label><input type="checkbox" name="restaurantTypes" value="お食事処・レストラン">お食事処・レストラン</label>
 <label><input type="checkbox" name="restaurantTypes" value="食堂">食堂</label>
 <label><input type="checkbox" name="restaurantTypes" value="居酒屋">居酒屋</label>
@@ -3776,8 +3777,6 @@
 <label><input type="checkbox" name="restaurantTypes" value="軽食・売店">軽食・売店</label>
 <label><input type="checkbox" name="restaurantTypes" value="ドリンクコーナー">ドリンクコーナー</label>
 <label><input type="checkbox" name="restaurantTypes" value="フードコート">フードコート</label>
-<label><input type="checkbox" name="restaurantTypes" value="不明">不明</label>
-<label><input type="checkbox" name="restaurantTypes" value="なし">なし</label>
 <label><input type="checkbox" id="restaurantTypesOtherCheck">その他</label>
 </div>
 <textarea id="restaurantTypesOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
@@ -3785,7 +3784,7 @@
 
 <label class="full compact-top">🍜 お食事処の特徴（メニュー・名物等）<textarea id="restaurantFeature" rows="2"></textarea></label>
 
-<fieldset class="full compact-top"><legend>🕒 営業時間</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🕒 営業時間</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="restaurantHoursType" value="不明" checked>不明</label>
 <label><input type="radio" name="restaurantHoursType" value="施設の営業時間と同じ">施設の営業時間と同じ</label>
 <label><input type="radio" name="restaurantHoursType" value="営業時間あり" id="restaurantHoursTypeCustom">営業時間あり</label>
@@ -3798,7 +3797,7 @@
 </div>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>💴 決済方法（お食事処）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💴 決済方法（お食事処）</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="restaurantPayment" value="現金">現金</label>
 <label><input type="checkbox" name="restaurantPayment" value="クレジットカード">クレジットカード</label>
 <label><input type="checkbox" name="restaurantPayment" value="電子マネー">電子マネー</label>
@@ -3810,7 +3809,7 @@
 <textarea id="restaurantPaymentOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🍺 その他の情報</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🍺 その他の情報</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="restaurantOtherInfo" value="アルコール提供あり">アルコール提供あり</label>
 <label><input type="checkbox" name="restaurantOtherInfo" value="テイクアウト可能">テイクアウト可能</label>
 <label><input type="checkbox" name="restaurantOtherInfo" value="子ども向けメニューあり">子ども向けメニューあり</label>
@@ -3836,7 +3835,7 @@
 
 <div class="hidden" id="vendingMachineDetailWrap">
 
-<fieldset class="full compact-top"><legend>🥤 自動販売機の種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🥤 自動販売機の種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="vendingMachineTypes" value="ペットボトル飲料">ペットボトル飲料</label>
 <label><input type="checkbox" name="vendingMachineTypes" value="ビン飲料">ビン飲料</label>
 <label><input type="checkbox" name="vendingMachineTypes" value="アイス">アイス</label>
@@ -3846,7 +3845,7 @@
 <textarea id="vendingMachineTypesOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🥤 設置場所</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🥤 設置場所</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="vendingMachineLocation" value="更衣室内">更衣室内</label>
 <label><input type="checkbox" name="vendingMachineLocation" value="休憩施設内">休憩施設内</label>
 <label><input type="checkbox" name="vendingMachineLocation" value="ロビー">ロビー</label>
@@ -3876,7 +3875,7 @@
 
 <div class="hidden" id="shopDetailWrap">
 
-<fieldset class="full compact-top"><legend>🛍 売店コーナーの品揃え</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🛍 売店コーナーの品揃え</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="shopItems" value="入浴用品">入浴用品</label>
 <label><input type="checkbox" name="shopItems" value="サウナ用品">サウナ用品</label>
 <label><input type="checkbox" name="shopItems" value="衣類・館内着">衣類・館内着</label>
@@ -3896,7 +3895,7 @@
 <textarea id="shopItemsOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🕒 営業時間（売店）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🕒 営業時間（売店）</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="shopHoursType" value="不明" checked>不明</label>
 <label><input type="radio" name="shopHoursType" value="施設の営業時間と同じ">施設の営業時間と同じ</label>
 <label><input type="radio" name="shopHoursType" value="利用時間あり" id="shopHoursTypeCustom">利用時間あり</label>
@@ -3909,7 +3908,7 @@
 </div>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>💴 決済方法（売店）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💴 決済方法（売店）</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="shopPayment" value="現金">現金</label>
 <label><input type="checkbox" name="shopPayment" value="クレジットカード">クレジットカード</label>
 <label><input type="checkbox" name="shopPayment" value="電子マネー">電子マネー</label>
@@ -3926,7 +3925,7 @@
 <label><input type="radio" name="convenienceStoreStatus" value="なし">なし</label>
 </div>
 <p class="field-title compact-top">🕒 営業時間</p>
-<div class="checks">
+<div class="checks closed-badges tint-badges">
 <label><input type="radio" name="convenienceStoreHoursType" value="不明" checked>不明</label>
 <label><input type="radio" name="convenienceStoreHoursType" value="24時間営業">24時間営業</label>
 <label><input type="radio" name="convenienceStoreHoursType" value="施設の営業時間と同じ">施設の営業時間と同じ</label>
@@ -4570,7 +4569,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261225b"></script>
+<script src="app.js?v=20261225c"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

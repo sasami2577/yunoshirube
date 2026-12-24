@@ -1232,3 +1232,19 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 
 .detail-item dt.nowrap-label{white-space:nowrap;flex:0 0 auto}
 .nowrap-label~dd .usage-chip{white-space:normal;font-size:.72rem}
+
+/* Ver.1.64 */
+.closed-badges.tint-badges label:has(input[value="24時間営業"]){background:#fff0b3;color:#8a6a00}
+.closed-badges.tint-badges label:has(input[value="施設の営業時間と同じ"]){background:#dbeafe;color:#1d4ed8}
+.closed-badges.tint-badges label:has(input[value="営業時間あり"]){background:#ffd6d2;color:#b3261e}
+/* お食事処・売店・コンビニの時間帯は、通常の営業時間と同じ大きさにする */
+#restaurantAdditionalHoursRows .hours-range-row,#shopAdditionalHoursRows .hours-range-row,#convenienceStoreHoursRows .hours-range-row{font-size:1rem!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;width:100%}
+#restaurantAdditionalHoursRows .hours-time-line,#shopAdditionalHoursRows .hours-time-line,#convenienceStoreHoursRows .hours-time-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%}
+#restaurantAdditionalHoursRows .time-select,#shopAdditionalHoursRows .time-select,#convenienceStoreHoursRows .time-select{flex:1 1 140px;min-width:140px}
+#restaurantAdditionalHoursRows .time-select select,#shopAdditionalHoursRows .time-select select,#convenienceStoreHoursRows .time-select select{font-size:16px;padding:11px 8px;width:100%}
+
+.add-hours{display:block;text-align:right;line-height:1.5}
+#restaurantAdditionalHoursRows .time-select,#shopAdditionalHoursRows .time-select,#convenienceStoreHoursRows .time-select{flex:1 1 100%}
+#restaurantAdditionalHoursRows .hours-time-line>span:not(.next-day-check),#shopAdditionalHoursRows .hours-time-line>span:not(.next-day-check),#convenienceStoreHoursRows .hours-time-line>span:not(.next-day-check){flex:1 1 100%;text-align:center}
+#restaurantAdditionalHoursRows .hours-last-entry-label,#shopAdditionalHoursRows .hours-last-entry-label{text-align:left!important;font-weight:700}
+#restaurantAdditionalHoursRows .remove-rental,#shopAdditionalHoursRows .remove-rental,#convenienceStoreHoursRows .remove-rental{flex:1 1 100%}

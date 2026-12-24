@@ -894,7 +894,7 @@
     containerId,
     open = "",
     close = "",
-    { focus = true, lastEntry = null, withLastEntry = false, withDays = false, days = [] } = {}
+    { focus = true, lastEntry = null, withLastEntry = false, withDays = false, days = [], lastLabel = "最終受付" } = {}
   ) {
     const rows = $(containerId);
     if (!rows) return;
@@ -929,7 +929,7 @@
         <div class="time-select"><select class="hours-close-hour">${hourOptions}</select><span>:</span><select class="hours-close-minute">${minuteOptions}</select><span class="next-day-check"><input type="checkbox" class="hours-close-next" aria-label="翌日（日付をまたぐ）"><span>翌</span></span></div>
         ${
           withLastEntry
-            ? `<span class="hours-last-entry-label">最終受付</span><div class="time-select"><select class="hours-last-entry-hour">${hourOptions}</select><span>:</span><select class="hours-last-entry-minute">${minuteOptions}</select><span class="next-day-check"><input type="checkbox" class="hours-last-next" aria-label="翌日（日付をまたぐ）"><span>翌</span></span></div>`
+            ? `<span class="hours-last-entry-label">${lastLabel}</span><div class="time-select"><select class="hours-last-entry-hour">${hourOptions}</select><span>:</span><select class="hours-last-entry-minute">${minuteOptions}</select><span class="next-day-check"><input type="checkbox" class="hours-last-next" aria-label="翌日（日付をまたぐ）"><span>翌</span></span></div>`
             : ""
         }
         <button type="button" class="remove-rental" aria-label="この時間帯を削除">×</button>
@@ -984,7 +984,7 @@
     return result;
   }
 
-  function populateHoursRangeRows(containerId, items, { withLastEntry = false, withDays = false } = {}) {
+  function populateHoursRangeRows(containerId, items, { withLastEntry = false, withDays = false, lastLabel = "最終受付" } = {}) {
     const rows = $(containerId);
     if (!rows) return;
     rows.innerHTML = "";
@@ -995,6 +995,7 @@
         lastEntry: it.lastEntry || "",
         withLastEntry,
         withDays,
+        lastLabel,
         days: it.days || []
       })
     );
@@ -2245,7 +2246,7 @@
       ],
       restaurant_feature: value("restaurantFeature"),
       restaurant_hours_type: radioValue("restaurantHoursType"),
-      restaurant_additional_hours: collectHoursRangeRows("restaurantAdditionalHoursRows"),
+      restaurant_additional_hours: collectHoursRangeRows("restaurantAdditionalHoursRows", { withLastEntry: true }),
       restaurant_open_time: timeValue("restaurantOpenTime"),
       restaurant_close_time: timeValue("restaurantCloseTime"),
       restaurant_last_order: timeValue("restaurantLastOrder"),
@@ -2352,7 +2353,7 @@
       shop_hours_type: radioValue("shopHoursType"),
       shop_hours_open: timeValue("shopHoursOpen"),
       shop_hours_close: timeValue("shopHoursClose"),
-      shop_additional_hours: collectHoursRangeRows("shopAdditionalHoursRows"),
+      shop_additional_hours: collectHoursRangeRows("shopAdditionalHoursRows", { withLastEntry: true }),
       convenience_store_status: radioValue("convenienceStoreStatus"),
       convenience_store_hours_type: radioValue("convenienceStoreHoursType"),
       convenience_store_hours: collectHoursRangeRows("convenienceStoreHoursRows"),
@@ -2727,11 +2728,18 @@
   });
 
   // 追加の営業時間（例：「11:00〜14:00　17:00〜翌1:00」）
-  function additionalHoursText(list) {
+  function convenienceHoursRow(item) {
+    const t = item.convenience_store_hours_type;
+    const m = { "24時間営業": "c-yellow", "施設の営業時間と同じ": "c-blue", "営業時間あり": "c-red" }[t];
+    if (!m) return detailField("🕒 営業時間（コンビニ）", t);
+    const txt = t === "営業時間あり" ? additionalHoursText(item.convenience_store_hours) : "";
+    return detailRow("🕒 営業時間（コンビニ）", `<span class="fee-val"><span class="usage-chip ${m}">${escapeHtml(t)}</span>${txt ? `<span class="fee-txt">${escapeHtml(txt)}</span>` : ""}</span>`);
+  }
+  function additionalHoursText(list, loLabel = "") {
     if (!Array.isArray(list)) return "";
     return list
       .filter((w) => w && (w.open || w.close))
-      .map((w) => `${ft(w.open) || "?"}〜${ft(w.close) || "?"}`)
+      .map((w) => `${ft(w.open) || "?"}〜${ft(w.close) || "?"}${loLabel && w.lastEntry ? `（${loLabel}${ft(w.lastEntry)}）` : ""}`)
       .join("　");
   }
 
@@ -3604,13 +3612,13 @@
     setCheckboxGroup(
       "restaurantTypes",
       ["お食事処・レストラン", "食堂", "居酒屋", "カフェ", "軽食・売店", "ドリンクコーナー", "フードコート", "不明", "なし"],
-      item.restaurant_types,
+      (item.restaurant_types || []).filter((v) => v !== "なし"),
       "restaurantTypesOtherCheck",
       "restaurantTypesOther"
     );
     setValue("restaurantFeature", item.restaurant_feature);
     setRadioValue("restaurantHoursType", item.restaurant_hours_type);
-    populateHoursRangeRows("restaurantAdditionalHoursRows", item.restaurant_additional_hours);
+    populateHoursRangeRows("restaurantAdditionalHoursRows", item.restaurant_additional_hours, { withLastEntry: true, lastLabel: "ラストオーダー" });
     if (item.restaurant_hours_type === "営業時間あり") {
       $("restaurantHoursWrap")?.classList.remove("hidden");
     }
@@ -3754,7 +3762,7 @@
     }
     setTimeValue("shopHoursOpen", item.shop_hours_open);
     setTimeValue("shopHoursClose", item.shop_hours_close);
-    populateHoursRangeRows("shopAdditionalHoursRows", item.shop_additional_hours);
+    populateHoursRangeRows("shopAdditionalHoursRows", item.shop_additional_hours, { withLastEntry: true, lastLabel: "ラストオーダー" });
     setRadioValue("convenienceStoreStatus", item.convenience_store_status);
     setRadioValue("convenienceStoreHoursType", item.convenience_store_hours_type);
     if (item.convenience_store_hours_type === "営業時間あり") {
@@ -4985,7 +4993,7 @@
       return chip;
     };
     // サウナ・ととのいタブの選択式の項目：値をバッジ表示にする
-    const BADGE_LABELS = ["💰 サウナの料金", "🧖‍♀️ サウナの設置場所", "🕒 サウナの利用時間", "🔥 ストーブタイプ", "→ ストーブの台数", "→ 開催頻度", "→ 予約", "🚪 サウナ室のドア", "🚪 サウナ室内から出る際", "💡 照明の明るさ", "🏠 屋根・雨対策", "☀️ 日なた・日陰", "🧴 ｼｬﾝﾌﾟｰ・ｺﾝﾃﾞｨｼｮﾅｰ", "ドライヤー持ち込み", "💁 ロビー・受付", "🪙 利用料金"];
+    const BADGE_LABELS = ["💰 サウナの料金", "🧖‍♀️ サウナの設置場所", "🕒 サウナの利用時間", "🔥 ストーブタイプ", "→ ストーブの台数", "→ 開催頻度", "→ 予約", "🚪 サウナ室のドア", "🚪 サウナ室内から出る際", "💡 照明の明るさ", "🏠 屋根・雨対策", "☀️ 日なた・日陰", "🧴 ｼｬﾝﾌﾟｰ・ｺﾝﾃﾞｨｼｮﾅｰ", "ドライヤー持ち込み", "💁 ロビー・受付", "🕒 営業時間（お食事処）", "🕒 営業時間（売店）", "🪙 利用料金"];
     const SPECIAL = {
       "別料金": ["c-yellow", "別料金"], "入浴料込み": ["c-blue", "入浴料込み"],
       "必要": ["c-red", "🙆🏻‍♀️ あり（予約必要）"], "不要": ["c-blue", "🙅🏻‍♀️ なし（予約不要）"],
@@ -5013,6 +5021,9 @@
       }
       if (/ｼｬﾝﾌﾟｰ・ｺﾝﾃﾞｨｼｮﾅｰ|シャンプー・コンディショナー/.test(lab) && SHAMPOO_CHIPS[text]) {
         sp[0] = SHAMPOO_CHIPS[text][0]; sp[1] = SHAMPOO_CHIPS[text][1]; cls = sp[0];
+      } else if (/営業時間（お食事処）|営業時間（売店）/.test(lab)) {
+        const m = { "24時間営業": ["c-yellow", "24時間営業"], "施設の営業時間と同じ": ["c-blue", "施設の営業時間と同じ"], "営業時間あり": ["c-red", "営業時間あり"], "利用時間あり": ["c-red", "利用時間あり"] }[text];
+        if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
       } else if (/ロビー・受付/.test(lab)) {
         const m = { "両方設置": ["c-purple", "🙆🏻‍♀️ 両方設置"], "男性用のみ": ["c-blue", "🚹 男性用のみ"], "女性用のみ": ["c-red", "🚺 女性用のみ"] }[text];
         if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
@@ -5188,7 +5199,7 @@
     if (t && t.name && EXCL_RE.test(t.name)) syncExclusive(t.name);
     if (t && t.id && /OtherCheck$/.test(t.id) && EXCL_RE.test(t.id.replace(/OtherCheck$/, ""))) syncExclusive(t.id.replace(/OtherCheck$/, ""));
   });
-  const EXCL_RE = /^((male|female)(LockerKeyType|LockerWristbandType|LockerWristbandUse|LockerSize|ShoeboxType|ShoeboxKeyType)|pbShowerType|toiletTypes)$/;
+  const EXCL_RE = /^((male|female)(LockerKeyType|LockerWristbandType|LockerWristbandUse|LockerSize|ShoeboxType|ShoeboxKeyType)|pbShowerType|toiletTypes|restaurantTypes)$/;
   function syncExclusive(name) {
     const boxes = [...document.querySelectorAll(`input[name="${name}"]`)];
     const lock = boxes.find((b) => b.checked && (b.value === "不明" || b.value === "なし"));
@@ -5204,7 +5215,7 @@
   }
   function syncAllExclusive() {
     ["male", "female"].forEach((g) => ["LockerKeyType", "LockerWristbandType", "LockerWristbandUse", "LockerSize", "ShoeboxType", "ShoeboxKeyType"].forEach((n) => syncExclusive(g + n)));
-    syncExclusive("pbShowerType"); syncExclusive("toiletTypes");
+    syncExclusive("pbShowerType"); syncExclusive("toiletTypes"); syncExclusive("restaurantTypes");
   }
   const PB_COLORS = ["pink", "orange", "yellow", "green", "blue"];
   const PB_MURAL_TYPES = ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾", "解説パネル（温泉・地域・歴史など）"];
@@ -7219,7 +7230,7 @@
           </div>
           ${item.restaurant_status === "あり" ? `
           <p class="field-subtitle">🍴 お食事処の種類</p>
-          ${detailTags(item.restaurant_types) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags((item.restaurant_types || []).filter((v) => v !== "なし")) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${item.restaurant_feature ? `<p class="detail-note">${escapeHtml(item.restaurant_feature)}</p>` : ""}
           <div class="detail-gap"></div>
           <div class="detail-grid">
@@ -7234,7 +7245,7 @@
                 </div>`
               : ""
           }
-          ${additionalHoursText(item.restaurant_additional_hours) ? detailRow("🕒 追加の営業時間（お食事処）", `<span class="nowrap">${escapeHtml(additionalHoursText(item.restaurant_additional_hours))}</span>`) : ""}
+          ${additionalHoursText(item.restaurant_additional_hours, "ラストオーダー ") ? detailRow("🕒 追加の営業時間（お食事処）", `<span class="fee-txt add-hours">${escapeHtml(additionalHoursText(item.restaurant_additional_hours, "ラストオーダー "))}</span>`) : ""}
           ${detailRow("💴 決済方法（お食事処）", detailTags(item.restaurant_payment) || `<span class="detail-note-tight">情報がありません。</span>`, "stack stack-tags")}
           <p class="field-subtitle">🍺 その他の情報</p>
           ${detailTags(item.restaurant_other_info) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -7278,10 +7289,10 @@
                 </div>`
               : ""
           }
-          ${additionalHoursText(item.shop_additional_hours) ? detailRow("🕒 追加の営業時間（売店）", `<span class="nowrap">${escapeHtml(additionalHoursText(item.shop_additional_hours))}</span>`) : ""}
+          ${additionalHoursText(item.shop_additional_hours, "ラストオーダー ") ? detailRow("🕒 追加の営業時間（売店）", `<span class="fee-txt add-hours">${escapeHtml(additionalHoursText(item.shop_additional_hours, "ラストオーダー "))}</span>`) : ""}
           ${item.convenience_store_status && item.convenience_store_status !== "不明" ? `<div class="detail-grid">
             ${detailField("🏪 コンビニエンスストア", item.convenience_store_status)}
-            ${item.convenience_store_status === "あり" ? detailField("🕒 営業時間（コンビニ）", item.convenience_store_hours_type === "営業時間あり" ? additionalHoursText(item.convenience_store_hours) : item.convenience_store_hours_type) : ""}
+            ${item.convenience_store_status === "あり" ? convenienceHoursRow(item) : ""}
           </div>` : ""}
           <p class="field-subtitle">🛍 売店コーナーの品揃え</p>
           ${detailTags(item.shop_items) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -11346,7 +11357,7 @@
     $("femaleAddRental")?.addEventListener("click", () => addRentalRow("femaleRentalRows"));
     $("addBathFee")?.addEventListener("click", () => addFeeRow("bathFeeRows"));
     $("addRestaurantAdditionalHours")?.addEventListener("click", () =>
-      addHoursRangeRow("restaurantAdditionalHoursRows")
+      addHoursRangeRow("restaurantAdditionalHoursRows", "", "", { withLastEntry: true, lastLabel: "ラストオーダー" })
     );
     $("restaurantAdditionalHoursRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");
@@ -11377,7 +11388,7 @@
       if (!button) return;
       button.closest(".hours-range-row")?.remove();
     });
-    $("addShopAdditionalHours")?.addEventListener("click", () => addHoursRangeRow("shopAdditionalHoursRows"));
+    $("addShopAdditionalHours")?.addEventListener("click", () => addHoursRangeRow("shopAdditionalHoursRows", "", "", { withLastEntry: true, lastLabel: "ラストオーダー" }));
     $("shopAdditionalHoursRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");
       if (!button) return;
