@@ -1258,3 +1258,10 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 .detail-info-row:has(.dir-label.nowrap-label){flex-wrap:wrap;row-gap:6px}
 .detail-info-row:has(.dir-label.nowrap-label) .dir-value{flex:1 1 150px;min-width:0;text-align:right}
 .detail-info-row:has(.dir-label.nowrap-label) .detail-tags{justify-content:flex-end}
+
+/* Ver.1.66 */
+.detail-tags.tags-2{grid-auto-flow:row}
+.detail-tags.tags-2 .badge.badge-solo{grid-column:2}
+.detail-tags.tags-2 .badge.badge-wide{white-space:nowrap;font-size:.75rem}
+.detail-tags.tags-2 .badge.badge-nw{white-space:nowrap}
+.detail-info-row.pay-row .dir-value{flex:1 1 auto!important}

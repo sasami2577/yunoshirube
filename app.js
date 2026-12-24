@@ -5680,9 +5680,19 @@
   const ROOF_NORM = { "全設置あり": "全設置", "なし": "設置なし" };
   const splitAroma = (v) => (Array.isArray(v) ? v : String(v || "").split("、")).map((x) => String(x).trim()).filter(Boolean);
   // 1行に2項目ずつ並べるタグ
-  function detailTags2(list, wideLen = 0) {
+  function detailTags2(list, wideLen = 0, opts = {}) {
     if (!Array.isArray(list) || !list.length) return "";
-    return `<div class="detail-tags tags-2">${list.map((v) => `<span class="badge${(v === "フィンランド式サウナ（ロウリュ）" || v === "施錠なし（カゴ・棚）" || (wideLen && String(v).length >= wideLen)) ? " badge-wide" : ""}">${escapeHtml(v)}</span>`).join("")}</div>`;
+    const wideSet = ["フィンランド式サウナ（ロウリュ）", "施錠なし（カゴ・棚）", ...(opts.wide || [])];
+    const wide = list.map((v) => wideSet.includes(v) || (wideLen && String(v).length >= wideLen));
+    // 1行に1個だけ残るバッジは、右列に寄せて他とそろえる
+    const solo = list.map(() => false);
+    let col = 0;
+    wide.forEach((w, i) => {
+      if (w) { if (col === 1) solo[i - 1] = true; col = 0; }
+      else col = (col + 1) % 2;
+    });
+    if (col === 1) solo[list.length - 1] = true;
+    return `<div class="detail-tags tags-2">${list.map((v, i) => `<span class="badge${wide[i] ? " badge-wide" : ""}${solo[i] ? " badge-solo" : ""}${opts.nowrap ? " badge-nw" : ""}">${escapeHtml(v)}</span>`).join("")}</div>`;
   }
   function detailTags(list, cls = "") {
     if (!Array.isArray(list) || !list.length) return "";
@@ -6344,7 +6354,7 @@
           <div class="detail-gap"></div>
 
           ${detailRow("💳 購入方法", detailTags(item.purchase_method))}
-          ${detailRow("👛 決済方法", detailTags2(item.payment))}
+          ${detailRow("👛 決済方法", detailTags2(item.payment, 0, { nowrap: true }), "pay-row")}
 
           <div class="detail-gap"></div>
 
@@ -7232,7 +7242,7 @@
           </div>
           ${item.restaurant_status === "あり" ? `
           <p class="field-subtitle">🍴 お食事処の種類</p>
-          ${detailTags2((item.restaurant_types || []).filter((v) => v !== "なし")) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2((item.restaurant_types || []).filter((v) => v !== "なし"), 0, { wide: ["お食事処・レストラン", "ドリンクコーナー"] }) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${item.restaurant_feature ? `<p class="field-subtitle">🍜 お食事処の特徴（メニュー・名物等）</p><p class="detail-note">${escapeHtml(item.restaurant_feature)}</p>` : ""}
           <div class="detail-gap"></div>
           <div class="detail-grid">
@@ -7248,7 +7258,7 @@
               : ""
           }
           ${additionalHoursText(item.restaurant_additional_hours, "ラストオーダー ") ? detailRow("🕒 追加の営業時間（お食事処）", `<span class="fee-txt add-hours">${escapeHtml(additionalHoursText(item.restaurant_additional_hours, "ラストオーダー "))}</span>`) : ""}
-          ${detailRow("💴 決済方法（お食事処）", detailTags2(item.restaurant_payment))}
+          ${detailRow("💴 決済方法（お食事処）", detailTags2(item.restaurant_payment, 0, { nowrap: true }), "pay-row")}
           <p class="field-subtitle">🍺 その他の情報</p>
           ${detailTags2(item.restaurant_other_info, 7) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${noteBlock(item, "restaurant_note")}
@@ -7300,7 +7310,7 @@
           </div>` : ""}
           <p class="field-subtitle">🛍 売店コーナーの品揃え</p>
           ${detailTags(item.shop_items) || `<p class="detail-note-tight">情報がありません。</p>`}
-          ${detailRow("💴 決済方法（売店）", detailTags2(item.shop_payment))}
+          ${detailRow("💴 決済方法（売店）", detailTags2(item.shop_payment, 0, { nowrap: true }), "pay-row")}
           ${noteBlock(item, "shop_note")}
           ` : ""}
           </div>
