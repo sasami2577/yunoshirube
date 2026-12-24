@@ -1210,3 +1210,25 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 .closed-badges.tint-badges label:has(input[value="リンスインシャンプー"]){background:#ffd0e4;color:#9d174d}
 .closed-badges label:has(input:disabled){opacity:.4;cursor:not-allowed}
 #pbTypeRows .pb-type-del{width:28px!important;min-width:28px!important;height:28px;padding:0!important;font-size:16px;line-height:1;border-radius:6px;flex:0 0 auto}
+
+/* Ver.1.62 */
+.fb-orange{background:#fff0dc;border-color:#f7cf9f}
+.frame-title{display:inline-block;padding:0 2px}
+.fb-pink .frame-title{background:linear-gradient(transparent 55%,#ff9ec4 55%)}
+.fb-orange .frame-title{background:linear-gradient(transparent 55%,#ffb74d 55%)}
+.fb-blue .frame-title{background:linear-gradient(transparent 55%,#8fd0f5 55%)}
+.pb-type.frame-box{background:inherit}
+.pb-type.fb-pink{background:#ffe9f1;border-color:#f6c3d6}
+.pb-type.fb-orange{background:#fff0dc}
+.pb-type.fb-yellow{background:#fff6cf}
+.pb-type.fb-green{background:#eef8d4}
+.pb-type.fb-blue{background:#e6f5ff}
+.usage-chip.usage-chip.c-purple{background:#e3d4ff;color:#5b21b6;border-color:#c4a8f5}
+.fee-val{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.fee-txt{font-weight:700}
+.closed-badges.tint-badges label:has(input[value="両方設置"]){background:#e3d4ff;color:#5b21b6}
+.closed-badges.tint-badges label:has(input[value="男性用のみ"]){background:#dbeafe;color:#1d4ed8}
+.closed-badges.tint-badges label:has(input[value="女性用のみ"]){background:#ffd6d2;color:#b3261e}
+
+.detail-item dt.nowrap-label{white-space:nowrap;flex:0 0 auto}
+.nowrap-label~dd .usage-chip{white-space:normal;font-size:.72rem}

@@ -2040,7 +2040,7 @@
       shower_chair_male: radioValue("maleShowerChair"),
       rental_items_male: collectRentalItems("maleRentalRows"),
       dryer_status_male: radioValue("maleDryerStatus"),
-      dryer_count_male: value("maleDryerCount"),
+      dryer_count_male: value("maleDryerCount") === "15" ? "15以上" : value("maleDryerCount"),
       dryer_fee_male: radioValue("maleDryerFee"),
       dryer_fee_seconds_male: radioValue("maleDryerFee") === "有料" ? numberValue("maleDryerFeeSec") : null,
       dryer_fee_yen_male: radioValue("maleDryerFee") === "有料" ? numberValue("maleDryerFeeYen") : null,
@@ -2089,7 +2089,7 @@
       shower_chair_female: radioValue("femaleShowerChair"),
       rental_items_female: collectRentalItems(rentalSeparate ? "femaleRentalRows" : "maleRentalRows"),
       dryer_status_female: radioValue("femaleDryerStatus"),
-      dryer_count_female: value("femaleDryerCount"),
+      dryer_count_female: value("femaleDryerCount") === "15" ? "15以上" : value("femaleDryerCount"),
       dryer_fee_female: radioValue("femaleDryerFee"),
       dryer_fee_seconds_female: radioValue("femaleDryerFee") === "有料" ? numberValue("femaleDryerFeeSec") : null,
       dryer_fee_yen_female: radioValue("femaleDryerFee") === "有料" ? numberValue("femaleDryerFeeYen") : null,
@@ -2160,6 +2160,7 @@
           : [])
       ],
       shoebox_fee_male: radioValue("maleShoeboxFee"),
+      shoebox_fee_yen_male: radioValue("maleShoeboxFee") === "有料" ? numberValue("maleShoeboxFeeYen") : null,
       shoebox_note_male: value("maleShoeboxNote"),
 
       // 🔐 ロッカー
@@ -2211,6 +2212,7 @@
           : [])
       ],
       shoebox_fee_female: radioValue("femaleShoeboxFee"),
+      shoebox_fee_yen_female: radioValue("femaleShoeboxFee") === "有料" ? numberValue("femaleShoeboxFeeYen") : null,
       shoebox_note_female: value("femaleShoeboxNote"),
 
       // 🚻 トイレ・バリアフリー
@@ -2607,7 +2609,9 @@
     ["membershipCard", "membershipCardWrap"],
     ["moneyChangerStatus", "moneyChangerWrap"],
     ["maleDryerFee", "maleDryerFeeWrap", "有料"],
-    ["femaleDryerFee", "femaleDryerFeeWrap", "有料"]
+    ["maleShoeboxFee", "maleShoeboxFeeWrap", "有料"],
+    ["femaleDryerFee", "femaleDryerFeeWrap", "有料"],
+    ["femaleShoeboxFee", "femaleShoeboxFeeWrap", "有料"]
   ];
 
   // pH値の性質：2つまで選択可。「不明」は単独（選ぶと他が外れる／他を選ぶと外れる）
@@ -3394,7 +3398,7 @@
     setRadioValue("maleShowerChair", item.shower_chair_male);
     populateRentalItems("maleRentalRows", item.rental_items_male);
     setRadioValue("maleDryerStatus", item.dryer_status_male);
-    setValue("maleDryerCount", item.dryer_count_male);
+    setValue("maleDryerCount", /^\d+$/.test(item.dryer_count_male || "") ? item.dryer_count_male : item.dryer_count_male === "15以上" ? "15" : "");
     // 以前の「あり／なし」で保存されたデータは「有料／無料」として扱う
     setRadioValue("maleDryerFee", item.dryer_fee_male === "あり" ? "有料" : item.dryer_fee_male === "なし" ? "無料" : item.dryer_fee_male);
     setValue("maleDryerFeeSec", item.dryer_fee_seconds_male);
@@ -3437,7 +3441,7 @@
     populateRentalItems("femaleRentalRows", item.rental_items_female);
     setRentalMode(!rentalSetsEqual());
     setRadioValue("femaleDryerStatus", item.dryer_status_female);
-    setValue("femaleDryerCount", item.dryer_count_female);
+    setValue("femaleDryerCount", /^\d+$/.test(item.dryer_count_female || "") ? item.dryer_count_female : item.dryer_count_female === "15以上" ? "15" : "");
     // 以前の「あり／なし」で保存されたデータは「有料／無料」として扱う
     setRadioValue("femaleDryerFee", item.dryer_fee_female === "あり" ? "有料" : item.dryer_fee_female === "なし" ? "無料" : item.dryer_fee_female);
     setValue("femaleDryerFeeSec", item.dryer_fee_seconds_female);
@@ -3464,8 +3468,8 @@
     setValue("maleLockerCount", item.locker_count_male);
     setCheckboxGroup(
       "maleLockerKeyType",
-      ["不明", "鍵", "リストバンド", "靴箱の鍵と交換方式", "コイン式（有料）", "コイン返却式", "IC・電子キー", "暗証番号", "ダイヤル", "施錠なし（カゴ・棚）"],
-      item.locker_key_type_male,
+      ["不明", "鍵", "リストバンド", "靴箱の鍵と交換式", "有料コイン式", "コイン返却式", "IC・電子キー", "暗証番号", "ダイヤル", "施錠なし（カゴ・棚）"],
+      renameLockerKeys(item.locker_key_type_male),
       "maleLockerKeyTypeOtherCheck",
       "maleLockerKeyTypeOther"
     );
@@ -3515,12 +3519,13 @@
       "maleShoeboxKeyTypeOther"
     );
     setRadioValue("maleShoeboxFee", item.shoebox_fee_male);
+    setValue("maleShoeboxFeeYen", item.shoebox_fee_yen_male);
     setValue("maleShoeboxNote", item.shoebox_note_male);
     setValue("femaleLockerCount", item.locker_count_female);
     setCheckboxGroup(
       "femaleLockerKeyType",
-      ["不明", "鍵", "リストバンド", "靴箱の鍵と交換方式", "コイン式（有料）", "コイン返却式", "IC・電子キー", "暗証番号", "ダイヤル", "施錠なし（カゴ・棚）"],
-      item.locker_key_type_female,
+      ["不明", "鍵", "リストバンド", "靴箱の鍵と交換式", "有料コイン式", "コイン返却式", "IC・電子キー", "暗証番号", "ダイヤル", "施錠なし（カゴ・棚）"],
+      renameLockerKeys(item.locker_key_type_female),
       "femaleLockerKeyTypeOtherCheck",
       "femaleLockerKeyTypeOther"
     );
@@ -3570,6 +3575,7 @@
       "femaleShoeboxKeyTypeOther"
     );
     setRadioValue("femaleShoeboxFee", item.shoebox_fee_female);
+    setValue("femaleShoeboxFeeYen", item.shoebox_fee_yen_female);
     setValue("femaleShoeboxNote", item.shoebox_note_female);
 
     // 🚻 トイレ・バリアフリー
@@ -4059,8 +4065,8 @@
     "sauna_tv_remote_female", "sauna_tv_remote_male", "sauna_twelve_min_timer_female", 
     "sauna_twelve_min_timer_male", "sauna_types_female", "sauna_types_male", "scale_female", 
     "scale_male", "scenery_female", "scenery_male", "shampoo_conditioner_female", 
-    "shampoo_conditioner_male", "shoebox_count_female", "shoebox_count_male", "shoebox_fee_female", 
-    "shoebox_fee_male", "shoebox_key_type_female", "shoebox_key_type_male", "shoebox_note_female", 
+    "shampoo_conditioner_male", "shoebox_count_female", "shoebox_count_male", "shoebox_fee_female", "shoebox_fee_yen_female", 
+    "shoebox_fee_male", "shoebox_fee_yen_male", "shoebox_key_type_female", "shoebox_key_type_male", "shoebox_note_female", 
     "shoebox_note_male", "shoebox_type_female", "shoebox_type_male", "shop_hours_close", "shop_additional_hours", "convenience_store_status", "convenience_store_hours_type", "convenience_store_hours", 
     "shop_hours_open", "shop_hours_type", "shop_items", "shop_note", "shop_payment", "shop_status", 
     "shower_booth_female", "shower_booth_male", "shower_chair_female", "shower_chair_male", 
@@ -4924,6 +4930,25 @@
   }
 
   // 詳細画面：値がちょうど「不明／あり／なし」の項目を、絵文字・色付きのラベルにする
+  // 男女で内容が同じタブは、女性側を消して「男性・女性」の表記もなくす
+  function mergeCommonGender(root) {
+    const strip = (s) => s.replace(/^\s*(🚹\s*男性|🚺\s*女性)\s*/, "");
+    const sig = (s) => { const cl = s.cloneNode(true); cl.querySelector("h3")?.remove(); return cl.innerHTML; };
+    root.querySelectorAll("dt").forEach((dt) => { if (/ｼｬﾝﾌﾟｰ/.test(dt.textContent)) dt.classList.add("nowrap-label"); });
+    ["facility", "sauna", "amenity", "locker"].forEach((k) => {
+      const ms = [...root.querySelectorAll(`.detail-section[data-tab="${k}-male"]`)];
+      const fs = [...root.querySelectorAll(`.detail-section[data-tab="${k}-female"]`)];
+      if (!ms.length) return;
+      let mm = ms;
+      if (k === "locker" && ms.length > fs.length) mm = ms.filter((s) => !/靴箱/.test(s.querySelector("h3")?.textContent || ""));
+      if (mm.length !== fs.length || !mm.every((s, i) => sig(s) === sig(fs[i]))) return;
+      fs.forEach((s) => s.remove());
+      root.querySelector(`#detailTabBar [data-tab-target="${k}-female"]`)?.remove();
+      ms.forEach((s) => { const t = s.querySelector("h3"); if (t) t.textContent = strip(t.textContent); });
+      const btn = root.querySelector(`#detailTabBar [data-tab-target="${k}-male"]`);
+      if (btn) btn.textContent = strip(btn.textContent);
+    });
+  }
   function decorateTriValues(root) {
     if (!root) return;
     const map = {
@@ -4938,7 +4963,7 @@
       return chip;
     };
     // サウナ・ととのいタブの選択式の項目：値をバッジ表示にする
-    const BADGE_LABELS = ["💰 サウナの料金", "🧖‍♀️ サウナの設置場所", "🕒 サウナの利用時間", "🔥 ストーブタイプ", "→ ストーブの台数", "→ 開催頻度", "→ 予約", "🚪 サウナ室のドア", "🚪 サウナ室内から出る際", "💡 照明の明るさ", "🏠 屋根・雨対策", "☀️ 日なた・日陰", "🧴 シャンプー・コンディショナー", "ドライヤー持ち込み", "🪙 利用料金"];
+    const BADGE_LABELS = ["💰 サウナの料金", "🧖‍♀️ サウナの設置場所", "🕒 サウナの利用時間", "🔥 ストーブタイプ", "→ ストーブの台数", "→ 開催頻度", "→ 予約", "🚪 サウナ室のドア", "🚪 サウナ室内から出る際", "💡 照明の明るさ", "🏠 屋根・雨対策", "☀️ 日なた・日陰", "🧴 ｼｬﾝﾌﾟｰ・ｺﾝﾃﾞｨｼｮﾅｰ", "ドライヤー持ち込み", "💁 ロビー・受付", "🪙 利用料金"];
     const SPECIAL = {
       "別料金": ["c-yellow", "別料金"], "入浴料込み": ["c-blue", "入浴料込み"],
       "必要": ["c-red", "🙆🏻‍♀️ あり（予約必要）"], "不要": ["c-blue", "🙅🏻‍♀️ なし（予約不要）"],
@@ -4964,8 +4989,11 @@
         const m = { "日なた": ["c-yellow", "☀️ 日なた"], "一部日陰": ["c-green", "🌥️ 一部日陰"], "日陰": ["c-blue", "☁️ 日陰"] }[text];
         if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
       }
-      if (/シャンプー・コンディショナー/.test(lab) && SHAMPOO_CHIPS[text]) {
+      if (/ｼｬﾝﾌﾟｰ・ｺﾝﾃﾞｨｼｮﾅｰ|シャンプー・コンディショナー/.test(lab) && SHAMPOO_CHIPS[text]) {
         sp[0] = SHAMPOO_CHIPS[text][0]; sp[1] = SHAMPOO_CHIPS[text][1]; cls = sp[0];
+      } else if (/ロビー・受付/.test(lab)) {
+        const m = { "両方設置": ["c-purple", "🙆🏻‍♀️ 両方設置"], "男性用のみ": ["c-blue", "🚹 男性用のみ"], "女性用のみ": ["c-red", "🚺 女性用のみ"] }[text];
+        if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
       } else if (/ドライヤー持ち込み/.test(lab)) {
         const m = { "可能": ["c-blue", "🙆🏻‍♀️ 可能"], "禁止": ["c-red", "🙅🏻‍♀️ 禁止"] }[text];
         if (m) { sp[0] = m[0]; sp[1] = m[1]; cls = m[0]; }
@@ -5138,7 +5166,7 @@
     if (t && t.name && EXCL_RE.test(t.name)) syncExclusive(t.name);
     if (t && t.id && /OtherCheck$/.test(t.id) && EXCL_RE.test(t.id.replace(/OtherCheck$/, ""))) syncExclusive(t.id.replace(/OtherCheck$/, ""));
   });
-  const EXCL_RE = /^(male|female)(LockerKeyType|LockerWristbandType|LockerWristbandUse|LockerSize|ShoeboxType|ShoeboxKeyType)$/;
+  const EXCL_RE = /^((male|female)(LockerKeyType|LockerWristbandType|LockerWristbandUse|LockerSize|ShoeboxType|ShoeboxKeyType)|pbShowerType|toiletTypes)$/;
   function syncExclusive(name) {
     const boxes = [...document.querySelectorAll(`input[name="${name}"]`)];
     const lock = boxes.find((b) => b.checked && (b.value === "不明" || b.value === "なし"));
@@ -5154,6 +5182,17 @@
   }
   function syncAllExclusive() {
     ["male", "female"].forEach((g) => ["LockerKeyType", "LockerWristbandType", "LockerWristbandUse", "LockerSize", "ShoeboxType", "ShoeboxKeyType"].forEach((n) => syncExclusive(g + n)));
+    syncExclusive("pbShowerType"); syncExclusive("toiletTypes");
+  }
+  const PB_COLORS = ["pink", "orange", "yellow", "green", "blue"];
+  const PB_MURAL_TYPES = ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾", "解説パネル（温泉・地域・歴史など）"];
+  const PB_MURAL_MOTIFS = ["自然・風景", "海・水辺", "花・植物", "動物・生き物", "建築・名所", "人物", "神話・伝説", "幾何学模様", "抽象・芸術"];
+  const PB_MURAL_PLACES = ["浴室壁面", "浴槽周辺", "浴室天井", "窓・開口部"];
+  function recolorPbTypes() {
+    document.querySelectorAll("#pbTypeRows .pb-type").forEach((el, i) => {
+      PB_COLORS.forEach((cl) => el.classList.remove(`fb-${cl}`));
+      el.classList.add("frame-box", `fb-${PB_COLORS[i % PB_COLORS.length]}`);
+    });
   }
   function addPbType(data = {}) {
     const box = $("pbTypeRows");
@@ -5165,6 +5204,9 @@
     const otherShape = shapes.filter((v) => !PB_SHAPES.includes(v)).join("、");
     const otherFunc = funcs.filter((v) => !PB_FUNCS.includes(v)).join("、");
     const mural = ["あり", "なし"].includes(data.mural) ? data.mural : "不明";
+    const mTypes = Array.isArray(data.mural_type) ? data.mural_type : [];
+    const mMotifs = Array.isArray(data.mural_motif) ? data.mural_motif : [];
+    const mPlaces = Array.isArray(data.mural_place) ? data.mural_place : [];
     const checks = (name, list, sel) => list.map((v) => `<label><input type="checkbox" class="${name}" value="${escapeHtml(v)}"${sel.includes(v) ? " checked" : ""}>${escapeHtml(v)}</label>`).join("");
     const el = document.createElement("div");
     el.className = "pb-type";
@@ -5179,8 +5221,23 @@
       <input type="text" class="pb-func-other compact-top" placeholder="その他の機能・種類（任意）" value="${escapeHtml(otherFunc)}">
       <p class="field-title">🌊 壁画・装飾</p>
       <div class="checks closed-badges">${["不明", "あり", "なし"].map((v) => `<label><input type="radio" class="pb-mural" name="pbMural${id}" value="${v}"${v === mural ? " checked" : ""}>${v}</label>`).join("")}</div>
-      <input type="text" class="pb-mural-note compact-top" placeholder="壁画・装飾の内容（任意）" value="${escapeHtml(data.mural_note || "")}">`;
+      <input type="text" class="pb-mural-note compact-top" placeholder="壁画・装飾の内容（任意）" value="${escapeHtml(data.mural_note || "")}">
+      <div class="fold pb-mural-detail${mural === "あり" ? "" : " hidden"}"><p class="fold-title">🌊 壁画・装飾の詳細（種類・絵柄・設置場所）</p>
+        <p class="field-title">→ 装飾の種類（複数選択可）</p>
+        <div class="checks closed-badges">${checks("pb-mtype", PB_MURAL_TYPES, mTypes)}</div>
+        <input type="text" class="pb-mtype-other compact-top" placeholder="その他の装飾の種類（任意）" value="${escapeHtml(mTypes.filter((v) => !PB_MURAL_TYPES.includes(v)).join("、"))}">
+        <p class="field-title">→ 絵柄・モチーフ（複数選択可）</p>
+        <div class="checks closed-badges">${checks("pb-mmotif", PB_MURAL_MOTIFS, mMotifs)}</div>
+        <input type="text" class="pb-mmotif-other compact-top" placeholder="その他の絵柄・モチーフ（任意）" value="${escapeHtml(mMotifs.filter((v) => !PB_MURAL_MOTIFS.includes(v)).join("、"))}">
+        <p class="field-title">→ 設置場所（複数選択可）</p>
+        <div class="checks closed-badges">${checks("pb-mplace", PB_MURAL_PLACES, mPlaces)}</div>
+        <input type="text" class="pb-mplace-other compact-top" placeholder="その他の設置場所（任意）" value="${escapeHtml(mPlaces.filter((v) => !PB_MURAL_PLACES.includes(v)).join("、"))}">
+      </div>`;
     box.appendChild(el);
+    el.querySelectorAll(".pb-mural").forEach((r) => r.addEventListener("change", () => {
+      el.querySelector(".pb-mural-detail")?.classList.toggle("hidden", el.querySelector(".pb-mural:checked")?.value !== "あり");
+    }));
+    recolorPbTypes();
   }
 
   function collectPbTypes() {
@@ -5195,6 +5252,15 @@
         mural: el.querySelector(".pb-mural:checked")?.value || "不明",
         mural_note: el.querySelector(".pb-mural-note")?.value.trim() || ""
       };
+      const grp = (cls, other) => {
+        const o = el.querySelector(other)?.value.trim();
+        return [...el.querySelectorAll(`${cls}:checked`)].map((x) => x.value).concat(o ? [o] : []);
+      };
+      if (entry.mural === "あり") {
+        entry.mural_type = grp(".pb-mtype", ".pb-mtype-other");
+        entry.mural_motif = grp(".pb-mmotif", ".pb-mmotif-other");
+        entry.mural_place = grp(".pb-mplace", ".pb-mplace-other");
+      }
       if (entry.name || entry.shape.length || entry.function.length || entry.mural !== "不明" || entry.mural_note) out.push(entry);
     });
     return out;
@@ -5356,24 +5422,36 @@
     const typeHtml = types.map((t, i) => {
       const title = t.name ? `♨️ ${t.name}` : types.length > 1 ? `♨️ 浴場の種類 ${i + 1}` : "";
       const mural = t.mural === "あり" ? `<span class="usage-chip u-free">🙆🏻‍♀️ あり</span>${t.mural_note ? ` ${escapeHtml(t.mural_note)}` : ""}` : triChipHtml(t.mural);
-      return `${title ? detailSubhead(title) : ""}
+      const mDetail = t.mural === "あり" ? `
+        <div class="fold-detail"><p class="fold-title">🌊 壁画・装飾の詳細</p>
+          <p class="field-title">→ 装飾の種類</p>
+          ${detailTags(t.mural_type) || `<p class="detail-note-tight">情報がありません。</p>`}
+          <p class="field-title">→ 絵柄・モチーフ</p>
+          ${detailTags(t.mural_motif) || `<p class="detail-note-tight">情報がありません。</p>`}
+          <p class="field-title">→ 設置場所</p>
+          ${detailTags(t.mural_place) || `<p class="detail-note-tight">情報がありません。</p>`}
+        </div>` : "";
+      return `<div class="frame-box fb-${PB_COLORS[i % PB_COLORS.length]}">
+        ${title ? `<p class="frame-title">${escapeHtml(title)}</p>` : ""}
         ${detailRow("♨️ 浴槽の形状", detailTags(t.shape))}
         ${detailRow("🛀 浴槽の機能・種類", detailTags(t.function))}
-        ${detailRow("🌊 壁画・装飾", mural)}`;
+        ${detailRow("🌊 壁画・装飾", mural)}${mDetail}
+      </div>`;
     }).join("");
     const am = item.private_bath_amenities && typeof item.private_bath_amenities === "object" ? item.private_bath_amenities : {};
     return `
       ${detailRowT("⏱ 時間", item.private_bath_duration != null && item.private_bath_duration !== "" ? `${item.private_bath_duration}分` : "")}
       ${detailRowT("🔢 貸切風呂の個数", cntText)}
-      ${detailRow("👤 定員", capText ? `<span class="badge">${escapeHtml(capText)}</span>` : "")}
+      ${detailRowT("👤 定員", capText)}
       ${typeHtml}
+      <div class="detail-gap"></div>
       ${detailRow("🚿 シャワーの種類", detailTags(item.private_bath_shower_type))}
       ${detailRow("🚰 吐水口・カラン", triChipHtml(item.private_bath_faucet))}
       ${detailRow("🗑 くず入れ（浴室内）", triChipHtml(item.private_bath_trash))}
       ${detailRow("🛀 手すり", triChipHtml(item.private_bath_handrail))}
       ${detailRow("🚽 個室内のトイレ", triChipHtml(item.private_bath_toilet))}
       ${detailSubhead("🧴 アメニティ一覧")}
-      ${PB_AMENITIES.map((label, i) => detailRow(label, i === 0 ? shampooChipHtml(am[label]) : triChipHtml(am[label]))).join("")}
+      ${PB_AMENITIES.map((label, i) => detailRow(i === 0 ? "🧴 ｼｬﾝﾌﾟｰ・ｺﾝﾃﾞｨｼｮﾅｰ" : label, i === 0 ? shampooChipHtml(am[label]) : triChipHtml(am[label]))).join("")}
       <div class="detail-gap"></div>
       ${item.private_bath_note ? detailRow("📝 その他 特記事項", escapeHtml(item.private_bath_note)) : ""}${noteImgs(item, "private_bath_note")}
     `;
@@ -5570,7 +5648,7 @@
   // 1行に2項目ずつ並べるタグ
   function detailTags2(list) {
     if (!Array.isArray(list) || !list.length) return "";
-    return `<div class="detail-tags tags-2">${list.map((v) => `<span class="badge${v === "フィンランド式サウナ（ロウリュ）" ? " badge-wide" : ""}">${escapeHtml(v)}</span>`).join("")}</div>`;
+    return `<div class="detail-tags tags-2">${list.map((v) => `<span class="badge${(v === "フィンランド式サウナ（ロウリュ）" || v === "施錠なし（カゴ・棚）") ? " badge-wide" : ""}">${escapeHtml(v)}</span>`).join("")}</div>`;
   }
   function detailTags(list, cls = "") {
     if (!Array.isArray(list) || !list.length) return "";
@@ -6894,7 +6972,7 @@
         <section class="detail-section" data-tab="amenity-male">
           <h3>🚹 男性 アメニティ・備品</h3>
           <div class="frame-box fb-yellow"><p class="frame-title">浴場内のアメニティ</p><div class="detail-grid">
-            ${detailField("🧴 シャンプー・コンディショナー", item.shampoo_conditioner_male)}
+            ${detailField("🧴 ｼｬﾝﾌﾟｰ・ｺﾝﾃﾞｨｼｮﾅｰ", item.shampoo_conditioner_male)}
             ${detailField("🧴 ボディソープ", item.body_soap_male)}
             ${detailField("🧼 石鹸", item.soap_male)}
             ${detailField("🧴 洗顔フォーム（浴場内）", item.face_wash_male)}
@@ -6903,10 +6981,10 @@
             ${detailField("🪑 浴場内の椅子", item.bath_chair_male)}
             ${detailField("🪑 シャワーチェア", item.shower_chair_male)}
           </div></div>
-          <div class="frame-box fb-pink"><div class="detail-grid">
+          <div class="frame-box fb-pink"><p class="frame-title">ドライヤー</p><div class="detail-grid">
             ${detailField("🔌 ドライヤー", item.dryer_status_male)}
-            ${detailField("ドライヤーの個数", item.dryer_count_male)}
-            ${detailField("ドライヤー使用料金", dryerFeeText(item.dryer_fee_male, item.dryer_fee_seconds_male, item.dryer_fee_yen_male))}
+            ${detailField("ドライヤーの個数", dryerCountText(item.dryer_count_male))}
+            ${dryerFeeRow(item.dryer_fee_male, item.dryer_fee_seconds_male, item.dryer_fee_yen_male)}
             ${detailField("ドライヤーの種類・メーカー", item.dryer_brand_male)}
             ${detailField("ドライヤー持ち込み", item.dryer_bring_own_male)}
           </div></div>
@@ -6955,7 +7033,7 @@
         <section class="detail-section" data-tab="amenity-female">
           <h3>🚺 女性 アメニティ・備品</h3>
           <div class="frame-box fb-yellow"><p class="frame-title">浴場内のアメニティ</p><div class="detail-grid">
-            ${detailField("🧴 シャンプー・コンディショナー", item.shampoo_conditioner_female)}
+            ${detailField("🧴 ｼｬﾝﾌﾟｰ・ｺﾝﾃﾞｨｼｮﾅｰ", item.shampoo_conditioner_female)}
             ${detailField("🧴 ボディソープ", item.body_soap_female)}
             ${detailField("🧼 石鹸", item.soap_female)}
             ${detailField("🧴 洗顔フォーム（浴場内）", item.face_wash_female)}
@@ -6964,10 +7042,10 @@
             ${detailField("🪑 浴場内の椅子", item.bath_chair_female)}
             ${detailField("🪑 シャワーチェア", item.shower_chair_female)}
           </div></div>
-          <div class="frame-box fb-pink"><div class="detail-grid">
+          <div class="frame-box fb-pink"><p class="frame-title">ドライヤー</p><div class="detail-grid">
             ${detailField("🔌 ドライヤー", item.dryer_status_female)}
-            ${detailField("ドライヤーの個数", item.dryer_count_female)}
-            ${detailField("ドライヤー使用料金", dryerFeeText(item.dryer_fee_female, item.dryer_fee_seconds_female, item.dryer_fee_yen_female))}
+            ${detailField("ドライヤーの個数", dryerCountText(item.dryer_count_female))}
+            ${dryerFeeRow(item.dryer_fee_female, item.dryer_fee_seconds_female, item.dryer_fee_yen_female)}
             ${detailField("ドライヤーの種類・メーカー", item.dryer_brand_female)}
             ${detailField("ドライヤー持ち込み", item.dryer_bring_own_female)}
           </div></div>
@@ -6997,7 +7075,7 @@
             ${detailField("🔐 ロッカー数", item.locker_count_male)}
           </div>
           <p class="field-subtitle">🔐 ロッカーキーの仕組み</p>
-          ${detailTags2(item.locker_key_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(renameLockerKeys(item.locker_key_type_male)) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">⌚️ リストバンドの種類</p>
           ${detailTags2(item.locker_wristband_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">⌚️ リストバンド用途</p>
@@ -7021,7 +7099,7 @@
           <h3>${shoeSame ? "👟 靴箱（男女共通）" : "🚹 男性 靴箱"}</h3>
           <div class="detail-grid">
             ${detailField("👟 靴箱数", item.shoebox_count_male)}
-            ${detailField("🪙 利用料金", item.shoebox_fee_male)}
+            ${shoeFeeRow(item.shoebox_fee_male, item.shoebox_fee_yen_male)}
           </div>
           <p class="field-subtitle">👟 靴箱の仕組み</p>
           ${detailTags2(item.shoebox_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -7035,7 +7113,7 @@
             ${detailField("🔐 ロッカー数", item.locker_count_female)}
           </div>
           <p class="field-subtitle">🔐 ロッカーキーの仕組み</p>
-          ${detailTags2(item.locker_key_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(renameLockerKeys(item.locker_key_type_female)) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">⌚️ リストバンドの種類</p>
           ${detailTags2(item.locker_wristband_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">⌚️ リストバンド用途</p>
@@ -7059,7 +7137,7 @@
           <h3>🚺 女性 靴箱</h3>
           <div class="detail-grid">
             ${detailField("👟 靴箱数", item.shoebox_count_female)}
-            ${detailField("🪙 利用料金", item.shoebox_fee_female)}
+            ${shoeFeeRow(item.shoebox_fee_female, item.shoebox_fee_yen_female)}
           </div>
           <p class="field-subtitle">👟 靴箱の仕組み</p>
           ${detailTags2(item.shoebox_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -8696,6 +8774,7 @@
       if (!box.textContent.trim() && !box.querySelector("img,a,button,input")) box.remove();
     });
     decorateTriValues(detailView);
+    mergeCommonGender(detailView);
     loadOnsenReviews(item.id);
     loadDetailHeroPhoto(item.id);
     hydrateSpringVotes(item);
@@ -9861,6 +9940,32 @@
     const m = Math.floor(s / 60), r = s % 60;
     return m && r ? `${m}分${r}秒` : m ? `${m}分` : `${r}秒`;
   }
+  function renameLockerKeys(list) {
+    const M = { "靴箱の鍵と交換方式": "靴箱の鍵と交換式", "コイン式（有料）": "有料コイン式" };
+    return Array.isArray(list) ? list.map((v) => M[v] || v) : list;
+  }
+  function shoeFeeRow(fee, yen) {
+    if (fee === "有料") return detailRow("🪙 利用料金", `<span class="fee-val"><span class="usage-chip c-yellow">有料</span>${yen != null && yen !== "" ? `<span class="badge">${escapeHtml(String(yen))}円</span>` : ""}</span>`);
+    if (fee === "無料") return detailRow("🪙 利用料金", `<span class="usage-chip c-blue">無料</span>`);
+    return detailField("🪙 利用料金", fee);
+  }
+  function dryerCountText(v) {
+    if (v == null || v === "") return "";
+    if (/^\d+$/.test(v)) return `${v}個`;
+    if (/^\d+以上$/.test(v)) return `${v.replace("以上", "")}個以上`;
+    return v;
+  }
+  function dryerFeeRow(fee, sec, yen) {
+    const f = fee === "あり" ? "有料" : fee === "なし" ? "無料" : fee;
+    if (f === "有料") {
+      const parts = [];
+      if (sec != null && sec !== "") parts.push(dryerSecText(sec));
+      if (yen != null && yen !== "") parts.push(`${yen}円`);
+      return detailRow("ドライヤー使用料金", `<span class="fee-val"><span class="usage-chip c-yellow">有料</span>${parts.length ? `<span class="fee-txt">${escapeHtml(parts.join(" "))}</span>` : ""}</span>`);
+    }
+    if (f === "無料") return detailRow("ドライヤー使用料金", `<span class="usage-chip c-blue">無料</span>`);
+    return detailField("ドライヤー使用料金", f);
+  }
   function dryerFeeText(fee, sec, yen) {
     const f = fee === "あり" ? "有料" : fee === "なし" ? "無料" : fee;
     if (f !== "有料") return f;
@@ -9904,7 +10009,9 @@
     femaleDeckChairCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "デッキチェアの数", def: 1, labelMap: {20: "20脚以上"} },
     femaleSaunaLoylyIntervalMinutes: { min: 0, max: 120, step: 10, itemFormat: "{n}分", format: "{n}分おき", title: "ロウリュの開催間隔（10分刻み）", def: 30 },
     femaleColdBathDepth: { min: 10, max: 150, step: 5, itemFormat: "{n}cm", format: "およそ{n}cm", title: "水風呂の深さ（5cm刻み）", def: 80 },
+    maleDryerCount: { min: 1, max: 15, itemFormat: "{n}個", format: "{n}個", title: "ドライヤーの個数", def: 2, labelMap: { 15: "15個以上" } },
     maleDryerFeeSec: { min: 30, max: 1800, step: 30, fmt: dryerSecText, title: "ドライヤーの時間（30秒刻み）", def: 180 },
+    femaleDryerCount: { min: 1, max: 15, itemFormat: "{n}個", format: "{n}個", title: "ドライヤーの個数", def: 2, labelMap: { 15: "15個以上" } },
     femaleDryerFeeSec: { min: 30, max: 1800, step: 30, fmt: dryerSecText, title: "ドライヤーの時間（30秒刻み）", def: 180 },
     maleDryerFeeYen: { min: 10, max: 1000, step: 10, fmt: (n) => `${n}円`, title: "ドライヤーの料金（10円刻み）", def: 100 },
     femaleDryerFeeYen: { min: 10, max: 1000, step: 10, fmt: (n) => `${n}円`, title: "ドライヤーの料金（10円刻み）", def: 100 },
@@ -11300,6 +11407,7 @@
       if (!del) return;
       del.closest(".pb-type")?.remove();
       if (!$("pbTypeRows").children.length) addPbType();
+      recolorPbTypes();
     });
     document.querySelectorAll('input[name="pbCapacityStatus"]').forEach((radio) => {
       radio.addEventListener("change", () => $("pbCapacityWrap")?.classList.toggle("hidden", radioValue("pbCapacityStatus") !== "人数あり"));

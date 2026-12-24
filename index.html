@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261224b">
+<link rel="stylesheet" href="styles.css?v=20261225a">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.61</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.62</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -2758,7 +2758,7 @@
 
 <div class="frame-box fb-yellow">
 <p class="frame-title">浴場内のアメニティ</p>
-<fieldset class="full"><legend>🧴 シャンプー・コンディショナー</legend><div class="checks closed-badges tint-badges">
+<fieldset class="full"><legend>🧴 ｼｬﾝﾌﾟｰ・ｺﾝﾃﾞｨｼｮﾅｰ</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="maleShampooConditioner" value="不明" checked>不明</label>
 <label><input type="radio" name="maleShampooConditioner" value="シャンプーのみ">シャンプーのみ</label>
 <label><input type="radio" name="maleShampooConditioner" value="コンディショナーのみ">コンディショナーのみ</label>
@@ -2819,20 +2819,15 @@
 
 
 <div class="frame-box fb-pink">
+<p class="frame-title">ドライヤー</p>
 <fieldset class="full compact-top"><legend>🔌 ドライヤー</legend><div class="checks">
 <label><input type="radio" name="maleDryerStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="maleDryerStatus" value="あり">あり</label>
 <label><input type="radio" name="maleDryerStatus" value="なし">なし</label>
 </div>
-<label class="compact-top">個数<select id="maleDryerCount">
-<option value="">選択してください</option>
-<option>不明</option>
-<option>なし</option>
-<option>1〜5個</option>
-<option>6〜10個</option>
-<option>11個以上</option>
-</select></label>
-<p class="field-title">使用料金</p><div class="checks ph-badges">
+<div class="compact-top"><p class="field-title">個数</p>
+<button type="button" class="date-wheel-btn is-empty" data-number-id="maleDryerCount">選択してください</button><input id="maleDryerCount" type="number" class="hidden" style="display:none" min="0"></div>
+<p class="field-title">使用料金</p><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="maleDryerFee" value="不明" checked>不明</label>
 <label><input type="radio" name="maleDryerFee" value="有料">有料</label>
 <label><input type="radio" name="maleDryerFee" value="無料">無料</label>
@@ -3026,7 +3021,7 @@
 
 <div class="frame-box fb-yellow">
 <p class="frame-title">浴場内のアメニティ</p>
-<fieldset class="full"><legend>🧴 シャンプー・コンディショナー</legend><div class="checks closed-badges tint-badges">
+<fieldset class="full"><legend>🧴 ｼｬﾝﾌﾟｰ・ｺﾝﾃﾞｨｼｮﾅｰ</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="femaleShampooConditioner" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleShampooConditioner" value="シャンプーのみ">シャンプーのみ</label>
 <label><input type="radio" name="femaleShampooConditioner" value="コンディショナーのみ">コンディショナーのみ</label>
@@ -3087,20 +3082,15 @@
 
 
 <div class="frame-box fb-pink">
+<p class="frame-title">ドライヤー</p>
 <fieldset class="full compact-top"><legend>🔌 ドライヤー</legend><div class="checks">
 <label><input type="radio" name="femaleDryerStatus" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleDryerStatus" value="あり">あり</label>
 <label><input type="radio" name="femaleDryerStatus" value="なし">なし</label>
 </div>
-<label class="compact-top">個数<select id="femaleDryerCount">
-<option value="">選択してください</option>
-<option>不明</option>
-<option>なし</option>
-<option>1〜5個</option>
-<option>6〜10個</option>
-<option>11個以上</option>
-</select></label>
-<p class="field-title">使用料金</p><div class="checks ph-badges">
+<div class="compact-top"><p class="field-title">個数</p>
+<button type="button" class="date-wheel-btn is-empty" data-number-id="femaleDryerCount">選択してください</button><input id="femaleDryerCount" type="number" class="hidden" style="display:none" min="0"></div>
+<p class="field-title">使用料金</p><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="femaleDryerFee" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleDryerFee" value="有料">有料</label>
 <label><input type="radio" name="femaleDryerFee" value="無料">無料</label>
@@ -3242,8 +3232,8 @@
 <label><input type="checkbox" name="maleLockerKeyType" value="不明">不明</label>
 <label><input type="checkbox" name="maleLockerKeyType" value="鍵">鍵</label>
 <label><input type="checkbox" name="maleLockerKeyType" value="リストバンド">リストバンド</label>
-<label><input type="checkbox" name="maleLockerKeyType" value="靴箱の鍵と交換方式">靴箱の鍵と交換方式</label>
-<label><input type="checkbox" name="maleLockerKeyType" value="コイン式（有料）">コイン式（有料）</label>
+<label><input type="checkbox" name="maleLockerKeyType" value="靴箱の鍵と交換式">靴箱の鍵と交換式</label>
+<label><input type="checkbox" name="maleLockerKeyType" value="有料コイン式">有料コイン式</label>
 <label><input type="checkbox" name="maleLockerKeyType" value="コイン返却式">コイン返却式</label>
 <label><input type="checkbox" name="maleLockerKeyType" value="IC・電子キー">IC・電子キー</label>
 <label><input type="checkbox" name="maleLockerKeyType" value="暗証番号">暗証番号</label>
@@ -3383,7 +3373,8 @@
 <label><input type="radio" name="maleShoeboxFee" value="不明" checked>不明</label>
 <label><input type="radio" name="maleShoeboxFee" value="有料">有料</label>
 <label><input type="radio" name="maleShoeboxFee" value="無料">無料</label>
-</div></fieldset>
+</div>
+<div class="hidden compact-top" id="maleShoeboxFeeWrap"><label>料金（円）<input id="maleShoeboxFeeYen" type="number" min="0" inputmode="numeric" placeholder="例：100"></label></div></fieldset>
 
 <label class="full compact-top">👟 その他の靴箱に関する補足事項<textarea id="maleShoeboxNote" rows="3"></textarea></label>
 
@@ -3434,7 +3425,8 @@
 <label><input type="radio" name="femaleShoeboxFee" value="不明" checked>不明</label>
 <label><input type="radio" name="femaleShoeboxFee" value="有料">有料</label>
 <label><input type="radio" name="femaleShoeboxFee" value="無料">無料</label>
-</div></fieldset>
+</div>
+<div class="hidden compact-top" id="femaleShoeboxFeeWrap"><label>料金（円）<input id="femaleShoeboxFeeYen" type="number" min="0" inputmode="numeric" placeholder="例：100"></label></div></fieldset>
 
 <label class="full compact-top">👟 その他の靴箱に関する補足事項<textarea id="femaleShoeboxNote" rows="3"></textarea></label>
 
@@ -3458,8 +3450,8 @@
 <label><input type="checkbox" name="femaleLockerKeyType" value="不明">不明</label>
 <label><input type="checkbox" name="femaleLockerKeyType" value="鍵">鍵</label>
 <label><input type="checkbox" name="femaleLockerKeyType" value="リストバンド">リストバンド</label>
-<label><input type="checkbox" name="femaleLockerKeyType" value="靴箱の鍵と交換方式">靴箱の鍵と交換方式</label>
-<label><input type="checkbox" name="femaleLockerKeyType" value="コイン式（有料）">コイン式（有料）</label>
+<label><input type="checkbox" name="femaleLockerKeyType" value="靴箱の鍵と交換式">靴箱の鍵と交換式</label>
+<label><input type="checkbox" name="femaleLockerKeyType" value="有料コイン式">有料コイン式</label>
 <label><input type="checkbox" name="femaleLockerKeyType" value="コイン返却式">コイン返却式</label>
 <label><input type="checkbox" name="femaleLockerKeyType" value="IC・電子キー">IC・電子キー</label>
 <label><input type="checkbox" name="femaleLockerKeyType" value="暗証番号">暗証番号</label>
@@ -3577,10 +3569,11 @@
 <button type="button" id="addPbType" class="secondary">＋ 浴場の種類を追加</button>
 </fieldset>
 
+<div style="height:14px"></div>
 <fieldset class="full compact-top"><legend>🚿 シャワーの種類</legend><div class="checks closed-badges">
+<label><input type="checkbox" name="pbShowerType" value="不明">不明</label>
 <label><input type="checkbox" name="pbShowerType" value="押すタイプ">押すタイプ</label>
 <label><input type="checkbox" name="pbShowerType" value="レバータイプ">レバータイプ</label>
-<label><input type="checkbox" name="pbShowerType" value="不明">不明</label>
 <label><input type="checkbox" id="pbShowerTypeOtherCheck">その他</label>
 </div>
 <textarea id="pbShowerTypeOther" class="auto-grow hidden compact-top" placeholder="その他のシャワーの種類を入力" rows="1"></textarea>
@@ -3615,7 +3608,7 @@
 
 
 <fieldset class="full compact-top"><legend>🧴 アメニティ一覧</legend>
-<p class="field-title">🧴 シャンプー・コンディショナー</p>
+<p class="field-title">🧴 ｼｬﾝﾌﾟｰ・ｺﾝﾃﾞｨｼｮﾅｰ</p>
 <div class="checks closed-badges tint-badges">
 <label><input type="radio" name="pbAmenity0" value="不明" checked>不明</label>
 <label><input type="radio" name="pbAmenity0" value="シャンプーのみ">シャンプーのみ</label>
@@ -3689,19 +3682,19 @@
 
 <fieldset class="full"><legend>🚻 トイレの設置場所</legend>
 <p class="field-title">💁 ロビー・受付</p>
-<div class="checks">
+<div class="checks closed-badges tint-badges">
 <label><input type="radio" name="toiletLocationLobby" value="不明" checked>不明</label>
-<label><input type="radio" name="toiletLocationLobby" value="両方設置">両方設置</label>
-<label><input type="radio" name="toiletLocationLobby" value="男性用のみ">男性用のみ</label>
-<label><input type="radio" name="toiletLocationLobby" value="女性用のみ">女性用のみ</label>
+<label><input type="radio" name="toiletLocationLobby" value="両方設置">🙆🏻‍♀️ 両方設置</label>
+<label><input type="radio" name="toiletLocationLobby" value="男性用のみ">🚹 男性用のみ</label>
+<label><input type="radio" name="toiletLocationLobby" value="女性用のみ">🚺 女性用のみ</label>
 <label><input type="radio" name="toiletLocationLobby" value="なし">なし</label>
 </div>
-<p class="field-title">🚹 男性更衣室内のトイレ</p><div class="checks">
+<p class="field-title">🚹 男性更衣室内のトイレ</p><div class="checks closed-badges">
 <label><input type="radio" name="toiletMensChangingRoom" value="不明" checked>不明</label>
 <label><input type="radio" name="toiletMensChangingRoom" value="あり">あり</label>
 <label><input type="radio" name="toiletMensChangingRoom" value="なし">なし</label>
 </div>
-<p class="field-title">🚺 女性更衣室内のトイレ</p><div class="checks">
+<p class="field-title">🚺 女性更衣室内のトイレ</p><div class="checks closed-badges">
 <label><input type="radio" name="toiletWomensChangingRoom" value="不明" checked>不明</label>
 <label><input type="radio" name="toiletWomensChangingRoom" value="あり">あり</label>
 <label><input type="radio" name="toiletWomensChangingRoom" value="なし">なし</label>
@@ -3709,7 +3702,7 @@
 <label class="full compact-top">その他の設置場所<input id="toiletLocationOther"></label>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🚽 トイレの種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🚽 トイレの種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="toiletTypes" value="不明">不明</label>
 <label><input type="checkbox" name="toiletTypes" value="洋式トイレ">洋式トイレ</label>
 <label><input type="checkbox" name="toiletTypes" value="和式トイレ">和式トイレ</label>
@@ -4577,7 +4570,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261224b"></script>
+<script src="app.js?v=20261225a"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
