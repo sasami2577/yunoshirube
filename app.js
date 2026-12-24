@@ -4946,6 +4946,7 @@
     const diag = /[?&]diag=1/.test(location.search);
     const diagLines = [];
     root.querySelectorAll("dt").forEach((dt) => { if (/ｼｬﾝﾌﾟｰ/.test(dt.textContent)) dt.classList.add("nowrap-label"); });
+    root.querySelectorAll(".dir-label").forEach((l) => { if (/追加の営業時間|自動販売機の種類|その他の情報|決済方法|お食事処の種類|売店コーナーの品揃え/.test(l.textContent)) l.classList.add("nowrap-label"); });
     ["facility", "sauna", "amenity", "locker"].forEach((k) => {
       const ms = [...root.querySelectorAll(`.detail-section[data-tab="${k}-male"]`)];
       const fs = [...root.querySelectorAll(`.detail-section[data-tab="${k}-female"]`)];
@@ -5679,9 +5680,9 @@
   const ROOF_NORM = { "全設置あり": "全設置", "なし": "設置なし" };
   const splitAroma = (v) => (Array.isArray(v) ? v : String(v || "").split("、")).map((x) => String(x).trim()).filter(Boolean);
   // 1行に2項目ずつ並べるタグ
-  function detailTags2(list) {
+  function detailTags2(list, wideLen = 0) {
     if (!Array.isArray(list) || !list.length) return "";
-    return `<div class="detail-tags tags-2">${list.map((v) => `<span class="badge${(v === "フィンランド式サウナ（ロウリュ）" || v === "施錠なし（カゴ・棚）") ? " badge-wide" : ""}">${escapeHtml(v)}</span>`).join("")}</div>`;
+    return `<div class="detail-tags tags-2">${list.map((v) => `<span class="badge${(v === "フィンランド式サウナ（ロウリュ）" || v === "施錠なし（カゴ・棚）" || (wideLen && String(v).length >= wideLen)) ? " badge-wide" : ""}">${escapeHtml(v)}</span>`).join("")}</div>`;
   }
   function detailTags(list, cls = "") {
     if (!Array.isArray(list) || !list.length) return "";
@@ -6343,7 +6344,7 @@
           <div class="detail-gap"></div>
 
           ${detailRow("💳 購入方法", detailTags(item.purchase_method))}
-          ${detailRow("👛 決済方法", detailTags(item.payment), "stack stack-tags")}
+          ${detailRow("👛 決済方法", detailTags2(item.payment))}
 
           <div class="detail-gap"></div>
 
@@ -7224,14 +7225,15 @@
         <section class="detail-section" data-tab="dining">
           <h3>🛋 お食事処・売店・自動販売機</h3>
 
+          <p class="frame-title box-title bt-restaurant">🍴 お食事処</p>
           <div class="sect-box sect-restaurant">
           <div class="detail-grid">
             ${detailField("🍴 お食事処", item.restaurant_status)}
           </div>
           ${item.restaurant_status === "あり" ? `
           <p class="field-subtitle">🍴 お食事処の種類</p>
-          ${detailTags((item.restaurant_types || []).filter((v) => v !== "なし")) || `<p class="detail-note-tight">情報がありません。</p>`}
-          ${item.restaurant_feature ? `<p class="detail-note">${escapeHtml(item.restaurant_feature)}</p>` : ""}
+          ${detailTags2((item.restaurant_types || []).filter((v) => v !== "なし")) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${item.restaurant_feature ? `<p class="field-subtitle">🍜 お食事処の特徴（メニュー・名物等）</p><p class="detail-note">${escapeHtml(item.restaurant_feature)}</p>` : ""}
           <div class="detail-gap"></div>
           <div class="detail-grid">
             ${detailField("🕒 営業時間（お食事処）", item.restaurant_hours_type)}
@@ -7246,15 +7248,16 @@
               : ""
           }
           ${additionalHoursText(item.restaurant_additional_hours, "ラストオーダー ") ? detailRow("🕒 追加の営業時間（お食事処）", `<span class="fee-txt add-hours">${escapeHtml(additionalHoursText(item.restaurant_additional_hours, "ラストオーダー "))}</span>`) : ""}
-          ${detailRow("💴 決済方法（お食事処）", detailTags(item.restaurant_payment) || `<span class="detail-note-tight">情報がありません。</span>`, "stack stack-tags")}
+          ${detailRow("💴 決済方法（お食事処）", detailTags2(item.restaurant_payment))}
           <p class="field-subtitle">🍺 その他の情報</p>
-          ${detailTags(item.restaurant_other_info) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.restaurant_other_info, 7) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${noteBlock(item, "restaurant_note")}
           ` : ""}
           </div>
 
           <div class="detail-gap"></div>
 
+          <p class="frame-title box-title bt-vending">🥤 自動販売機</p>
           <div class="sect-box sect-vending">
           <div class="detail-grid">
             ${detailField("🥤 自動販売機", item.vending_machine_status)}
@@ -7273,6 +7276,7 @@
 
           <div class="detail-gap"></div>
 
+          <p class="frame-title box-title bt-shop">🛍 売店コーナー</p>
           <div class="sect-box sect-shop">
           <div class="detail-grid">
             ${detailField("🛍 売店コーナー", item.shop_status)}
@@ -7284,8 +7288,8 @@
           ${
             item.shop_hours_type === "利用時間あり"
               ? `<div class="detail-grid">
-                  ${detailField("開始", ft(item.shop_hours_open))}
-                  ${detailField("終了", ft(item.shop_hours_close))}
+                  ${detailField("開店時間", ft(item.shop_hours_open))}
+                  ${detailField("閉店時間", ft(item.shop_hours_close))}
                 </div>`
               : ""
           }
@@ -7296,7 +7300,7 @@
           </div>` : ""}
           <p class="field-subtitle">🛍 売店コーナーの品揃え</p>
           ${detailTags(item.shop_items) || `<p class="detail-note-tight">情報がありません。</p>`}
-          ${detailRow("💴 決済方法（売店）", detailTags(item.shop_payment) || `<span class="detail-note-tight">情報がありません。</span>`, "stack stack-tags")}
+          ${detailRow("💴 決済方法（売店）", detailTags2(item.shop_payment))}
           ${noteBlock(item, "shop_note")}
           ` : ""}
           </div>

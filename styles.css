@@ -1248,3 +1248,13 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 #restaurantAdditionalHoursRows .hours-time-line>span:not(.next-day-check),#shopAdditionalHoursRows .hours-time-line>span:not(.next-day-check),#convenienceStoreHoursRows .hours-time-line>span:not(.next-day-check){flex:1 1 100%;text-align:center}
 #restaurantAdditionalHoursRows .hours-last-entry-label,#shopAdditionalHoursRows .hours-last-entry-label{text-align:left!important;font-weight:700}
 #restaurantAdditionalHoursRows .remove-rental,#shopAdditionalHoursRows .remove-rental,#convenienceStoreHoursRows .remove-rental{flex:1 1 100%}
+
+/* Ver.1.65 */
+.box-title{margin:14px 0 6px;font-size:1rem}
+.bt-restaurant{background:linear-gradient(transparent 55%,#c9a8f0 55%)}
+.bt-vending{background:linear-gradient(transparent 55%,#f4a9a9 55%)}
+.bt-shop{background:linear-gradient(transparent 55%,#f5a8cc 55%)}
+.dir-label.nowrap-label{white-space:nowrap;flex:0 0 auto}
+.detail-info-row:has(.dir-label.nowrap-label){flex-wrap:wrap;row-gap:6px}
+.detail-info-row:has(.dir-label.nowrap-label) .dir-value{flex:1 1 150px;min-width:0;text-align:right}
+.detail-info-row:has(.dir-label.nowrap-label) .detail-tags{justify-content:flex-end}
