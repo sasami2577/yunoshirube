@@ -2732,8 +2732,15 @@
     const t = item.convenience_store_hours_type;
     const m = { "24時間営業": "c-yellow", "施設の営業時間と同じ": "c-blue", "営業時間あり": "c-red" }[t];
     if (!m) return detailField("🕒 営業時間（コンビニ）", t);
-    const txt = t === "営業時間あり" ? additionalHoursText(item.convenience_store_hours) : "";
-    return detailRow("🕒 営業時間（コンビニ）", `<span class="fee-val"><span class="usage-chip ${m}">${escapeHtml(t)}</span>${txt ? `<span class="fee-txt">${escapeHtml(txt)}</span>` : ""}</span>`);
+    const txt = t === "営業時間あり" ? additionalHoursHtml(item.convenience_store_hours) : "";
+    return detailRow("🕒 営業時間（コンビニ）", `<span class="conv-val"><span class="usage-chip ${m}">${escapeHtml(t)}</span>${txt ? `<span class="fee-txt add-hours">${txt}</span>` : ""}</span>`, "hours-d conv-row");
+  }
+  // 追加の営業時間：時間帯ごとに1行、ラストオーダー等は2行目（右詰め）
+  function additionalHoursHtml(list, loLabel = "") {
+    if (!Array.isArray(list)) return "";
+    return list.filter((w) => w && (w.open || w.close)).map((w) =>
+      `<span class="ah-range"><span class="ah-t">${escapeHtml(ft(w.open) || "?")} 〜 ${escapeHtml(ft(w.close) || "?")}</span>${loLabel && w.lastEntry ? `<span class="ah-lo">${escapeHtml(loLabel)}  ${escapeHtml(ft(w.lastEntry))}</span>` : ""}</span>`
+    ).join("");
   }
   function additionalHoursText(list, loLabel = "") {
     if (!Array.isArray(list)) return "";
@@ -5659,9 +5666,9 @@
   // 営業時間の右側：「曜日／何時〜何時／（最終受付：何時）」の区切りでだけ折り返す
   function hoursValueWrap(v) {
     return String(v).split("　").filter(Boolean).map((tok) => {
-      const m = /^(.*?)(（最終受付[^）]*）)$/.exec(tok);
-      const parts = m ? [m[1], m[2]] : [tok];
-      return parts.filter(Boolean).map((p) => `<span class="nb${p.endsWith("）") ? " pe" : ""}">${p}</span>`).join(" ");
+      const m = /^(.*?)（最終受付([^）]*)）$/.exec(tok);
+      const parts = m ? [m[1], `最終受付${"  "}${m[2]}`] : [tok];
+      return parts.filter(Boolean).map((p) => `<span class="nb">${p}</span>`).join(" ");
     }).join(" ");
   }
   function detailRowFromText(html, extraClass = "") {
@@ -7261,7 +7268,7 @@
                 </div>`
               : ""
           }
-          ${additionalHoursText(item.restaurant_additional_hours, "ラストオーダー ") ? detailRow("🕒 追加の営業時間（お食事処）", `<span class="fee-txt add-hours">${escapeHtml(additionalHoursText(item.restaurant_additional_hours, "ラストオーダー "))}</span>`) : ""}
+          ${additionalHoursHtml(item.restaurant_additional_hours, "ラストオーダー") ? detailRow("🕒 追加の営業時間（お食事処）", `<span class="fee-txt add-hours">${additionalHoursHtml(item.restaurant_additional_hours, "ラストオーダー")}</span>`, "hours-d") : ""}
           ${detailRow("💴 決済方法（お食事処）", detailTags2(item.restaurant_payment, 0, { nowrap: true }), "pay-row")}
           <p class="field-subtitle">🍺 その他の情報</p>
           ${detailTags2(item.restaurant_other_info, 7, { pair: ["座席あり", "個室・座敷あり"] }) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -7306,7 +7313,7 @@
                 </div>`
               : ""
           }
-          ${additionalHoursText(item.shop_additional_hours, "ラストオーダー ") ? detailRow("🕒 追加の営業時間（売店）", `<span class="fee-txt add-hours">${escapeHtml(additionalHoursText(item.shop_additional_hours, "ラストオーダー "))}</span>`) : ""}
+          ${additionalHoursHtml(item.shop_additional_hours, "ラストオーダー") ? detailRow("🕒 追加の営業時間（売店）", `<span class="fee-txt add-hours">${additionalHoursHtml(item.shop_additional_hours, "ラストオーダー")}</span>`, "hours-d") : ""}
           ${item.convenience_store_status && item.convenience_store_status !== "不明" ? `<div class="detail-grid">
             ${detailField("🏪 コンビニエンスストア", item.convenience_store_status)}
             ${item.convenience_store_status === "あり" ? convenienceHoursRow(item) : ""}
