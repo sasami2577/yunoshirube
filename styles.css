@@ -1333,3 +1333,11 @@ fieldset.pause-fs>legend{color:#6b5200;font-weight:800}
 .closed-badges.misc-tint label:has(input:checked){border-color:#d93025}
 #accRoomRows .acc-wheels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #accRoomRows .acc-wheels .date-wheel-btn{width:100%}
+
+/* Ver.1.75 */
+.acc-title{display:inline-block;padding:0 2px;background:linear-gradient(transparent 55%,#d9c8ff 55%)}
+.acc-box{background:#fff;border:1px solid #d9c8ff;border-radius:14px;padding:8px 12px;margin:8px 0}
+.acc-box .frame-title{margin:2px 0 4px}
+#accRoomRows .acc-room{background:#fff;border:1px solid #d9c8ff;border-radius:14px}
+#accRoomRows .acc-room>label>.acc-title{display:inline-block;margin-bottom:4px}
+#accRoomRows .acc-wheels .date-wheel-btn{font-size:.88rem;padding-left:10px;padding-right:26px;white-space:nowrap}

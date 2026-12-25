@@ -2314,6 +2314,8 @@
       rental_space_status: radioValue("rentalSpaceStatus"),
       rental_space_pause_start: timeValue("rentalSpacePauseStart"),
       rental_space_pause_end: timeValue("rentalSpacePauseEnd"),
+      coworking_pause_start: timeValue("coworkingPauseStart"),
+      coworking_pause_end: timeValue("coworkingPauseEnd"),
       coworking_space_status: radioValue("coworkingSpaceStatus"),
       coworking_features: [
         ...checkedValues("coworkingFeatures"),
@@ -3765,6 +3767,8 @@
     setRadioValue("rentalSpaceStatus", item.rental_space_status);
     setTimeValue("rentalSpacePauseStart", item.rental_space_pause_start);
     setTimeValue("rentalSpacePauseEnd", item.rental_space_pause_end);
+    setTimeValue("coworkingPauseStart", item.coworking_pause_start);
+    setTimeValue("coworkingPauseEnd", item.coworking_pause_end);
     setRadioValue("coworkingSpaceStatus", item.coworking_space_status);
     setCheckboxGroup(
       "coworkingFeatures",
@@ -4152,7 +4156,7 @@
     "spring_ph_nature", "pause_start_time", "pause_end_time",
     "sauna_pause_start_male", "sauna_pause_end_male", "sauna_pause_start_female", "sauna_pause_end_female",
     "rest_space_pause_start", "rest_space_pause_end", "massage_pause_start", "massage_pause_end",
-    "massage_chair_pause_start", "massage_chair_pause_end", "rental_space_pause_start", "rental_space_pause_end",
+    "massage_chair_pause_start", "massage_chair_pause_end", "rental_space_pause_start", "rental_space_pause_end", "coworking_pause_start", "coworking_pause_end",
     "pool_pause_start", "pool_pause_end",
     "afterbath_service_status", "afterbath_service_content", "afterbath_service_start", "afterbath_service_end", "afterbath_service_note",
     "weekday_hours_enabled", "overnight_hours_enabled", "morning_bath_enabled", "other_hours_enabled",
@@ -5363,10 +5367,10 @@
     el.className = "pb-type acc-room";
     el.innerHTML = `
       <div class="pb-type-head"><b>🛏 部屋・プラン</b><button type="button" class="remove-rental acc-room-del" aria-label="この部屋を削除">×</button></div>
-      <label class="compact-top">部屋名など（任意）<textarea class="acc-name auto-grow" rows="1" maxlength="80" placeholder="例：ゲストハウス（相部屋）／和室">${escapeHtml(data.name || "")}</textarea></label>
+      <label class="compact-top"><span class="frame-title acc-title">🛏 部屋名など（任意）</span><textarea class="acc-name auto-grow" rows="1" maxlength="80" placeholder="例：ゲストハウス（相部屋）／和室">${escapeHtml(data.name || "")}</textarea></label>
       <div class="acc-wheels compact-top">
-        <div class="wheel-field"><p class="field-title">👥 人数</p><button type="button" class="date-wheel-btn is-empty" data-number-id="${idPe}">選択してください</button><input type="number" id="${idPe}" class="acc-people" style="display:none" value="${escapeHtml(data.people ?? "")}"></div>
-        <div class="wheel-field"><p class="field-title">💰 料金</p><button type="button" class="date-wheel-btn is-empty" data-number-id="${idFe}">選択してください</button><input type="number" id="${idFe}" class="acc-fee" style="display:none" value="${escapeHtml(data.fee ?? "")}"></div>
+        <div class="wheel-field"><p class="field-title frame-title acc-title">👥 人数</p><button type="button" class="date-wheel-btn is-empty" data-number-id="${idPe}">選択してください</button><input type="number" id="${idPe}" class="acc-people" style="display:none" value="${escapeHtml(data.people ?? "")}"></div>
+        <div class="wheel-field"><p class="field-title frame-title acc-title">💰 料金</p><button type="button" class="date-wheel-btn is-empty" data-number-id="${idFe}">選択してください</button><input type="number" id="${idFe}" class="acc-fee" style="display:none" value="${escapeHtml(data.fee ?? "")}"></div>
       </div>
       <label class="compact-top">料金の単位
         <select class="acc-unit">
@@ -5433,13 +5437,15 @@
     if (item.accommodation_status !== "あり") return "";
     const rooms = (Array.isArray(item.accommodation_rooms) ? item.accommodation_rooms : []).filter((r) => r && (r.name || r.people || r.fee));
     const roomRows = rooms.map((r) => {
-      const parts = [];
-      if (r.people !== null && r.people !== undefined && r.people !== "") parts.push(escapeHtml(wheelText(r.people, 10, "人")));
-      if (r.fee !== null && r.fee !== undefined && r.fee !== "") {
-        const unitText = r.unit === "person" ? "/人" : r.unit === "room" ? "/室" : "";
-        parts.push(Number(r.fee) === 10000 ? `10,000円以上${unitText}` : `${Number(r.fee).toLocaleString("ja-JP")}円${unitText}`);
-      }
-      return detailRow(`🛏 ${escapeHtml(r.name || "客室")}`, `<span style="white-space:nowrap">${parts.join("　")}</span>`);
+      const hasP = r.people !== null && r.people !== undefined && r.people !== "";
+      const hasF = r.fee !== null && r.fee !== undefined && r.fee !== "";
+      const unitText = r.unit === "person" ? "/人" : r.unit === "room" ? "/室" : "";
+      const feeText = hasF ? (Number(r.fee) === 10000 ? `10,000円以上${unitText}` : `${Number(r.fee).toLocaleString("ja-JP")}円${unitText}`) : "";
+      return `<div class="acc-box">
+        <p class="frame-title acc-title">🛏 ${escapeHtml(r.name || "客室")}</p>
+        ${hasP ? detailRow("👥 人数", escapeHtml(wheelText(r.people, 10, "人"))) : ""}
+        ${hasF ? detailRow("💰 料金", escapeHtml(feeText)) : ""}
+      </div>`;
     }).join("");
     const ci = item.accommodation_checkin_start || item.accommodation_checkin_end
       ? `${ft(item.accommodation_checkin_start) || "?"} 〜 ${ft(item.accommodation_checkin_end) || ""}` : "";
@@ -7461,10 +7467,11 @@
           </div>
           ${item.rental_space_status === "あり" ? `
           <div class="detail-grid">
-            ${detailField("⏸ 休止時間", pauseRangeText(item.rental_space_pause_start, item.rental_space_pause_end))}
+            ${detailField("⏸ 休止時間（レンタルスペース）", pauseRangeText(item.rental_space_pause_start, item.rental_space_pause_end))}
             ${detailField("👩🏻‍💻 コワーキングスペース", item.coworking_space_status)}
+            ${item.coworking_space_status === "あり" ? detailField("⏸ 休止時間（コワーキングスペース）", pauseRangeText(item.coworking_pause_start, item.coworking_pause_end)) : ""}
           </div>
-          <p class="field-subtitle">👩🏻‍💻 レンタル・コワーキングスペースの特徴</p>
+          <p class="field-subtitle">👩🏻‍💻 設備の特徴</p>
           ${detailTags2(item.coworking_features, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${noteBlock(item, "coworking_note")}
           ` : ""}
@@ -7507,16 +7514,8 @@
             ${detailField("💇‍♀️ 美容院・理容室", item.beauty_salon_status)}
             ${detailField("🚰 源泉持ち帰り", item.spring_takeaway_status)}
             ${detailField("🥚 温泉たまご", item.onsen_tamago_status)}
-            ${detailRow("🛜 Wi-Fi", miscChip("fee", item.wifi_facility))}
-            ${detailField(
-              "Wi-Fi利用時間・料金",
-              miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price)
-            )}
-            ${detailRow("🔌 充電スポット", miscChip("fee", item.charging_spot))}
-            ${detailField(
-              "充電利用時間・料金",
-              miscFeeText(item.charging_fee_minutes, item.charging_fee_price)
-            )}
+            ${detailRow("🛜 Wi-Fi", `<span class="fee-val">${miscChip("fee", item.wifi_facility)}${item.wifi_facility === "有料" && miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price) ? `<span class="fee-txt">${miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price)}</span>` : ""}</span>`, "pay-row")}
+            ${detailRow("🔌 充電スポット", `<span class="fee-val">${miscChip("fee", item.charging_spot)}${item.charging_spot === "有料" && miscFeeText(item.charging_fee_minutes, item.charging_fee_price) ? `<span class="fee-txt">${miscFeeText(item.charging_fee_minutes, item.charging_fee_price)}</span>` : ""}</span>`, "pay-row")}
             ${detailField("🚑 AED", item.aed_facility_status)}
             ${detailField("🏥 救護室", item.first_aid_room_status)}
           </div>
