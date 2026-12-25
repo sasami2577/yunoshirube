@@ -1341,3 +1341,10 @@ fieldset.pause-fs>legend{color:#6b5200;font-weight:800}
 #accRoomRows .acc-room{background:#fff;border:1px solid #d9c8ff;border-radius:14px}
 #accRoomRows .acc-room>label>.acc-title{display:inline-block;margin-bottom:4px}
 #accRoomRows .acc-wheels .date-wheel-btn{font-size:.88rem;padding-left:10px;padding-right:26px;white-space:nowrap}
+
+/* Ver.1.76 */
+.closed-badges.park-tint label:has(input[value="施設利用者無料"]),.closed-badges.park-tint label:has(#parkingFreeHoursCheck),.closed-badges.park-tint label:has(input[value="特になし"]){background:#cfe0ff;color:#1d4ed8}
+.closed-badges.park-tint label:has(input[value="サービス券あり"]){background:#c9efc0;color:#1f6b2a}
+.closed-badges.park-tint label:has(input:checked){border-color:#d93025}
+.badge.pk-blue{background:#cfe0ff!important;color:#1d4ed8!important;border:1px solid #a9c4f5!important}
+.badge.pk-green{background:#c9efc0!important;color:#1f6b2a!important;border:1px solid #9fd68f!important}

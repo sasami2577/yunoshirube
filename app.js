@@ -2407,7 +2407,7 @@
       parking_conditions: [
         ...checkedValues("parkingConditions"),
         ...(checkedBool("parkingFreeHoursCheck") && value("parkingFreeHours")
-          ? [`${value("parkingFreeHours")}時間無料`]
+          ? [`${value("parkingFreeHours")}分間無料`]
           : []),
         ...(checkedBool("parkingConditionsOtherCheck")
           ? [value("parkingConditionsOther") || "その他"]
@@ -2758,6 +2758,22 @@
   function miscFeeText(min, price) {
     if (min == null && price == null) return "";
     return `${wheelText(min, 120, "分") || "?分"}${"\u00a0\u00a0"}${wheelText(price, 1000, "円") || "?円"}`;
+  }
+  // 駐車場の利用条件：旧「◯時間無料」は「◯分間無料」に読み替える
+  function parkingConditionList(list) {
+    if (!Array.isArray(list)) return list;
+    return list.map((v) => {
+      const m = /^(\d+)(時間|分間)無料$/.exec(v);
+      if (!m) return v;
+      const mins = m[2] === "時間" ? Number(m[1]) * 60 : Number(m[1]);
+      return mins >= 120 ? "120分以上無料" : `${mins}分間無料`;
+    });
+  }
+  function parkingBadge(v) {
+    if (v === "施設利用者無料" || /分(間|以上)無料$/.test(v)) return { cls: "pk-blue" };
+    if (v === "サービス券あり") return { cls: "pk-green" };
+    if (v === "特になし") return { cls: "pk-blue", text: "🙆🏻‍♀️ 特になし" };
+    return {};
   }
   // 休憩スペース・マッサージ用のバッジ
   const chipHtml = (cls, t) => `<span class="usage-chip ${cls}">${escapeHtml(t)}</span>`;
@@ -3880,13 +3896,15 @@
       document.querySelectorAll('input[name="parkingConditions"]').forEach((el) => {
         el.checked = item.parking_conditions.includes(el.value);
       });
-      const freeHoursEntry = item.parking_conditions.find((v) => /^\d+時間無料$/.test(v));
+      const freeHoursEntry = item.parking_conditions.find((v) => /^\d+(時間|分間)無料$/.test(v));
       if (freeHoursEntry) {
         $("parkingFreeHoursCheck").checked = true;
-        setValue("parkingFreeHours", freeHoursEntry.replace("時間無料", ""));
+        $("parkingFreeHoursWrap")?.classList.remove("hidden");
+        const num = Number(freeHoursEntry.match(/^\d+/)[0]);
+        setValue("parkingFreeHours", /時間無料$/.test(freeHoursEntry) ? num * 60 : num);
       }
       const otherConditions = item.parking_conditions.filter(
-        (v) => !knownConditions.includes(v) && !/^\d+時間無料$/.test(v)
+        (v) => !knownConditions.includes(v) && !/^\d+(時間|分間)無料$/.test(v)
       );
       if (otherConditions.length) {
         $("parkingConditionsOtherCheck").checked = true;
@@ -5001,7 +5019,7 @@
     root.querySelectorAll(".detail-item dt, .detail-info-row .dir-label").forEach((l) => {
       if (/休止時間/.test(l.textContent)) l.closest(".detail-item, .detail-info-row")?.classList.add("pause-frame");
     });
-    root.querySelectorAll(".dir-label").forEach((l) => { if (/追加の営業時間|自動販売機の種類|その他の情報|決済方法|お食事処の種類|売店コーナーの品揃え|休憩スペースの形式|マッサージ・リラクゼーション施設|施設の種類|浮き輪の貸し出し|1人あたりの利用時間|営業時間（マッサージ）|利用時間（休憩スペース）/.test(l.textContent)) l.classList.add("nowrap-label"); });
+    root.querySelectorAll(".dir-label").forEach((l) => { if (/追加の営業時間|自動販売機の種類|その他の情報|決済方法|お食事処の種類|売店コーナーの品揃え|休憩スペースの形式|ﾊﾞﾘｱﾌﾘｰ・大型車対応|マッサージ・リラクゼーション施設|施設の種類|浮き輪の貸し出し|1人あたりの利用時間|営業時間（マッサージ）|利用時間（休憩スペース）/.test(l.textContent)) l.classList.add("nowrap-label"); });
     ["facility", "sauna", "amenity", "locker"].forEach((k) => {
       const ms = [...root.querySelectorAll(`.detail-section[data-tab="${k}-male"]`)];
       const fs = [...root.querySelectorAll(`.detail-section[data-tab="${k}-female"]`)];
@@ -5244,34 +5262,41 @@
       $("pbCapacityWrap")?.classList.toggle("hidden", t.value !== "人数あり");
       refreshWheelFields();
     }
-    if (t && t.type === "checkbox" && t.name && EXCL_RE.test(t.name) && t.checked && (t.value === "不明" || t.value === "なし")) {
+    if (t && t.type === "checkbox" && t.name && EXCL_RE.test(t.name) && t.checked && (t.value === "不明" || t.value === "なし" || t.value === "特になし")) {
       document.querySelectorAll(`input[name="${t.name}"]`).forEach((b) => { if (b !== t) b.checked = false; });
       const oc = $(`${t.name}OtherCheck`);
       if (oc) { oc.checked = false; $(`${t.name}Other`)?.classList.add("hidden"); }
+      if (t.name === "parkingConditions") { const f = $("parkingFreeHoursCheck"); if (f) f.checked = false; $("parkingFreeHoursWrap")?.classList.add("hidden"); }
     }
-    if (t && t.type === "checkbox" && t.name && EXCL_RE.test(t.name) && t.checked && t.value !== "不明" && t.value !== "なし") {
-      document.querySelectorAll(`input[name="${t.name}"]`).forEach((b) => { if (b.value === "不明" || b.value === "なし") b.checked = false; });
+    if (t && t.type === "checkbox" && t.name && EXCL_RE.test(t.name) && t.checked && t.value !== "不明" && t.value !== "なし" && t.value !== "特になし") {
+      document.querySelectorAll(`input[name="${t.name}"]`).forEach((b) => { if (b.value === "不明" || b.value === "なし" || b.value === "特になし") b.checked = false; });
+    }
+    if (t && t.id === "parkingFreeHoursCheck") {
+      $("parkingFreeHoursWrap")?.classList.toggle("hidden", !t.checked);
+      if (t.checked) document.querySelectorAll('input[name="parkingConditions"][value="特になし"]').forEach((b) => { b.checked = false; });
+      refreshWheelFields();
     }
     if (t && t.name && EXCL_RE.test(t.name)) syncExclusive(t.name);
     if (t && t.id && /OtherCheck$/.test(t.id) && EXCL_RE.test(t.id.replace(/OtherCheck$/, ""))) syncExclusive(t.id.replace(/OtherCheck$/, ""));
   });
-  const EXCL_RE = /^((male|female)(LockerKeyType|LockerWristbandType|LockerWristbandUse|LockerSize|ShoeboxType|ShoeboxKeyType)|pbShowerType|toiletTypes|restaurantTypes|restSpaceType|massageTypes)$/;
+  const EXCL_RE = /^((male|female)(LockerKeyType|LockerWristbandType|LockerWristbandUse|LockerSize|ShoeboxType|ShoeboxKeyType)|pbShowerType|toiletTypes|restaurantTypes|restSpaceType|massageTypes|parkingConditions|parkingAccessible)$/;
   function syncExclusive(name) {
     const boxes = [...document.querySelectorAll(`input[name="${name}"]`)];
-    const lock = boxes.find((b) => b.checked && (b.value === "不明" || b.value === "なし"));
+    const lock = boxes.find((b) => b.checked && (b.value === "不明" || b.value === "なし" || b.value === "特になし"));
     boxes.forEach((b) => { b.disabled = !!lock && b !== lock; });
+    if (name === "parkingConditions") { const f = $("parkingFreeHoursCheck"); if (f) f.disabled = !!lock; }
     const oc = $(`${name}OtherCheck`);
     if (oc) oc.disabled = !!lock;
     // 「不明」「なし」以外を選んだら、「不明」「なし」は外す
     if (!lock) {
       const other = boxes.some((b) => b.checked) || (oc && oc.checked);
-      boxes.forEach((b) => { if (b.value === "不明" || b.value === "なし") b.disabled = false; });
+      boxes.forEach((b) => { if (b.value === "不明" || b.value === "なし" || b.value === "特になし") b.disabled = false; });
       void other;
     }
   }
   function syncAllExclusive() {
     ["male", "female"].forEach((g) => ["LockerKeyType", "LockerWristbandType", "LockerWristbandUse", "LockerSize", "ShoeboxType", "ShoeboxKeyType"].forEach((n) => syncExclusive(g + n)));
-    syncExclusive("pbShowerType"); syncExclusive("toiletTypes"); syncExclusive("restaurantTypes"); syncExclusive("restSpaceType"); syncExclusive("massageTypes");
+    syncExclusive("pbShowerType"); syncExclusive("toiletTypes"); syncExclusive("restaurantTypes"); syncExclusive("restSpaceType"); syncExclusive("massageTypes"); syncExclusive("parkingConditions"); syncExclusive("parkingAccessible");
   }
   const PB_COLORS = ["pink", "orange", "yellow", "green", "blue"];
   const PB_MURAL_TYPES = ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾", "解説パネル（温泉・地域・歴史など）"];
@@ -5758,7 +5783,7 @@
       else col = (col + 1) % 2;
     });
     if (col === 1) solo[list.length - 1] = true;
-    return `<div class="detail-tags tags-2">${list.map((v, i) => `<span class="badge${wide[i] ? " badge-wide" : ""}${solo[i] ? " badge-solo" : ""}${pair && i >= list.length - 2 ? " badge-pair" : ""}${opts.nowrap ? " badge-nw" : ""}${opts.cls ? " " + opts.cls : ""}">${escapeHtml(v)}</span>`).join("")}</div>`;
+    return `<div class="detail-tags tags-2">${list.map((v, i) => `<span class="badge${opts.map && opts.map(v).cls ? " " + opts.map(v).cls : ""}${wide[i] ? " badge-wide" : ""}${solo[i] ? " badge-solo" : ""}${pair && i >= list.length - 2 ? " badge-pair" : ""}${opts.nowrap ? " badge-nw" : ""}${opts.cls ? " " + opts.cls : ""}">${escapeHtml((opts.map && opts.map(v).text) || v)}</span>`).join("")}</div>`;
   }
   function detailTags(list, cls = "") {
     if (!Array.isArray(list) || !list.length) return "";
@@ -7528,15 +7553,14 @@
           <div class="detail-grid">
             ${detailField("🅿️ 駐車場", item.parking_status)}
             ${detailField("🅿️ 駐車可能台数", item.parking_capacity)}
-            ${detailField("💰 駐車料金", item.parking_fee_type)}
-            ${detailField("料金", item.parking_fee_amount != null ? `${item.parking_fee_amount}円` : "")}
+            ${detailRow("💰 駐車料金", `<span class="fee-val">${item.parking_fee_type === "無料" ? chipHtml("c-blue", "無料") : item.parking_fee_type === "有料" ? chipHtml("c-yellow", "有料") : triChipHtml("不明")}${item.parking_fee_type === "有料" && item.parking_fee_amount != null && item.parking_fee_amount !== "" ? `<span class="fee-txt">${escapeHtml(wheelText(item.parking_fee_amount, 2000, "円"))}</span>` : ""}</span>`, "pay-row")}
           </div>
           <p class="field-subtitle">🆓 利用条件</p>
-          ${detailTags(item.parking_conditions) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(parkingConditionList(item.parking_conditions), 9, { map: parkingBadge }) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">🅿️ 駐車場の種類</p>
-          ${detailTags(item.parking_types) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.parking_types, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">♿️ ﾊﾞﾘｱﾌﾘｰ・大型車対応</p>
-          ${detailTags(item.parking_accessible) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.parking_accessible, 0, { all: true }) || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-gap"></div>
           <div class="detail-grid">
             ${detailField("🚗 多忙期の臨時駐車場", item.parking_temporary)}
@@ -10091,6 +10115,8 @@
     wifiFeePrice: { min: 50, max: 1000, step: 50, itemFormat: "{n}円", format: "{n}円", title: "Wi-Fiの料金（50円刻み）", def: 100, labelMap: { 1000: "1000円以上" } },
     chargingFeeMinutes: { min: 5, max: 120, step: 5, itemFormat: "{n}分", format: "{n}分", title: "充電の利用時間（5分刻み）", def: 60, labelMap: { 120: "120分以上" } },
     chargingFeePrice: { min: 50, max: 1000, step: 50, itemFormat: "{n}円", format: "{n}円", title: "充電の料金（50円刻み）", def: 100, labelMap: { 1000: "1000円以上" } },
+    parkingFeeAmount: { min: 10, max: 2000, step: 10, itemFormat: "{n}円", format: "{n}円", title: "駐車料金（10円刻み）", def: 500, labelMap: { 2000: "2000円以上" } },
+    parkingFreeHours: { min: 5, max: 120, step: 5, itemFormat: "{n}分", format: "{n}分", title: "無料の時間（5分刻み）", def: 30, fmt: (n) => (n >= 120 ? "120分以上無料" : `${n}分間無料`) },
     pbCount: { min: 1, max: 20, itemFormat: "{n}個", format: "{n}個", title: "貸切風呂の個数", def: 1, labelMap: { 20: "20個以上" } },
     pbDuration: { min: 5, max: 100, step: 5, itemFormat: "{n}分", format: "{n}分", title: "時間（5分刻み）", def: 60 },
     pbCapacity: { min: 1, max: 10, itemFormat: "{n}人", format: "{n}人", title: "家族風呂・貸切風呂の定員", def: 4, labelMap: { 10: "10人以上" } },
@@ -11233,6 +11259,7 @@
     $("shopItemsOther")?.classList.add("hidden");
     $("shopPaymentOther")?.classList.add("hidden");
     $("parkingFeeAmountWrap")?.classList.add("hidden");
+    $("parkingFreeHoursWrap")?.classList.add("hidden");
     $("parkingConditionsOther")?.classList.add("hidden");
     $("parkingTypesOther")?.classList.add("hidden");
     $("parkingAccessibleOther")?.classList.add("hidden");

@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261226a">
+<link rel="stylesheet" href="styles.css?v=20261226b">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.75</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.76</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -4358,28 +4358,28 @@
 <option>501台以上</option>
 </select></fieldset>
 
-<fieldset class="full compact-top"><legend>💰 駐車料金</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💰 駐車料金</legend><div class="checks closed-badges tint-badges misc-tint">
 <label><input type="radio" name="parkingFeeType" value="不明" checked>不明</label>
 <label><input type="radio" name="parkingFeeType" value="無料">無料</label>
 <label><input type="radio" name="parkingFeeType" value="有料" id="parkingFeeTypePaid">有料</label>
 </div>
-<label class="hidden compact-top" id="parkingFeeAmountWrap">料金（円）<input id="parkingFeeAmount" type="number" min="0"></label>
+<div class="hidden compact-top wheel-field" id="parkingFeeAmountWrap"><p class="field-title">💰 料金</p><button type="button" class="date-wheel-btn is-empty" data-number-id="parkingFeeAmount">選択してください</button><input id="parkingFeeAmount" type="number" style="display:none" min="0"></div>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🆓 利用条件</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🆓 利用条件</legend><div class="checks closed-badges park-tint">
 <label><input type="checkbox" name="parkingConditions" value="施設利用者無料">施設利用者無料</label>
-<label><input type="checkbox" id="parkingFreeHoursCheck">時間無料</label>
-<input id="parkingFreeHours" type="number" min="0" placeholder="時間" style="width:80px;display:inline-block;margin:0 4px">
+<label><input type="checkbox" id="parkingFreeHoursCheck">◯分間無料</label>
 <label><input type="checkbox" name="parkingConditions" value="サービス券あり">サービス券あり</label>
 <label><input type="checkbox" name="parkingConditions" value="駐車券タイプ">駐車券タイプ</label>
 <label><input type="checkbox" name="parkingConditions" value="ナンバー読み取りタイプ">ナンバー読み取りタイプ</label>
-<label><input type="checkbox" name="parkingConditions" value="特になし">特になし</label>
+<label><input type="checkbox" name="parkingConditions" value="特になし">🙆🏻‍♀️ 特になし</label>
 <label><input type="checkbox" id="parkingConditionsOtherCheck">その他</label>
 </div>
+<div class="hidden compact-top wheel-field" id="parkingFreeHoursWrap"><p class="field-title">🆓 無料の時間</p><button type="button" class="date-wheel-btn is-empty" data-number-id="parkingFreeHours">選択してください</button><input id="parkingFreeHours" type="number" style="display:none" min="0"></div>
 <textarea id="parkingConditionsOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🅿️ 駐車場の種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🅿️ 駐車場の種類</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="parkingTypes" value="平面駐車場">平面駐車場</label>
 <label><input type="checkbox" name="parkingTypes" value="立体駐車場">立体駐車場</label>
 <label><input type="checkbox" name="parkingTypes" value="地下駐車場">地下駐車場</label>
@@ -4390,7 +4390,7 @@
 <textarea id="parkingTypesOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>♿️ ﾊﾞﾘｱﾌﾘｰ・大型車対応</legend><div class="checks">
+<fieldset class="full compact-top"><legend>♿️ ﾊﾞﾘｱﾌﾘｰ・大型車対応</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="parkingAccessible" value="車椅子対応駐車スペース">車椅子対応駐車スペース</label>
 <label><input type="checkbox" name="parkingAccessible" value="大型車駐車スペース">大型車駐車スペース</label>
 <label><input type="checkbox" name="parkingAccessible" value="バス駐車スペース">バス駐車スペース</label>
@@ -4575,7 +4575,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261226a"></script>
+<script src="app.js?v=20261226b"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
