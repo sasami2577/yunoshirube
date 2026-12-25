@@ -1311,3 +1311,11 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 #massageFeeRows .rental-row-3 .remove-rental{flex:1 1 100%}
 .sect-massage .detail-item dd .usage-chip,.sect-massage-chair .detail-item dd .usage-chip{white-space:nowrap}
 .sect-massage .detail-item,.sect-massage-chair .detail-item{align-items:center}
+
+/* Ver.1.72 */
+.fee-tags .badge{background:#c9efc0!important;color:#1f6b2a!important;border-color:#9fd68f!important}
+.pause-frame{background:#fff8d6!important;border:2px solid #f0c93a!important;border-radius:12px;padding:8px 12px!important;margin:8px 0!important}
+fieldset.pause-fs{background:#fff8d6;border:2px solid #f0c93a;border-radius:12px}
+fieldset.pause-fs>legend{color:#6b5200;font-weight:800}
+.pause-frame dd,.pause-frame .dir-value{white-space:nowrap!important;flex:0 0 auto}
+.pause-frame dd{text-align:right}

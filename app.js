@@ -4983,6 +4983,10 @@
     const diag = /[?&]diag=1/.test(location.search);
     const diagLines = [];
     root.querySelectorAll("dt").forEach((dt) => { if (/ｼｬﾝﾌﾟｰ/.test(dt.textContent)) dt.classList.add("nowrap-label"); });
+    // 休止時間の項目は、黄色い枠で囲む
+    root.querySelectorAll(".detail-item dt, .detail-info-row .dir-label").forEach((l) => {
+      if (/休止時間/.test(l.textContent)) l.closest(".detail-item, .detail-info-row")?.classList.add("pause-frame");
+    });
     root.querySelectorAll(".dir-label").forEach((l) => { if (/追加の営業時間|自動販売機の種類|その他の情報|決済方法|お食事処の種類|売店コーナーの品揃え|休憩スペースの形式|マッサージ・リラクゼーション施設|施設の種類|1人あたりの利用時間|営業時間（マッサージ）|利用時間（休憩スペース）/.test(l.textContent)) l.classList.add("nowrap-label"); });
     ["facility", "sauna", "amenity", "locker"].forEach((k) => {
       const ms = [...root.querySelectorAll(`.detail-section[data-tab="${k}-male"]`)];
@@ -7404,7 +7408,7 @@
           ${detailTags2(item.massage_types, 8) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${
             Array.isArray(item.massage_menu_fees) && item.massage_menu_fees.length
-              ? `<p class="field-title">💰 料金</p>
+              ? `<p class="field-title">💰 メニュー・料金</p>
                 <div class="detail-tags tags-2 fee-tags">${item.massage_menu_fees
                   .map((f) => `<span class="badge badge-wide">${escapeHtml(f.name)}：${f.minutes != null ? `${f.minutes}分` : "?分"}  ${f.price != null ? `${f.price}円` : "?円"}</span>`)
                   .join("")}</div>`
@@ -14678,4 +14682,10 @@
   } else {
     start();
   }
+})();
+
+// 編集画面：休止時間の枠も黄色にする
+(function () {
+  const mark = () => document.querySelectorAll("fieldset > legend").forEach((lg) => { if (/休止時間/.test(lg.textContent)) lg.parentElement.classList.add("pause-fs"); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mark); else mark();
 })();
