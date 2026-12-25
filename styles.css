@@ -1286,3 +1286,4 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 .detail-info-row.hours-d{flex-wrap:wrap;row-gap:4px}
 .detail-info-row.hours-d .dir-value{flex:1 1 120px;min-width:0}
 .detail-info-row.conv-row .dir-value{flex:1 1 auto}
+.hours-d .nb.pe{margin-right:-0.5em;letter-spacing:0}

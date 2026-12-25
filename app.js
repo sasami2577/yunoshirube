@@ -5667,8 +5667,8 @@
   function hoursValueWrap(v) {
     return String(v).split("　").filter(Boolean).map((tok) => {
       const m = /^(.*?)（最終受付([^）]*)）$/.exec(tok);
-      const parts = m ? [m[1], `最終受付${"  "}${m[2]}`] : [tok];
-      return parts.filter(Boolean).map((p) => `<span class="nb">${p}</span>`).join(" ");
+      const parts = m ? [m[1], `（最終受付${"  "}${m[2]}）`] : [tok];
+      return parts.filter(Boolean).map((p) => `<span class="nb${p.endsWith("）") ? " pe" : ""}">${p}</span>`).join(" ");
     }).join(" ");
   }
   function detailRowFromText(html, extraClass = "") {
