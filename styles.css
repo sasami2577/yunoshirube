@@ -1238,16 +1238,16 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 .closed-badges.tint-badges label:has(input[value="施設の営業時間と同じ"]){background:#dbeafe;color:#1d4ed8}
 .closed-badges.tint-badges label:has(input[value="営業時間あり"]){background:#ffd6d2;color:#b3261e}
 /* お食事処・売店・コンビニの時間帯は、通常の営業時間と同じ大きさにする */
-#restaurantAdditionalHoursRows .hours-range-row,#shopAdditionalHoursRows .hours-range-row,#convenienceStoreHoursRows .hours-range-row{font-size:1rem!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;width:100%}
-#restaurantAdditionalHoursRows .hours-time-line,#shopAdditionalHoursRows .hours-time-line,#convenienceStoreHoursRows .hours-time-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%}
-#restaurantAdditionalHoursRows .time-select,#shopAdditionalHoursRows .time-select,#convenienceStoreHoursRows .time-select{flex:1 1 140px;min-width:140px}
-#restaurantAdditionalHoursRows .time-select select,#shopAdditionalHoursRows .time-select select,#convenienceStoreHoursRows .time-select select{font-size:16px;padding:11px 8px;width:100%}
+#restaurantAdditionalHoursRows .hours-range-row,#shopAdditionalHoursRows .hours-range-row,#convenienceStoreHoursRows .hours-range-row,#massageAdditionalHoursRows .hours-range-row,#restSpaceHoursRows .hours-range-row{font-size:1rem!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;width:100%}
+#restaurantAdditionalHoursRows .hours-time-line,#shopAdditionalHoursRows .hours-time-line,#convenienceStoreHoursRows .hours-time-line,#massageAdditionalHoursRows .hours-time-line,#restSpaceHoursRows .hours-time-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%}
+#restaurantAdditionalHoursRows .time-select,#shopAdditionalHoursRows .time-select,#convenienceStoreHoursRows .time-select,#massageAdditionalHoursRows .time-select,#restSpaceHoursRows .time-select{flex:1 1 140px;min-width:140px}
+#restaurantAdditionalHoursRows .time-select select,#shopAdditionalHoursRows .time-select select,#convenienceStoreHoursRows .time-select select,#massageAdditionalHoursRows .time-select select,#restSpaceHoursRows .time-select select{font-size:16px;padding:11px 8px;width:100%}
 
 .add-hours{display:block;text-align:right;line-height:1.5}
-#restaurantAdditionalHoursRows .time-select,#shopAdditionalHoursRows .time-select,#convenienceStoreHoursRows .time-select{flex:1 1 100%}
-#restaurantAdditionalHoursRows .hours-time-line>span:not(.next-day-check),#shopAdditionalHoursRows .hours-time-line>span:not(.next-day-check),#convenienceStoreHoursRows .hours-time-line>span:not(.next-day-check){flex:1 1 100%;text-align:center}
+#restaurantAdditionalHoursRows .time-select,#shopAdditionalHoursRows .time-select,#convenienceStoreHoursRows .time-select,#massageAdditionalHoursRows .time-select,#restSpaceHoursRows .time-select{flex:1 1 100%}
+#restaurantAdditionalHoursRows .hours-time-line>span:not(.next-day-check),#shopAdditionalHoursRows .hours-time-line>span:not(.next-day-check),#convenienceStoreHoursRows .hours-time-line>span:not(.next-day-check),#massageAdditionalHoursRows .hours-time-line>span:not(.next-day-check),#restSpaceHoursRows .hours-time-line>span:not(.next-day-check){flex:1 1 100%;text-align:center}
 #restaurantAdditionalHoursRows .hours-last-entry-label,#shopAdditionalHoursRows .hours-last-entry-label{text-align:left!important;font-weight:700}
-#restaurantAdditionalHoursRows .remove-rental,#shopAdditionalHoursRows .remove-rental,#convenienceStoreHoursRows .remove-rental{flex:1 1 100%}
+#restaurantAdditionalHoursRows .remove-rental,#shopAdditionalHoursRows .remove-rental,#convenienceStoreHoursRows .remove-rental,#massageAdditionalHoursRows .remove-rental,#restSpaceHoursRows .remove-rental{flex:1 1 100%}
 
 /* Ver.1.65 */
 .box-title{margin:14px 0 6px;font-size:1rem}
@@ -1287,3 +1287,17 @@ label:has(input[id$="SaunaFacilitySuspended"]:checked){display:block;padding:8px
 .detail-info-row.hours-d .dir-value{flex:1 1 120px;min-width:0}
 .detail-info-row.conv-row .dir-value{flex:1 1 auto}
 .hours-d .nb.pe{margin-right:-0.5em;letter-spacing:0}
+
+/* Ver.1.70 */
+.ah-lo{margin-right:-0.5em}
+
+.closed-badges.rest-tint label:has(input[value="条件なし"]){background:#e3d4ff;color:#5b21b6}
+.closed-badges.rest-tint label:has(input[value="男性専用"]){background:#cfe0ff;color:#1d4ed8}
+.closed-badges.rest-tint label:has(input[value="女性専用"]){background:#ffb3d1;color:#7a1040}
+.closed-badges.rest-tint label:has(input[value="無料"]){background:#c9ecfb;color:#0a5d85}
+.closed-badges.rest-tint label:has(input[value="別料金"]){background:#fff0b3;color:#8a6a00}
+.closed-badges.rest-tint label:has(input[value="時間指定"]){background:#ffd6d2;color:#b3261e}
+.closed-badges.rest-tint label:has(input[value="制限なし"]){background:#cfe0ff;color:#1d4ed8}
+.closed-badges.rest-tint label:has(input:checked){border-color:#d93025}
+.wheel-field{display:block}
+.wheel-field .field-title{margin:0 0 4px}

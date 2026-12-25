@@ -2276,8 +2276,9 @@
       rest_space_fee_type: radioValue("restSpaceFeeType"),
       rest_space_fee_amount: numberValue("restSpaceFeeAmount"),
       rest_space_hours_type: radioValue("restSpaceHoursType"),
-      rest_space_hours_open: timeValue("restSpaceHoursOpen"),
-      rest_space_hours_close: timeValue("restSpaceHoursClose"),
+      rest_space_hours: collectHoursRangeRows("restSpaceHoursRows"),
+      rest_space_hours_open: (collectHoursRangeRows("restSpaceHoursRows")[0] || {}).open || null,
+      rest_space_hours_close: (collectHoursRangeRows("restSpaceHoursRows")[0] || {}).close || null,
       rest_space_pause_start: timeValue("restSpacePauseStart"),
       rest_space_pause_end: timeValue("restSpacePauseEnd"),
       afterbath_service_status: radioValue("afterBathServiceStatus"),
@@ -2736,10 +2737,36 @@
     return detailRow("🕒 営業時間（コンビニ）", `<span class="conv-val"><span class="usage-chip ${m}">${escapeHtml(t)}</span>${txt ? `<span class="fee-txt add-hours">${txt}</span>` : ""}</span>`, "hours-d conv-row");
   }
   // 追加の営業時間：時間帯ごとに1行、ラストオーダー等は2行目（右詰め）
+  // 休憩スペースの利用時間：旧データ（開始・終了だけ）も1行の時間帯として扱う
+  const REST_HOURS_NORM = { "営業時間内": "施設の営業時間と同じ", "24時間利用": "24時間営業", "利用時間あり": "営業時間あり" };
+  function restSpaceHoursList(item) {
+    if (Array.isArray(item.rest_space_hours) && item.rest_space_hours.length) return item.rest_space_hours;
+    if (item.rest_space_hours_open || item.rest_space_hours_close) return [{ open: item.rest_space_hours_open || "", close: item.rest_space_hours_close || "" }];
+    return [];
+  }
+  // 休憩スペース・マッサージ用のバッジ
+  const chipHtml = (cls, t) => `<span class="usage-chip ${cls}">${escapeHtml(t)}</span>`;
+  const REST_CHIPS = {
+    cond: { "条件なし": ["c-purple", "🙆🏻‍♀️ 条件なし"], "男女共用": ["c-purple", "🙆🏻‍♀️ 条件なし"], "男性専用": ["c-blue", "🚹 男性専用"], "女性専用": ["c-pink", "🚺 女性専用"] },
+    fee: { "無料": ["c-sky", "🙆🏻‍♀️ 無料"], "別料金": ["c-yellow", "💰 別料金"], "その他": ["c-neutral", "その他"], "入館料に含む": ["c-neutral", "入館料に含む"] },
+    per: { "時間指定": ["c-red", "⏰ 時間指定"], "制限なし": ["c-blue", "🙆🏻‍♀️ 制限なし"] },
+    hours: { "24時間営業": ["c-yellow", "24時間営業"], "施設の営業時間と同じ": ["c-blue", "施設の営業時間と同じ"], "営業時間あり": ["c-red", "営業時間あり"] }
+  };
+  function restChip(kind, v) {
+    const m = REST_CHIPS[kind][v];
+    return m ? chipHtml(m[0], m[1]) : triChipHtml("不明");
+  }
+  // 利用時間・営業時間：バッジ＋時間帯（1行ずつ・右詰め）
+  function hoursTypeRow(label, t, list) {
+    const html = t === "営業時間あり" ? additionalHoursHtml(list) : "";
+    return detailRow(label, `<span class="conv-val">${restChip("hours", t)}${html ? `<span class="fee-txt add-hours">${html}</span>` : ""}</span>`, "hours-d conv-row");
+  }
+  // 「◯台」「20台以上」のように、ホイールの最大値は「以上」を付けて表示する
+  const wheelText = (v, max, unit) => (v == null || v === "" ? "" : Number(v) === max ? `${max}${unit}以上` : `${v}${unit}`);
   function additionalHoursHtml(list, loLabel = "") {
     if (!Array.isArray(list)) return "";
     return list.filter((w) => w && (w.open || w.close)).map((w) =>
-      `<span class="ah-range"><span class="ah-t">${escapeHtml(ft(w.open) || "?")} 〜 ${escapeHtml(ft(w.close) || "?")}</span>${loLabel && w.lastEntry ? `<span class="ah-lo">${escapeHtml(loLabel)}  ${escapeHtml(ft(w.lastEntry))}</span>` : ""}</span>`
+      `<span class="ah-range"><span class="ah-t">${escapeHtml(ft(w.open) || "?")} 〜 ${escapeHtml(ft(w.close) || "?")}</span>${loLabel && w.lastEntry ? `<span class="ah-lo">（${escapeHtml(loLabel)}  ${escapeHtml(ft(w.lastEntry))}）</span>` : ""}</span>`
     ).join("");
   }
   function additionalHoursText(list, loLabel = "") {
@@ -3657,7 +3684,7 @@
       "restSpaceTypeOtherCheck",
       "restSpaceTypeOther"
     );
-    setRadioValue("restSpaceCondition", item.rest_space_condition);
+    setRadioValue("restSpaceCondition", item.rest_space_condition === "男女共用" ? "条件なし" : item.rest_space_condition);
     setRadioValue("restSpaceFeeType", item.rest_space_fee_type);
     if (item.rest_space_fee_type === "その他") {
       $("restSpaceFeeTypeOtherText")?.classList.remove("hidden");
@@ -3666,12 +3693,12 @@
       $("restSpaceFeeAmountWrap")?.classList.remove("hidden");
     }
     setValue("restSpaceFeeAmount", item.rest_space_fee_amount);
-    setRadioValue("restSpaceHoursType", item.rest_space_hours_type);
-    if (item.rest_space_hours_type === "利用時間あり") {
+    const restHoursType = REST_HOURS_NORM[item.rest_space_hours_type] || item.rest_space_hours_type;
+    setRadioValue("restSpaceHoursType", restHoursType);
+    if (restHoursType === "営業時間あり") {
       $("restSpaceHoursWrap")?.classList.remove("hidden");
     }
-    setTimeValue("restSpaceHoursOpen", item.rest_space_hours_open);
-    setTimeValue("restSpaceHoursClose", item.rest_space_hours_close);
+    populateHoursRangeRows("restSpaceHoursRows", restSpaceHoursList(item));
     setTimeValue("restSpacePauseStart", item.rest_space_pause_start);
     setTimeValue("restSpacePauseEnd", item.rest_space_pause_end);
     setRadioValue("afterBathServiceStatus", item.afterbath_service_status);
@@ -4037,7 +4064,7 @@
     "private_bath_duration_male", "private_bath_note_female", "private_bath_note_male", 
     "purchase_method", "recline_chair_count_female", "recline_chair_count_male", 
     "recline_chair_female", "recline_chair_male", "recycle_box_status", "rental_items_female", 
-    "rental_items_male", "rental_space_status", "rest_space_condition", "rest_space_fee_amount", 
+    "rental_items_male", "rental_space_status", "rest_space_condition", "rest_space_fee_amount", "rest_space_hours", 
     "rest_space_fee_type", "rest_space_hours_close", "rest_space_hours_open", 
     "rest_space_hours_type", "rest_space_note", "rest_space_per_person_minutes", 
     "rest_space_per_person_type", "rest_space_status", "rest_space_type", "restaurant_close_time", 
@@ -4953,7 +4980,7 @@
     const diag = /[?&]diag=1/.test(location.search);
     const diagLines = [];
     root.querySelectorAll("dt").forEach((dt) => { if (/ｼｬﾝﾌﾟｰ/.test(dt.textContent)) dt.classList.add("nowrap-label"); });
-    root.querySelectorAll(".dir-label").forEach((l) => { if (/追加の営業時間|自動販売機の種類|その他の情報|決済方法|お食事処の種類|売店コーナーの品揃え/.test(l.textContent)) l.classList.add("nowrap-label"); });
+    root.querySelectorAll(".dir-label").forEach((l) => { if (/追加の営業時間|自動販売機の種類|その他の情報|決済方法|お食事処の種類|売店コーナーの品揃え|休憩スペースの形式|マッサージ・リラクゼーション施設|1人あたりの利用時間|営業時間（マッサージ）|利用時間（休憩スペース）/.test(l.textContent)) l.classList.add("nowrap-label"); });
     ["facility", "sauna", "amenity", "locker"].forEach((k) => {
       const ms = [...root.querySelectorAll(`.detail-section[data-tab="${k}-male"]`)];
       const fs = [...root.querySelectorAll(`.detail-section[data-tab="${k}-female"]`)];
@@ -5207,7 +5234,7 @@
     if (t && t.name && EXCL_RE.test(t.name)) syncExclusive(t.name);
     if (t && t.id && /OtherCheck$/.test(t.id) && EXCL_RE.test(t.id.replace(/OtherCheck$/, ""))) syncExclusive(t.id.replace(/OtherCheck$/, ""));
   });
-  const EXCL_RE = /^((male|female)(LockerKeyType|LockerWristbandType|LockerWristbandUse|LockerSize|ShoeboxType|ShoeboxKeyType)|pbShowerType|toiletTypes|restaurantTypes)$/;
+  const EXCL_RE = /^((male|female)(LockerKeyType|LockerWristbandType|LockerWristbandUse|LockerSize|ShoeboxType|ShoeboxKeyType)|pbShowerType|toiletTypes|restaurantTypes|restSpaceType|massageTypes)$/;
   function syncExclusive(name) {
     const boxes = [...document.querySelectorAll(`input[name="${name}"]`)];
     const lock = boxes.find((b) => b.checked && (b.value === "不明" || b.value === "なし"));
@@ -5223,7 +5250,7 @@
   }
   function syncAllExclusive() {
     ["male", "female"].forEach((g) => ["LockerKeyType", "LockerWristbandType", "LockerWristbandUse", "LockerSize", "ShoeboxType", "ShoeboxKeyType"].forEach((n) => syncExclusive(g + n)));
-    syncExclusive("pbShowerType"); syncExclusive("toiletTypes"); syncExclusive("restaurantTypes");
+    syncExclusive("pbShowerType"); syncExclusive("toiletTypes"); syncExclusive("restaurantTypes"); syncExclusive("restSpaceType"); syncExclusive("massageTypes");
   }
   const PB_COLORS = ["pink", "orange", "yellow", "green", "blue"];
   const PB_MURAL_TYPES = ["タイルアート", "ペンキ絵", "陶板画・陶磁器装飾", "レリーフ・立体装飾", "ステンドグラス", "ガラスモザイク", "石材装飾", "木彫・木製装飾", "解説パネル（温泉・地域・歴史など）"];
@@ -7335,24 +7362,12 @@
             ${detailField("🛋 休憩スペース", item.rest_space_status)}
           </div>
           ${item.rest_space_status === "あり" ? `
-          <div class="detail-grid">
-            ${detailField("🛋 利用条件", item.rest_space_condition)}
-            ${detailField("🪙 利用料金", item.rest_space_fee_type)}
-            ${detailField("別料金", item.rest_space_fee_amount != null ? `${item.rest_space_fee_amount}円` : "")}
-          </div>
-          ${detailRow("🛋 休憩スペースの形式", detailTags(item.rest_space_type) || `<span class="detail-note-tight">情報がありません。</span>`, "stack stack-tags")}
+          <p class="field-subtitle">🛋 休憩スペースの形式</p>
+          ${detailTags2(item.rest_space_type, 6) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailRow("🛋 利用条件", restChip("cond", item.rest_space_condition))}
+          ${detailRow("🪙 利用料金", `<span class="fee-val">${restChip("fee", item.rest_space_fee_type)}${item.rest_space_fee_type === "別料金" && item.rest_space_fee_amount != null && item.rest_space_fee_amount !== "" ? `<span class="fee-txt">${escapeHtml(String(item.rest_space_fee_amount))}円</span>` : ""}</span>`)}
           <div class="detail-gap"></div>
-          <div class="detail-grid">
-            ${detailField("🕒 利用時間（休憩スペース）", item.rest_space_hours_type)}
-          </div>
-          ${
-            item.rest_space_hours_type === "利用時間あり"
-              ? `<div class="detail-grid">
-                  ${detailField("開始", ft(item.rest_space_hours_open))}
-                  ${detailField("終了", ft(item.rest_space_hours_close))}
-                </div>`
-              : ""
-          }
+          ${hoursTypeRow("🕒 利用時間（休憩スペース）", REST_HOURS_NORM[item.rest_space_hours_type] || item.rest_space_hours_type, restSpaceHoursList(item))}
           ${pauseRangeText(item.rest_space_pause_start, item.rest_space_pause_end) ? `<div class="detail-grid">${detailField("⏸ 休止時間（休憩スペース）", pauseRangeText(item.rest_space_pause_start, item.rest_space_pause_end))}</div>` : ""}
           <div class="detail-grid">
             ${detailField("🍵 湯上がりサービス", item.afterbath_service_status)}
@@ -7367,14 +7382,7 @@
               : ""
           }
           <div class="detail-gap"></div>
-          <div class="detail-grid">
-            ${detailField(
-              "1人あたりの利用時間",
-              item.rest_space_per_person_type === "時間指定" && item.rest_space_per_person_minutes != null
-                ? `${item.rest_space_per_person_minutes}分`
-                : item.rest_space_per_person_type || ""
-            )}
-          </div>
+          ${detailRow("1人あたりの利用時間", `<span class="fee-val">${restChip("per", item.rest_space_per_person_type)}${item.rest_space_per_person_type === "時間指定" && item.rest_space_per_person_minutes != null && item.rest_space_per_person_minutes !== "" ? `<span class="fee-txt">${escapeHtml(String(item.rest_space_per_person_minutes))}分</span>` : ""}</span>`)}
           ${noteBlock(item, "rest_space_note")}
           ` : ""}
           </div>
@@ -7387,7 +7395,7 @@
           </div>
           ${item.massage_status === "あり" ? `
           <p class="field-subtitle">💆‍♀️ マッサージ・リラクゼーション施設の種類</p>
-          ${detailTags(item.massage_types) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.massage_types, 8) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${
             Array.isArray(item.massage_menu_fees) && item.massage_menu_fees.length
               ? `<p class="field-title">💴 料金</p>
@@ -7402,18 +7410,9 @@
               : ""
           }
           <div class="detail-gap"></div>
-          <div class="detail-grid">
-            ${detailField("🕒 営業時間（マッサージ）", item.massage_hours_type)}
-          </div>
-          ${
-            item.massage_hours_type === "営業時間あり"
-              ? `<div class="detail-grid">
-                  ${detailField("開始", ft(item.massage_hours_open))}
-                  ${detailField("終了", ft(item.massage_hours_close))}
-                </div>`
-              : ""
-          }
-          ${additionalHoursText(item.massage_additional_hours) ? detailRow("🕒 追加の営業時間（マッサージ）", `<span class="nowrap">${escapeHtml(additionalHoursText(item.massage_additional_hours))}</span>`) : ""}
+          ${detailRow("🕒 営業時間（マッサージ）", restChip("hours", item.massage_hours_type))}
+          ${item.massage_hours_type === "営業時間あり" ? detailField("営業時間", `${ft(item.massage_hours_open) || "?"} 〜 ${ft(item.massage_hours_close) || "?"}`) : ""}
+          ${additionalHoursHtml(item.massage_additional_hours) ? detailRow("🕒 追加の営業時間（マッサージ）", `<span class="fee-txt add-hours">${additionalHoursHtml(item.massage_additional_hours)}</span>`, "hours-d") : ""}
           ${pauseRangeText(item.massage_pause_start, item.massage_pause_end) ? `<div class="detail-grid">${detailField("⏸ 休止時間（マッサージ）", pauseRangeText(item.massage_pause_start, item.massage_pause_end))}</div>` : ""}
           ${noteBlock(item, "massage_note")}
           ` : ""}
@@ -7426,13 +7425,9 @@
           ${item.massage_chair_status === "あり" ? `
           <div class="detail-grid">
             ${detailField("⏸ 休止時間", pauseRangeText(item.massage_chair_pause_start, item.massage_chair_pause_end))}
-            ${detailField("設置台数", item.massage_chair_count != null ? `${item.massage_chair_count}台` : "")}
-            ${detailField(
-              "時間・料金",
-              item.massage_chair_minutes != null || item.massage_chair_price != null
-                ? `${item.massage_chair_minutes ?? "?"}分 ${item.massage_chair_price ?? "?"}円`
-                : ""
-            )}
+            ${detailField("設置台数", wheelText(item.massage_chair_count, 20, "台"))}
+            ${detailField("時間", wheelText(item.massage_chair_minutes, 60, "分"))}
+            ${detailField("料金", wheelText(item.massage_chair_price, 500, "円"))}
           </div>
           ` : ""}
           </div>
@@ -10072,6 +10067,9 @@
     femaleDryerFeeSec: { min: 30, max: 1800, step: 30, fmt: dryerSecText, title: "ドライヤーの時間（30秒刻み）", def: 180 },
     maleDryerFeeYen: { min: 10, max: 1000, step: 10, fmt: (n) => `${n}円`, title: "ドライヤーの料金（10円刻み）", def: 100 },
     femaleDryerFeeYen: { min: 10, max: 1000, step: 10, fmt: (n) => `${n}円`, title: "ドライヤーの料金（10円刻み）", def: 100 },
+    massageChairCount: { min: 1, max: 20, itemFormat: "{n}台", format: "{n}台", title: "マッサージチェアの設置台数", def: 1, labelMap: { 20: "20台以上" } },
+    massageChairMinutes: { min: 5, max: 60, step: 5, itemFormat: "{n}分", format: "{n}分", title: "時間（5分刻み）", def: 15, labelMap: { 60: "60分以上" } },
+    massageChairPrice: { min: 50, max: 500, step: 50, itemFormat: "{n}円", format: "{n}円", title: "料金（50円刻み）", def: 100, labelMap: { 500: "500円以上" } },
     pbCount: { min: 1, max: 20, itemFormat: "{n}個", format: "{n}個", title: "貸切風呂の個数", def: 1, labelMap: { 20: "20個以上" } },
     pbDuration: { min: 5, max: 100, step: 5, itemFormat: "{n}分", format: "{n}分", title: "時間（5分刻み）", def: 60 },
     pbCapacity: { min: 1, max: 10, itemFormat: "{n}人", format: "{n}人", title: "家族風呂・貸切風呂の定員", def: 4, labelMap: { 10: "10人以上" } },
@@ -11120,7 +11118,7 @@
     resetPrivateBath();
     resetAccommodation();
     resetNoteImages();
-    ["pointEarnRows", "memberPerkRows", "pointRewardRows", "bonusPointRows", "ticketFeeRows", "disabilityFeeRows", "privateBathFeeRows", "memberBenefitRows", "specialCouponRows", "restaurantAdditionalHoursRows", "shopAdditionalHoursRows", "massageAdditionalHoursRows", "convenienceStoreHoursRows", "overnightAdditionalHoursRows", "morningBathAdditionalHoursRows", "otherHoursAdditionalHoursRows"].forEach((id) => {
+    ["pointEarnRows", "memberPerkRows", "pointRewardRows", "bonusPointRows", "ticketFeeRows", "disabilityFeeRows", "privateBathFeeRows", "memberBenefitRows", "specialCouponRows", "restaurantAdditionalHoursRows", "shopAdditionalHoursRows", "massageAdditionalHoursRows", "convenienceStoreHoursRows", "restSpaceHoursRows", "overnightAdditionalHoursRows", "morningBathAdditionalHoursRows", "otherHoursAdditionalHoursRows"].forEach((id) => {
       const el = $(id);
       if (el) el.innerHTML = "";
     });
@@ -11418,6 +11416,12 @@
       if (!button) return;
       button.closest(".hours-range-row")?.remove();
     });
+    $("addRestSpaceHours")?.addEventListener("click", () => addHoursRangeRow("restSpaceHoursRows"));
+    $("restSpaceHoursRows")?.addEventListener("click", (event) => {
+      const button = event.target.closest(".remove-rental");
+      if (!button) return;
+      button.closest(".hours-range-row")?.remove();
+    });
     $("addConvenienceStoreHours")?.addEventListener("click", () => addHoursRangeRow("convenienceStoreHoursRows"));
     $("convenienceStoreHoursRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");
@@ -11584,7 +11588,7 @@
     // お食事処・休憩スペース等施設：条件付き表示のトグル一覧
     [
       ["restaurantHoursType", "営業時間あり", "restaurantHoursWrap"],
-      ["restSpaceHoursType", "利用時間あり", "restSpaceHoursWrap"],
+      ["restSpaceHoursType", "営業時間あり", "restSpaceHoursWrap"],
       ["restSpacePerPersonType", "時間指定", "restSpacePerPersonWrap"],
       ["massageHoursType", "営業時間あり", "massageHoursWrap"],
       ["shopHoursType", "利用時間あり", "shopHoursWrap"],

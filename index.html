@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261225h">
+<link rel="stylesheet" href="styles.css?v=20261225i">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.69</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.70</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -3957,7 +3957,8 @@
 
 <div class="hidden" id="restSpaceDetailWrap">
 
-<fieldset class="full compact-top"><legend>🛋 休憩スペースの形式</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🛋 休憩スペースの形式</legend><div class="checks closed-badges">
+<label><input type="checkbox" name="restSpaceType" value="不明">不明</label>
 <label><input type="checkbox" name="restSpaceType" value="リクライニングチェア">リクライニングチェア</label>
 <label><input type="checkbox" name="restSpaceType" value="休憩ラウンジ">休憩ラウンジ</label>
 <label><input type="checkbox" name="restSpaceType" value="畳・座敷">畳・座敷</label>
@@ -3968,43 +3969,42 @@
 <label><input type="checkbox" name="restSpaceType" value="テレビ付き">テレビ付き</label>
 <label><input type="checkbox" name="restSpaceType" value="雑誌・本あり">雑誌・本あり</label>
 <label><input type="checkbox" name="restSpaceType" value="おもちゃあり">おもちゃあり</label>
-<label><input type="checkbox" name="restSpaceType" value="不明">不明</label>
-<label><input type="checkbox" name="restSpaceType" value="なし">なし</label>
 <label><input type="checkbox" id="restSpaceTypeOtherCheck">その他</label>
 </div>
 <textarea id="restSpaceTypeOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🛋 利用条件</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🛋 利用条件</legend><div class="checks closed-badges tint-badges rest-tint">
 <label><input type="radio" name="restSpaceCondition" value="不明" checked>不明</label>
-<label><input type="radio" name="restSpaceCondition" value="男女共用">男女共用</label>
-<label><input type="radio" name="restSpaceCondition" value="男性専用">男性専用</label>
-<label><input type="radio" name="restSpaceCondition" value="女性専用">女性専用</label>
+<label><input type="radio" name="restSpaceCondition" value="条件なし">🙆🏻‍♀️ 条件なし</label>
+<label><input type="radio" name="restSpaceCondition" value="男性専用">🚹 男性専用</label>
+<label><input type="radio" name="restSpaceCondition" value="女性専用">🚺 女性専用</label>
 </div></fieldset>
 
-<fieldset class="full compact-top"><legend>🪙 利用料金（休憩スペース）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🪙 利用料金（休憩スペース）</legend><div class="checks closed-badges tint-badges rest-tint">
 <label><input type="radio" name="restSpaceFeeType" value="不明" checked>不明</label>
-<label><input type="radio" name="restSpaceFeeType" value="無料">無料</label>
-<label><input type="radio" name="restSpaceFeeType" value="別料金">別料金</label>
-<label><input type="radio" name="restSpaceFeeType" value="入館料に含む">入館料に含む</label>
+<label><input type="radio" name="restSpaceFeeType" value="無料">🙆🏻‍♀️ 無料</label>
+<label><input type="radio" name="restSpaceFeeType" value="別料金">💰 別料金</label>
 <label><input type="radio" name="restSpaceFeeType" value="その他" id="restSpaceFeeTypeOther">その他</label>
 </div>
 <textarea id="restSpaceFeeTypeOtherText" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 <label class="hidden compact-top" id="restSpaceFeeAmountWrap">別料金（円）<input id="restSpaceFeeAmount" type="number" min="0"></label>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🕒 利用時間（休憩スペース）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🕒 利用時間（休憩スペース）</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="restSpaceHoursType" value="不明" checked>不明</label>
-<label><input type="radio" name="restSpaceHoursType" value="営業時間内">営業時間内</label>
-<label><input type="radio" name="restSpaceHoursType" value="24時間利用">24時間利用</label>
-<label><input type="radio" name="restSpaceHoursType" value="利用時間あり">利用時間あり</label>
+<label><input type="radio" name="restSpaceHoursType" value="24時間営業">24時間営業</label>
+<label><input type="radio" name="restSpaceHoursType" value="施設の営業時間と同じ">施設の営業時間と同じ</label>
+<label><input type="radio" name="restSpaceHoursType" value="営業時間あり" id="restSpaceHoursTypeCustom">営業時間あり</label>
 </div>
-<div class="hidden compact-top" id="restSpaceHoursWrap"><p class="field-title">→ 利用時間</p><div class="grid two">
-<label>開始<div class="time-select"><select id="restSpaceHoursOpenHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="restSpaceHoursOpenMinute"><option value="">--</option><option value="00">00</option><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="40">40</option><option value="50">50</option></select></div></label><label>終了<div class="time-select"><select id="restSpaceHoursCloseHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="restSpaceHoursCloseMinute"><option value="">--</option><option value="00">00</option><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="40">40</option><option value="50">50</option></select><span class="next-day-check"><input type="checkbox" id="restSpaceHoursCloseNext" aria-label="翌日（日付をまたぐ）"><span>翌</span></span></div></label></div></div>
-<p class="field-title">→ 1人あたりの利用時間</p><div class="checks">
+<div class="hidden compact-top" id="restSpaceHoursWrap">
+<div id="restSpaceHoursRows"></div>
+<button type="button" id="addRestSpaceHours" class="secondary">＋ 追加</button>
+</div>
+<p class="field-title">→ 1人あたりの利用時間</p><div class="checks closed-badges tint-badges rest-tint">
 <label><input type="radio" name="restSpacePerPersonType" value="不明" checked>不明</label>
-<label><input type="radio" name="restSpacePerPersonType" value="時間指定" id="restSpacePerPersonTypeCustom">時間を指定</label>
-<label><input type="radio" name="restSpacePerPersonType" value="制限なし">制限なし</label>
+<label><input type="radio" name="restSpacePerPersonType" value="時間指定" id="restSpacePerPersonTypeCustom">⏰ 時間指定</label>
+<label><input type="radio" name="restSpacePerPersonType" value="制限なし">🙆🏻‍♀️ 制限なし</label>
 </div>
 <label class="hidden compact-top" id="restSpacePerPersonWrap">利用時間（分）<input id="restSpacePerPersonMinutes" type="number" min="0"></label>
 </fieldset>
@@ -4041,7 +4041,8 @@
 
 <div class="hidden" id="massageDetailWrap">
 
-<fieldset class="full compact-top"><legend>💆‍♀️ マッサージ・リラクゼーション施設の種類</legend><div class="checks">
+<fieldset class="full compact-top"><legend>💆‍♀️ マッサージ・リラクゼーション施設の種類</legend><div class="checks closed-badges">
+<label><input type="checkbox" name="massageTypes" value="不明">不明</label>
 <label><input type="checkbox" name="massageTypes" value="マッサージ">マッサージ</label>
 <label><input type="checkbox" name="massageTypes" value="ボディケア・もみほぐし">ボディケア・もみほぐし</label>
 <label><input type="checkbox" name="massageTypes" value="フットケア・足つぼ">フットケア・足つぼ</label>
@@ -4050,8 +4051,6 @@
 <label><input type="checkbox" name="massageTypes" value="エステ・美容">エステ・美容</label>
 <label><input type="checkbox" name="massageTypes" value="整体・ストレッチ">整体・ストレッチ</label>
 <label><input type="checkbox" name="massageTypes" value="リラクゼーションサロン">リラクゼーションサロン</label>
-<label><input type="checkbox" name="massageTypes" value="不明">不明</label>
-<label><input type="checkbox" name="massageTypes" value="なし">なし</label>
 <label><input type="checkbox" id="massageTypesOtherCheck">その他</label>
 </div>
 <textarea id="massageTypesOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
@@ -4062,7 +4061,7 @@
 <button type="button" id="addMassageFee" class="secondary">＋ 追加</button>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🕒 営業時間（マッサージ）</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🕒 営業時間（マッサージ）</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="massageHoursType" value="不明" checked>不明</label>
 <label><input type="radio" name="massageHoursType" value="施設の営業時間と同じ">施設の営業時間と同じ</label>
 <label><input type="radio" name="massageHoursType" value="営業時間あり" id="massageHoursTypeCustom">営業時間あり</label>
@@ -4099,9 +4098,9 @@
 </div></fieldset>
 
 <div class="grid two compact-top">
-<label>→ 設置台数（台）<input id="massageChairCount" type="number" min="0"></label>
-<label>→ 時間（分）<input id="massageChairMinutes" type="number" min="0"></label>
-<label>→ 料金（円）<input id="massageChairPrice" type="number" min="0"></label>
+<div class="wheel-field"><p class="field-title">→ 設置台数</p><button type="button" class="date-wheel-btn is-empty" data-number-id="massageChairCount">選択してください</button><input id="massageChairCount" type="number" style="display:none" min="0"></div>
+<div class="wheel-field"><p class="field-title">→ 時間</p><button type="button" class="date-wheel-btn is-empty" data-number-id="massageChairMinutes">選択してください</button><input id="massageChairMinutes" type="number" style="display:none" min="0"></div>
+<div class="wheel-field"><p class="field-title">→ 料金</p><button type="button" class="date-wheel-btn is-empty" data-number-id="massageChairPrice">選択してください</button><input id="massageChairPrice" type="number" style="display:none" min="0"></div>
 </div>
 </div>
 </div>
@@ -4572,7 +4571,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261225h"></script>
+<script src="app.js?v=20261225i"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
