@@ -2767,6 +2767,10 @@
       if (!m) return v;
       const mins = m[2] === "時間" ? Number(m[1]) * 60 : Number(m[1]);
       return mins >= 120 ? "120分以上無料" : `${mins}分間無料`;
+    }).sort((x, y) => {
+      // 「◯分間無料」は「施設利用者無料」の次に表示する
+      const rank = (v) => (v === "施設利用者無料" ? 0 : /分(間|以上)無料$/.test(v) ? 1 : 2);
+      return rank(x) - rank(y);
     });
   }
   function parkingBadge(v) {
@@ -5275,6 +5279,11 @@
       $("parkingFreeHoursWrap")?.classList.toggle("hidden", !t.checked);
       if (t.checked) document.querySelectorAll('input[name="parkingConditions"][value="特になし"]').forEach((b) => { b.checked = false; });
       refreshWheelFields();
+      // チェックした直後に、分数を選ぶホイールを開く
+      if (t.checked && !$("parkingFreeHours")?.value) {
+        const wb = document.querySelector('.date-wheel-btn[data-number-id="parkingFreeHours"]');
+        setTimeout(() => wb?.click(), 50);
+      }
     }
     if (t && t.name && EXCL_RE.test(t.name)) syncExclusive(t.name);
     if (t && t.id && /OtherCheck$/.test(t.id) && EXCL_RE.test(t.id.replace(/OtherCheck$/, ""))) syncExclusive(t.id.replace(/OtherCheck$/, ""));
