@@ -1319,3 +1319,5 @@ fieldset.pause-fs{background:#fff8d6;border:2px solid #f0c93a;border-radius:12px
 fieldset.pause-fs>legend{color:#6b5200;font-weight:800}
 .pause-frame dd,.pause-frame .dir-value{white-space:nowrap!important;flex:0 0 auto}
 .pause-frame dd{text-align:right}
+/* Ver.1.73 */
+.sect-box .detail-tags .badge.b-purple{background:#d9c8ff;color:#3f1f7a;border-color:#b79af0}

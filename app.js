@@ -1565,12 +1565,9 @@
           ? [value("maleBathFunctionOther") || "その他の機能・種類"]
           : [])
       ],
-      bath_location_male: [
-        ...checkedValues("maleBathLocation"),
-        ...(checkedBool("maleBathLocationOtherCheck")
-          ? [value("maleBathLocationOther") || "その他"]
-          : [])
-      ],
+      bath_location_male: radioValue("maleBathLocation") === "その他"
+        ? [value("maleBathLocationOther") || "その他"]
+        : radioValue("maleBathLocation") ? [radioValue("maleBathLocation")] : [],
       bath_handrail_male: radioValue("maleBathHandrail"),
       toiletry_shelf_male: radioValue("maleToiletryShelf"),
       bath_anteroom_male: radioValue("maleBathAnteroom"),
@@ -1606,12 +1603,9 @@
           ? [value("femaleBathFunctionOther") || "その他の機能・種類"]
           : [])
       ],
-      bath_location_female: [
-        ...checkedValues("femaleBathLocation"),
-        ...(checkedBool("femaleBathLocationOtherCheck")
-          ? [value("femaleBathLocationOther") || "その他"]
-          : [])
-      ],
+      bath_location_female: radioValue("femaleBathLocation") === "その他"
+        ? [value("femaleBathLocationOther") || "その他"]
+        : radioValue("femaleBathLocation") ? [radioValue("femaleBathLocation")] : [],
       bath_handrail_female: radioValue("femaleBathHandrail"),
       toiletry_shelf_female: radioValue("femaleToiletryShelf"),
       bath_anteroom_female: radioValue("femaleBathAnteroom"),
@@ -5500,16 +5494,16 @@
       const mDetail = t.mural === "あり" ? `
         <div class="fold-detail"><p class="fold-title">🌊 壁画・装飾の詳細</p>
           <p class="field-title">→ 装飾の種類</p>
-          ${detailTags(t.mural_type) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(t.mural_type, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-title">→ 絵柄・モチーフ</p>
-          ${detailTags(t.mural_motif) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(t.mural_motif, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-title">→ 設置場所</p>
-          ${detailTags(t.mural_place) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(t.mural_place, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
         </div>` : "";
       return `<div class="frame-box fb-${PB_COLORS[i % PB_COLORS.length]}">
         ${title ? `<p class="frame-title">${escapeHtml(title)}</p>` : ""}
-        ${detailRow("♨️ 浴槽の形状", detailTags(t.shape))}
-        ${detailRow("🛀 浴槽の機能・種類", detailTags(t.function))}
+        ${detailRow("♨️ 浴槽の形状", detailTags2(t.shape, 9))}
+        ${detailRow("🛀 浴槽の機能・種類", detailTags2(t.function, 9))}
         ${detailRow("🌊 壁画・装飾", mural)}${mDetail}
       </div>`;
     }).join("");
@@ -5724,7 +5718,7 @@
   function detailTags2(list, wideLen = 0, opts = {}) {
     if (!Array.isArray(list) || !list.length) return "";
     const wideSet = ["フィンランド式サウナ（ロウリュ）", "施錠なし（カゴ・棚）", ...(opts.wide || [])];
-    let wide = list.map((v) => wideSet.includes(v) || (wideLen && String(v).length >= wideLen));
+    let wide = list.map((v) => opts.all || wideSet.includes(v) || (wideLen && String(v).length >= wideLen));
     // 指定された2項目が両方あるときは、まとめて1行（右詰め）にする
     const pair = opts.pair && opts.pair.every((p) => list.includes(p)) ? opts.pair : null;
     if (pair) { list = [...list.filter((v) => !pair.includes(v)), ...pair]; wide = list.map((v, i) => i >= list.length - 2 ? false : (wideSet.includes(v) || (wideLen && String(v).length >= wideLen))); }
@@ -5738,7 +5732,7 @@
       else col = (col + 1) % 2;
     });
     if (col === 1) solo[list.length - 1] = true;
-    return `<div class="detail-tags tags-2">${list.map((v, i) => `<span class="badge${wide[i] ? " badge-wide" : ""}${solo[i] ? " badge-solo" : ""}${pair && i >= list.length - 2 ? " badge-pair" : ""}${opts.nowrap ? " badge-nw" : ""}">${escapeHtml(v)}</span>`).join("")}</div>`;
+    return `<div class="detail-tags tags-2">${list.map((v, i) => `<span class="badge${wide[i] ? " badge-wide" : ""}${solo[i] ? " badge-solo" : ""}${pair && i >= list.length - 2 ? " badge-pair" : ""}${opts.nowrap ? " badge-nw" : ""}${opts.cls ? " " + opts.cls : ""}">${escapeHtml(v)}</span>`).join("")}</div>`;
   }
   function detailTags(list, cls = "") {
     if (!Array.isArray(list) || !list.length) return "";
@@ -6445,11 +6439,11 @@
           ${item.bath_mural_male === "あり" ? `
           <div class="fold-detail"><p class="fold-title">🌊 壁画・装飾の詳細</p>
             <p class="field-title">→ 装飾の種類</p>
-            ${detailTags(item.bath_mural_type_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+            ${detailTags2(item.bath_mural_type_male, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
             <p class="field-title">→ 絵柄・モチーフ</p>
-            ${detailTags(item.bath_mural_motif_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+            ${detailTags2(item.bath_mural_motif_male, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
             <p class="field-title">→ 設置場所</p>
-            ${detailTags(item.bath_mural_place_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+            ${detailTags2(item.bath_mural_place_male, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
           </div>` : ""}
 
           ${detailSubhead("♨️ 浴場前室")}
@@ -6494,11 +6488,11 @@
           ${item.bath_mural_female === "あり" ? `
           <div class="fold-detail"><p class="fold-title">🌊 壁画・装飾の詳細</p>
             <p class="field-title">→ 装飾の種類</p>
-            ${detailTags(item.bath_mural_type_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+            ${detailTags2(item.bath_mural_type_female, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
             <p class="field-title">→ 絵柄・モチーフ</p>
-            ${detailTags(item.bath_mural_motif_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+            ${detailTags2(item.bath_mural_motif_female, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
             <p class="field-title">→ 設置場所</p>
-            ${detailTags(item.bath_mural_place_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+            ${detailTags2(item.bath_mural_place_female, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
           </div>` : ""}
 
           ${detailSubhead("♨️ 浴場前室")}
@@ -6689,11 +6683,11 @@
           <div class="fold-detail"><p class="fold-title">🧖‍♀️ サウナマットの貸し出し</p>
             <div class="detail-grid">${detailField("サウナマットの貸し出し", item.sauna_mat_rental_male)}</div>
             <p class="field-title">サウナマットの種類</p>
-            ${detailTags(item.sauna_mat_type_male, "b-lblue")}
+            ${detailTags2(item.sauna_mat_type_male, 0, { cls: "b-lblue", all: true })}
             <p class="field-title">サウナマットの設置場所</p>
-            ${detailTags(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).place, "b-lblue")}
+            ${detailTags2(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).place, 0, { cls: "b-lblue", all: true })}
             <p class="field-title">サウナマットの利用方法</p>
-            ${detailTags(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).usage, "b-lblue")}
+            ${detailTags2(splitSaunaMat(item.sauna_mat_placement_male, item.sauna_mat_usage_male).usage, 0, { cls: "b-lblue", all: true })}
           </div>` : ""}
           <div class="detail-grid">
             ${item.sauna_mat_rental_male && item.sauna_mat_rental_male !== "あり" ? detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_male) : ""}
@@ -6706,14 +6700,14 @@
             <div class="detail-grid">
               ${detailField("🔥 ロウリュ", item.sauna_loyly_male)}
               ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_male)}
-              ${splitAroma(item.sauna_aroma_type_male).length ? detailRow("アロマの種類", detailTags(splitAroma(item.sauna_aroma_type_male), "b-purple")) : ""}
+              ${splitAroma(item.sauna_aroma_type_male).length ? detailRow("アロマの種類", detailTags2(splitAroma(item.sauna_aroma_type_male), 9, { cls: "b-purple" })) : ""}
               ${detailField("→ アウフグース・熱波", item.sauna_aufguss_male)}
               ${detailField("→ 開催頻度", item.sauna_loyly_frequency_male)}
               ${detailField("開催時間", item.sauna_loyly_interval_minutes_male != null ? `${item.sauna_loyly_interval_minutes_male}分おき` : "")}
               ${detailField("→ 予約", item.sauna_loyly_reservation_male)}
             </div>
             <p class="field-title">→ ロウリュの種類</p>
-            ${detailTags(item.sauna_loyly_type_male)}
+            ${detailTags2(item.sauna_loyly_type_male, 0, { all: true })}
             ${noteBlock(item, "sauna_loyly_interval_note_male")}
             ${item.sauna_loyly_note_male ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_male)}</p>` : ""}${noteImgs(item, "sauna_loyly_note_male")}
           </div>` : ""}
@@ -6737,7 +6731,7 @@
           </div>
           ${item.cold_bath_availability_male === "あり" ? `
           <p class="field-subtitle">💧 水風呂の形状</p>
-          ${detailTags(item.cold_bath_shape_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.cold_bath_shape_male, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-grid">${detailField("💧 水風呂の個数", item.cold_bath_count_male != null ? `${item.cold_bath_count_male}個${item.cold_bath_count_male >= 10 ? "以上" : ""}` : "")}</div>
           <p class="field-subtitle">💧 水風呂の設置場所</p>
           ${detailTags(item.cold_bath_location_male, "loc") || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -6752,7 +6746,7 @@
             ${detailField("💧 水風呂の深さ", item.cold_bath_depth_male != null ? `およそ${item.cold_bath_depth_male}cm` : "")}
           </div>
           <p class="field-subtitle">💧 水風呂の水源</p>
-          ${detailTags(item.cold_bath_source_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.cold_bath_source_male, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💧 水風呂の冷却方法</p>
           ${detailTags(item.cold_bath_cooling_male) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💧 水風呂の水流</p>
@@ -6774,10 +6768,10 @@
           ${detailSubhead("🌿 外気浴・内気浴")}
           <div class="detail-grid">${detailField("🌿 外気浴", item.outdoor_male)}</div>
           ${item.outdoor_male === "あり" ? `<p class="field-subtitle">→ 外気浴の設置場所</p>` : ""}
-          ${detailTags(item.outdoor_location_male, "b-sky")}
+          ${detailTags2(item.outdoor_location_male, 0, { cls: "b-sky", all: true })}
           <div class="detail-grid">${detailField("🌿 内気浴", item.indoor_bathing_male)}</div>
           ${item.indoor_bathing_male === "あり" ? `<p class="field-subtitle">→ 内気浴の設置場所</p>` : ""}
-          ${detailTags(item.indoor_location_male, "b-lime")}
+          ${detailTags2(item.indoor_location_male, 0, { cls: "b-lime", all: true })}
 
           ${detailSubhead("🪑 ととのい椅子・設備")}
           <div class="detail-grid">
@@ -6792,7 +6786,7 @@
             ${detailField("🌿 寝ころびスペース", item.laying_space_male)}
           </div>
           ${item.laying_space_male === "あり" ? `<p class="field-title">→ 材質</p>` : ""}
-          ${detailTags(item.laying_space_material_male)}
+          ${detailTags2(item.laying_space_material_male, 9)}
           </div>
           ${noteBlock(item, "tori_toi_other_note_male")}
 
@@ -6802,7 +6796,7 @@
             ${detailField("☀️ 日なた・日陰", item.sun_shade_male)}
           </div>
           <p class="field-subtitle">🏞️ 景色・景観</p>
-          ${detailTags(item.scenery_male) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.scenery_male, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
 
           ${noteBlock(item, "outdoor_indoor_note_male")}
           ` : ""}
@@ -6914,11 +6908,11 @@
           <div class="fold-detail"><p class="fold-title">🧖‍♀️ サウナマットの貸し出し</p>
             <div class="detail-grid">${detailField("サウナマットの貸し出し", item.sauna_mat_rental_female)}</div>
             <p class="field-title">サウナマットの種類</p>
-            ${detailTags(item.sauna_mat_type_female, "b-lblue")}
+            ${detailTags2(item.sauna_mat_type_female, 0, { cls: "b-lblue", all: true })}
             <p class="field-title">サウナマットの設置場所</p>
-            ${detailTags(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).place, "b-lblue")}
+            ${detailTags2(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).place, 0, { cls: "b-lblue", all: true })}
             <p class="field-title">サウナマットの利用方法</p>
-            ${detailTags(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).usage, "b-lblue")}
+            ${detailTags2(splitSaunaMat(item.sauna_mat_placement_female, item.sauna_mat_usage_female).usage, 0, { cls: "b-lblue", all: true })}
           </div>` : ""}
           <div class="detail-grid">
             ${item.sauna_mat_rental_female && item.sauna_mat_rental_female !== "あり" ? detailField("🧖‍♀️ サウナマットの貸し出し", item.sauna_mat_rental_female) : ""}
@@ -6931,14 +6925,14 @@
             <div class="detail-grid">
               ${detailField("🔥 ロウリュ", item.sauna_loyly_female)}
               ${detailField("→ アロマロウリュ", item.sauna_aroma_loyly_female)}
-              ${splitAroma(item.sauna_aroma_type_female).length ? detailRow("アロマの種類", detailTags(splitAroma(item.sauna_aroma_type_female), "b-purple")) : ""}
+              ${splitAroma(item.sauna_aroma_type_female).length ? detailRow("アロマの種類", detailTags2(splitAroma(item.sauna_aroma_type_female), 9, { cls: "b-purple" })) : ""}
               ${detailField("→ アウフグース・熱波", item.sauna_aufguss_female)}
               ${detailField("→ 開催頻度", item.sauna_loyly_frequency_female)}
               ${detailField("開催時間", item.sauna_loyly_interval_minutes_female != null ? `${item.sauna_loyly_interval_minutes_female}分おき` : "")}
               ${detailField("→ 予約", item.sauna_loyly_reservation_female)}
             </div>
             <p class="field-title">→ ロウリュの種類</p>
-            ${detailTags(item.sauna_loyly_type_female)}
+            ${detailTags2(item.sauna_loyly_type_female, 0, { all: true })}
             ${noteBlock(item, "sauna_loyly_interval_note_female")}
             ${item.sauna_loyly_note_female ? `<p class="field-title">ロウリュの備考</p><p class="detail-note">${escapeHtml(item.sauna_loyly_note_female)}</p>` : ""}${noteImgs(item, "sauna_loyly_note_female")}
           </div>` : ""}
@@ -6962,7 +6956,7 @@
           </div>
           ${item.cold_bath_availability_female === "あり" ? `
           <p class="field-subtitle">💧 水風呂の形状</p>
-          ${detailTags(item.cold_bath_shape_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.cold_bath_shape_female, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-grid">${detailField("💧 水風呂の個数", item.cold_bath_count_female != null ? `${item.cold_bath_count_female}個${item.cold_bath_count_female >= 10 ? "以上" : ""}` : "")}</div>
           <p class="field-subtitle">💧 水風呂の設置場所</p>
           ${detailTags(item.cold_bath_location_female, "loc") || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -6977,7 +6971,7 @@
             ${detailField("💧 水風呂の深さ", item.cold_bath_depth_female != null ? `およそ${item.cold_bath_depth_female}cm` : "")}
           </div>
           <p class="field-subtitle">💧 水風呂の水源</p>
-          ${detailTags(item.cold_bath_source_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.cold_bath_source_female, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💧 水風呂の冷却方法</p>
           ${detailTags(item.cold_bath_cooling_female) || `<p class="detail-note-tight">情報がありません。</p>`}
           <p class="field-subtitle">💧 水風呂の水流</p>
@@ -6999,10 +6993,10 @@
           ${detailSubhead("🌿 外気浴・内気浴")}
           <div class="detail-grid">${detailField("🌿 外気浴", item.outdoor_female)}</div>
           ${item.outdoor_female === "あり" ? `<p class="field-subtitle">→ 外気浴の設置場所</p>` : ""}
-          ${detailTags(item.outdoor_location_female, "b-sky")}
+          ${detailTags2(item.outdoor_location_female, 0, { cls: "b-sky", all: true })}
           <div class="detail-grid">${detailField("🌿 内気浴", item.indoor_bathing_female)}</div>
           ${item.indoor_bathing_female === "あり" ? `<p class="field-subtitle">→ 内気浴の設置場所</p>` : ""}
-          ${detailTags(item.indoor_location_female, "b-lime")}
+          ${detailTags2(item.indoor_location_female, 0, { cls: "b-lime", all: true })}
 
           ${detailSubhead("🪑 ととのい椅子・設備")}
           <div class="detail-grid">
@@ -7017,7 +7011,7 @@
             ${detailField("🌿 寝ころびスペース", item.laying_space_female)}
           </div>
           ${item.laying_space_female === "あり" ? `<p class="field-title">→ 材質</p>` : ""}
-          ${detailTags(item.laying_space_material_female)}
+          ${detailTags2(item.laying_space_material_female, 9)}
           </div>
           ${noteBlock(item, "tori_toi_other_note_female")}
 
@@ -7027,7 +7021,7 @@
             ${detailField("☀️ 日なた・日陰", item.sun_shade_female)}
           </div>
           <p class="field-subtitle">🏞️ 景色・景観</p>
-          ${detailTags(item.scenery_female) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.scenery_female, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
 
           ${noteBlock(item, "outdoor_indoor_note_female")}
           ` : ""}
@@ -7288,7 +7282,7 @@
           </div>
           ${item.restaurant_status === "あり" ? `
           <p class="field-subtitle">🍴 お食事処の種類</p>
-          ${detailTags2((item.restaurant_types || []).filter((v) => v !== "なし"), 0, { wide: ["お食事処・レストラン", "ドリンクコーナー"] }) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2((item.restaurant_types || []).filter((v) => v !== "なし"), 0, { wide: ["お食事処・レストラン", "ドリンクコーナー"], cls: "b-purple" }) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${item.restaurant_feature ? `<p class="field-subtitle">🍜 お食事処の特徴（メニュー・名物等）</p><p class="detail-note">${escapeHtml(item.restaurant_feature)}</p>` : ""}
           <div class="detail-gap"></div>
           <div class="detail-grid">
@@ -7305,7 +7299,7 @@
           ${additionalHoursHtml(item.restaurant_additional_hours, "ラストオーダー") ? detailRow("🕒 追加の営業時間（お食事処）", `<span class="fee-txt add-hours">${additionalHoursHtml(item.restaurant_additional_hours, "ラストオーダー")}</span>`, "hours-d") : ""}
           ${detailRow("💴 決済方法（お食事処）", detailTags2(item.restaurant_payment, 0, { nowrap: true }), "pay-row")}
           <p class="field-subtitle">🍺 その他の情報</p>
-          ${detailTags2(item.restaurant_other_info, 7, { pair: ["座席あり", "個室・座敷あり"] }) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.restaurant_other_info, 7, { pair: ["座席あり", "個室・座敷あり"], cls: "b-purple" }) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${noteBlock(item, "restaurant_note")}
           ` : ""}
           </div>
@@ -7353,7 +7347,7 @@
             ${item.convenience_store_status === "あり" ? convenienceHoursRow(item) : ""}
           </div>` : ""}
           <p class="field-subtitle">🛍 売店コーナーの品揃え</p>
-          ${detailTags(item.shop_items) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags(item.shop_items, "b-pink") || `<p class="detail-note-tight">情報がありません。</p>`}
           ${detailRow("💴 決済方法（売店）", detailTags2(item.shop_payment, 0, { nowrap: true }), "pay-row")}
           ${noteBlock(item, "shop_note")}
           ` : ""}
@@ -11728,6 +11722,13 @@
         const other = $(inputId);
         if (!other) return;
         other.classList.toggle("hidden", !event.target.checked);
+      });
+    });
+
+    // 浴場の場所は単一選択：「その他」を選んだ時だけ入力欄を表示
+    ["male", "female"].forEach((g) => {
+      document.querySelectorAll(`input[name="${g}BathLocation"]`).forEach((r) => {
+        r.addEventListener("change", () => $(`${g}BathLocationOther`)?.classList.toggle("hidden", radioValue(`${g}BathLocation`) !== "その他"));
       });
     });
 
