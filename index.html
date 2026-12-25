@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261225l">
+<link rel="stylesheet" href="styles.css?v=20261225m">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.73</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.74</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -4128,7 +4128,7 @@
 <label><input type="radio" name="coworkingSpaceStatus" value="なし">なし</label>
 </div></fieldset>
 
-<fieldset class="full compact-top"><legend>👩🏻‍💻 レンタル・コワーキングスペースの特徴</legend><div class="checks">
+<fieldset class="full compact-top"><legend>👩🏻‍💻 レンタル・コワーキングスペースの特徴</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="coworkingFeatures" value="デスク・作業スペースあり">デスク・作業スペースあり</label>
 <label><input type="checkbox" name="coworkingFeatures" value="Wi-Fiあり">Wi-Fiあり</label>
 <label><input type="checkbox" name="coworkingFeatures" value="電源あり">電源あり</label>
@@ -4159,38 +4159,38 @@
 
 
 <fieldset class="full compact-top"><legend>🌡 プールの水温</legend>
-<div class="checks">
+<div class="checks closed-badges tint-badges misc-tint">
 <label><input type="radio" name="poolWaterTemp" value="不明" checked>不明</label>
 <label><input type="radio" name="poolWaterTemp" value="温水">温水</label>
 <label><input type="radio" name="poolWaterTemp" value="冷水">冷水</label>
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>📍 プールの設置場所</legend>
-<div class="checks">
+<div class="checks closed-badges tint-badges misc-tint">
 <label><input type="radio" name="poolLocation" value="不明" checked>不明</label>
 <label><input type="radio" name="poolLocation" value="屋内">屋内</label>
 <label><input type="radio" name="poolLocation" value="屋外">屋外</label>
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>🏊 遊泳の可否</legend>
-<div class="checks">
+<div class="checks closed-badges tint-badges misc-tint">
 <label><input type="radio" name="poolSwimType" value="不明" checked>不明</label>
-<label><input type="radio" name="poolSwimType" value="遊泳可能">遊泳可能</label>
-<label><input type="radio" name="poolSwimType" value="遊泳禁止（リハビリ・歩行用）">遊泳禁止（リハビリ・歩行用）</label>
+<label><input type="radio" name="poolSwimType" value="遊泳可能">🙆🏻‍♀️ 遊泳可能</label>
+<label><input type="radio" name="poolSwimType" value="遊泳禁止（リハビリ・歩行用）">🙅🏻‍♀️ 遊泳禁止（リハビリ・歩行用）</label>
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>🛟 浮き輪の着用</legend>
-<div class="checks">
+<div class="checks closed-badges tint-badges misc-tint">
 <label><input type="radio" name="poolFloatUse" value="不明" checked>不明</label>
-<label><input type="radio" name="poolFloatUse" value="可能">可能</label>
-<label><input type="radio" name="poolFloatUse" value="禁止">禁止</label>
+<label><input type="radio" name="poolFloatUse" value="可能">🙆🏻‍♀️ 可能</label>
+<label><input type="radio" name="poolFloatUse" value="禁止">🙅🏻‍♀️ 禁止</label>
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>🛟 浮き輪の貸し出し</legend>
-<div class="checks">
+<div class="checks closed-badges tint-badges misc-tint">
 <label><input type="radio" name="poolFloatRental" value="不明" checked>不明</label>
-<label><input type="radio" name="poolFloatRental" value="貸し出しあり">貸し出しあり</label>
-<label><input type="radio" name="poolFloatRental" value="持ち込みのみ">持ち込みのみ</label>
+<label><input type="radio" name="poolFloatRental" value="貸し出しあり">🙆🏻‍♀️ 貸し出しあり</label>
+<label><input type="radio" name="poolFloatRental" value="持ち込みのみ">🙅🏻‍♀️ 持ち込みのみ</label>
 </div></fieldset>
 
 <fieldset class="full compact-top"><legend>🦯 プール内の手すり</legend>
@@ -4292,27 +4292,27 @@
 <label><input type="radio" name="onsenTamagoStatus" value="なし">なし</label>
 </div></fieldset>
 
-<fieldset class="full compact-top"><legend>🛜 Wi-Fi</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🛜 Wi-Fi</legend><div class="checks closed-badges tint-badges misc-tint">
 <label><input type="radio" name="wifiFacility" value="不明" checked>不明</label>
 <label><input type="radio" name="wifiFacility" value="無料">無料</label>
 <label><input type="radio" name="wifiFacility" value="有料" id="wifiFacilityPaid">有料</label>
 <label><input type="radio" name="wifiFacility" value="なし">なし</label>
 </div>
 <div class="hidden compact-top" id="wifiFeeWrap"><p class="field-title">→ 利用時間・料金</p><div class="grid two">
-<label>時間（分）<input id="wifiFeeMinutes" type="number" min="0"></label>
-<label>料金（円）<input id="wifiFeePrice" type="number" min="0"></label>
+<div class="wheel-field"><p class="field-title">🕒 時間</p><button type="button" class="date-wheel-btn is-empty" data-number-id="wifiFeeMinutes">選択してください</button><input id="wifiFeeMinutes" type="number" style="display:none" min="0"></div>
+<div class="wheel-field"><p class="field-title">💰 料金</p><button type="button" class="date-wheel-btn is-empty" data-number-id="wifiFeePrice">選択してください</button><input id="wifiFeePrice" type="number" style="display:none" min="0"></div>
 </div></div>
 </fieldset>
 
-<fieldset class="full compact-top"><legend>🔌 充電スポット</legend><div class="checks">
+<fieldset class="full compact-top"><legend>🔌 充電スポット</legend><div class="checks closed-badges tint-badges misc-tint">
 <label><input type="radio" name="chargingSpot" value="不明" checked>不明</label>
 <label><input type="radio" name="chargingSpot" value="無料">無料</label>
 <label><input type="radio" name="chargingSpot" value="有料" id="chargingSpotPaid">有料</label>
 <label><input type="radio" name="chargingSpot" value="なし">なし</label>
 </div>
 <div class="hidden compact-top" id="chargingFeeWrap"><p class="field-title">→ 利用時間・料金</p><div class="grid two">
-<label>時間（分）<input id="chargingFeeMinutes" type="number" min="0"></label>
-<label>料金（円）<input id="chargingFeePrice" type="number" min="0"></label>
+<div class="wheel-field"><p class="field-title">🕒 時間</p><button type="button" class="date-wheel-btn is-empty" data-number-id="chargingFeeMinutes">選択してください</button><input id="chargingFeeMinutes" type="number" style="display:none" min="0"></div>
+<div class="wheel-field"><p class="field-title">💰 料金</p><button type="button" class="date-wheel-btn is-empty" data-number-id="chargingFeePrice">選択してください</button><input id="chargingFeePrice" type="number" style="display:none" min="0"></div>
 </div></div>
 </fieldset>
 
@@ -4571,7 +4571,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261225l"></script>
+<script src="app.js?v=20261225m"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">

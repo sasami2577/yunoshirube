@@ -2741,6 +2741,22 @@
     if (item.rest_space_hours_open || item.rest_space_hours_close) return [{ open: item.rest_space_hours_open || "", close: item.rest_space_hours_close || "" }];
     return [];
   }
+  const MISC_CHIPS = {
+    temp: { "温水": ["c-orange", "温水"], "冷水": ["c-blue", "冷水"] },
+    loc: { "屋内": ["c-lime", "屋内"], "屋外": ["c-sky", "屋外"] },
+    swim: { "遊泳可能": ["c-blue", "🙆🏻‍♀️ 遊泳可能"], "遊泳禁止（リハビリ・歩行用）": ["c-red", "🙅🏻‍♀️ 遊泳禁止（リハビリ・歩行用）"] },
+    use: { "可能": ["c-blue", "🙆🏻‍♀️ 可能"], "禁止": ["c-red", "🙅🏻‍♀️ 禁止"] },
+    rental: { "貸し出しあり": ["c-blue", "🙆🏻‍♀️ 貸し出しあり"], "持ち込みのみ": ["c-red", "🙅🏻‍♀️ 持ち込みのみ"] },
+    fee: { "無料": ["c-blue", "無料"], "有料": ["c-yellow", "有料"], "なし": ["c-red", "なし"] }
+  };
+  function miscChip(kind, v) {
+    const m = MISC_CHIPS[kind][v];
+    return m ? chipHtml(m[0], m[1]) : triChipHtml("不明");
+  }
+  function miscFeeText(min, price) {
+    if (min == null && price == null) return "";
+    return `${wheelText(min, 120, "分") || "?分"}${"\u00a0\u00a0"}${wheelText(price, 1000, "円") || "?円"}`;
+  }
   // 休憩スペース・マッサージ用のバッジ
   const chipHtml = (cls, t) => `<span class="usage-chip ${cls}">${escapeHtml(t)}</span>`;
   const REST_CHIPS = {
@@ -4981,7 +4997,7 @@
     root.querySelectorAll(".detail-item dt, .detail-info-row .dir-label").forEach((l) => {
       if (/休止時間/.test(l.textContent)) l.closest(".detail-item, .detail-info-row")?.classList.add("pause-frame");
     });
-    root.querySelectorAll(".dir-label").forEach((l) => { if (/追加の営業時間|自動販売機の種類|その他の情報|決済方法|お食事処の種類|売店コーナーの品揃え|休憩スペースの形式|マッサージ・リラクゼーション施設|施設の種類|1人あたりの利用時間|営業時間（マッサージ）|利用時間（休憩スペース）/.test(l.textContent)) l.classList.add("nowrap-label"); });
+    root.querySelectorAll(".dir-label").forEach((l) => { if (/追加の営業時間|自動販売機の種類|その他の情報|決済方法|お食事処の種類|売店コーナーの品揃え|休憩スペースの形式|マッサージ・リラクゼーション施設|施設の種類|浮き輪の貸し出し|1人あたりの利用時間|営業時間（マッサージ）|利用時間（休憩スペース）/.test(l.textContent)) l.classList.add("nowrap-label"); });
     ["facility", "sauna", "amenity", "locker"].forEach((k) => {
       const ms = [...root.querySelectorAll(`.detail-section[data-tab="${k}-male"]`)];
       const fs = [...root.querySelectorAll(`.detail-section[data-tab="${k}-female"]`)];
@@ -5336,18 +5352,21 @@
   }
 
   // ---- 宿泊施設（客室・チェックイン/アウト・備考） ----
+  let accRoomSeq = 0;
   function addAccRoom(data = {}) {
     const box = $("accRoomRows");
     if (!box) return;
     if (box.children.length >= 10) { alert("部屋は10件まで追加できます。"); return; }
     const el = document.createElement("div");
+    const seq = ++accRoomSeq, idPe = `accP-${seq}`, idFe = `accF-${seq}`;
+    NUMBER_WHEELS[idPe] = NUMBER_WHEELS.__accPeople; NUMBER_WHEELS[idFe] = NUMBER_WHEELS.__accFee;
     el.className = "pb-type acc-room";
     el.innerHTML = `
       <div class="pb-type-head"><b>🛏 部屋・プラン</b><button type="button" class="remove-rental acc-room-del" aria-label="この部屋を削除">×</button></div>
       <label class="compact-top">部屋名など（任意）<textarea class="acc-name auto-grow" rows="1" maxlength="80" placeholder="例：ゲストハウス（相部屋）／和室">${escapeHtml(data.name || "")}</textarea></label>
-      <div class="grid two compact-top">
-        <label>人数（名）<input type="number" class="acc-people" min="1" max="999" inputmode="numeric" placeholder="例：2" value="${escapeHtml(data.people ?? "")}"></label>
-        <label>料金（円）<input type="number" class="acc-fee" min="0" inputmode="numeric" placeholder="例：8000" value="${escapeHtml(data.fee ?? "")}"></label>
+      <div class="acc-wheels compact-top">
+        <div class="wheel-field"><p class="field-title">👥 人数</p><button type="button" class="date-wheel-btn is-empty" data-number-id="${idPe}">選択してください</button><input type="number" id="${idPe}" class="acc-people" style="display:none" value="${escapeHtml(data.people ?? "")}"></div>
+        <div class="wheel-field"><p class="field-title">💰 料金</p><button type="button" class="date-wheel-btn is-empty" data-number-id="${idFe}">選択してください</button><input type="number" id="${idFe}" class="acc-fee" style="display:none" value="${escapeHtml(data.fee ?? "")}"></div>
       </div>
       <label class="compact-top">料金の単位
         <select class="acc-unit">
@@ -5357,6 +5376,7 @@
         </select>
       </label>`;
     box.appendChild(el);
+    refreshWheelFields();
     const ta = el.querySelector("textarea.auto-grow");
     if (ta) autosizeTextarea(ta);
   }
@@ -5414,10 +5434,10 @@
     const rooms = (Array.isArray(item.accommodation_rooms) ? item.accommodation_rooms : []).filter((r) => r && (r.name || r.people || r.fee));
     const roomRows = rooms.map((r) => {
       const parts = [];
-      if (r.people !== null && r.people !== undefined && r.people !== "") parts.push(`${escapeHtml(String(r.people))}名`);
+      if (r.people !== null && r.people !== undefined && r.people !== "") parts.push(escapeHtml(wheelText(r.people, 10, "人")));
       if (r.fee !== null && r.fee !== undefined && r.fee !== "") {
         const unitText = r.unit === "person" ? "/人" : r.unit === "room" ? "/室" : "";
-        parts.push(`${Number(r.fee).toLocaleString("ja-JP")}円${unitText}`);
+        parts.push(Number(r.fee) === 10000 ? `10,000円以上${unitText}` : `${Number(r.fee).toLocaleString("ja-JP")}円${unitText}`);
       }
       return detailRow(`🛏 ${escapeHtml(r.name || "客室")}`, `<span style="white-space:nowrap">${parts.join("　")}</span>`);
     }).join("");
@@ -7445,7 +7465,7 @@
             ${detailField("👩🏻‍💻 コワーキングスペース", item.coworking_space_status)}
           </div>
           <p class="field-subtitle">👩🏻‍💻 レンタル・コワーキングスペースの特徴</p>
-          ${detailTags(item.coworking_features) || `<p class="detail-note-tight">情報がありません。</p>`}
+          ${detailTags2(item.coworking_features, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${noteBlock(item, "coworking_note")}
           ` : ""}
           </div>
@@ -7459,11 +7479,11 @@
           ${item.pool_facility_status === "あり" ? `
           <div class="detail-grid">
             ${detailField("⏸ 休止時間", pauseRangeText(item.pool_pause_start, item.pool_pause_end))}
-            ${detailField("🌡 水温", item.pool_water_temp)}
-            ${detailField("📍 設置場所", item.pool_location)}
-            ${detailField("🏊 遊泳", item.pool_swim_type)}
-            ${detailField("🛟 浮き輪の着用", item.pool_float_use)}
-            ${detailField("🛟 浮き輪の貸し出し", item.pool_float_rental)}
+            ${detailRow("🌡 水温", miscChip("temp", item.pool_water_temp))}
+            ${detailRow("📍 設置場所", miscChip("loc", item.pool_location))}
+            ${detailRow("🏊 遊泳", miscChip("swim", item.pool_swim_type))}
+            ${detailRow("🛟 浮き輪の着用", miscChip("use", item.pool_float_use))}
+            ${detailRow("🛟 浮き輪の貸し出し", miscChip("rental", item.pool_float_rental))}
             ${detailField("🦯 プール内の手すり", item.pool_handrail)}
           </div>` : ""}
           </div>
@@ -7487,19 +7507,15 @@
             ${detailField("💇‍♀️ 美容院・理容室", item.beauty_salon_status)}
             ${detailField("🚰 源泉持ち帰り", item.spring_takeaway_status)}
             ${detailField("🥚 温泉たまご", item.onsen_tamago_status)}
-            ${detailField("🛜 Wi-Fi", item.wifi_facility)}
+            ${detailRow("🛜 Wi-Fi", miscChip("fee", item.wifi_facility))}
             ${detailField(
               "Wi-Fi利用時間・料金",
-              item.wifi_fee_minutes != null || item.wifi_fee_price != null
-                ? `${item.wifi_fee_minutes ?? "?"}分 ${item.wifi_fee_price ?? "?"}円`
-                : ""
+              miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price)
             )}
-            ${detailField("🔌 充電スポット", item.charging_spot)}
+            ${detailRow("🔌 充電スポット", miscChip("fee", item.charging_spot))}
             ${detailField(
               "充電利用時間・料金",
-              item.charging_fee_minutes != null || item.charging_fee_price != null
-                ? `${item.charging_fee_minutes ?? "?"}分 ${item.charging_fee_price ?? "?"}円`
-                : ""
+              miscFeeText(item.charging_fee_minutes, item.charging_fee_price)
             )}
             ${detailField("🚑 AED", item.aed_facility_status)}
             ${detailField("🏥 救護室", item.first_aid_room_status)}
@@ -10070,6 +10086,12 @@
     massageChairPrice: { min: 50, max: 500, step: 50, itemFormat: "{n}円", format: "{n}円", title: "料金（50円刻み）", def: 100, labelMap: { 500: "500円以上" } },
     __feeMinutes: { min: 5, max: 100, step: 5, itemFormat: "{n}分", format: "{n}分", title: "マッサージの時間（5分刻み）", def: 30, labelMap: { 100: "100分以上" } },
     __feePrice: { min: 100, max: 10000, step: 100, itemFormat: "{n}円", format: "{n}円", title: "マッサージの料金（100円刻み）", def: 3000 },
+    __accPeople: { min: 1, max: 10, itemFormat: "{n}人", format: "{n}人", title: "宿泊の人数", def: 2, labelMap: { 10: "10人以上" } },
+    __accFee: { min: 100, max: 10000, step: 100, itemFormat: "{n}円", format: "{n}円", title: "宿泊の料金（100円刻み）", def: 5000, labelMap: { 10000: "10000円以上" } },
+    wifiFeeMinutes: { min: 5, max: 120, step: 5, itemFormat: "{n}分", format: "{n}分", title: "Wi-Fiの利用時間（5分刻み）", def: 60, labelMap: { 120: "120分以上" } },
+    wifiFeePrice: { min: 50, max: 1000, step: 50, itemFormat: "{n}円", format: "{n}円", title: "Wi-Fiの料金（50円刻み）", def: 100, labelMap: { 1000: "1000円以上" } },
+    chargingFeeMinutes: { min: 5, max: 120, step: 5, itemFormat: "{n}分", format: "{n}分", title: "充電の利用時間（5分刻み）", def: 60, labelMap: { 120: "120分以上" } },
+    chargingFeePrice: { min: 50, max: 1000, step: 50, itemFormat: "{n}円", format: "{n}円", title: "充電の料金（50円刻み）", def: 100, labelMap: { 1000: "1000円以上" } },
     pbCount: { min: 1, max: 20, itemFormat: "{n}個", format: "{n}個", title: "貸切風呂の個数", def: 1, labelMap: { 20: "20個以上" } },
     pbDuration: { min: 5, max: 100, step: 5, itemFormat: "{n}分", format: "{n}分", title: "時間（5分刻み）", def: 60 },
     pbCapacity: { min: 1, max: 10, itemFormat: "{n}人", format: "{n}人", title: "家族風呂・貸切風呂の定員", def: 4, labelMap: { 10: "10人以上" } },

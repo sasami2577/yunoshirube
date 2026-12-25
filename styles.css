@@ -1321,3 +1321,15 @@ fieldset.pause-fs>legend{color:#6b5200;font-weight:800}
 .pause-frame dd{text-align:right}
 /* Ver.1.73 */
 .sect-box .detail-tags .badge.b-purple{background:#d9c8ff;color:#3f1f7a;border-color:#b79af0}
+
+/* Ver.1.74 */
+.closed-badges.misc-tint label:has(input[value="温水"]){background:#ffd9a8;color:#a14b00}
+.closed-badges.misc-tint label:has(input[value="冷水"]){background:#cfe0ff;color:#1d4ed8}
+.closed-badges.misc-tint label:has(input[value="屋内"]){background:#d8f0a0;color:#2f4a00}
+.closed-badges.misc-tint label:has(input[value="屋外"]){background:#bfe8fb;color:#05435f}
+.closed-badges.misc-tint label:has(input[value="遊泳可能"]),.closed-badges.misc-tint label:has(input[value="可能"]),.closed-badges.misc-tint label:has(input[value="貸し出しあり"]),.closed-badges.misc-tint label:has(input[value="無料"]){background:#cfe0ff;color:#1d4ed8}
+.closed-badges.misc-tint label:has(input[value="遊泳禁止（リハビリ・歩行用）"]),.closed-badges.misc-tint label:has(input[value="禁止"]),.closed-badges.misc-tint label:has(input[value="持ち込みのみ"]),.closed-badges.misc-tint label:has(input[value="なし"]){background:#ffd6d2;color:#b3261e}
+.closed-badges.misc-tint label:has(input[value="有料"]){background:#fff0b3;color:#8a6a00}
+.closed-badges.misc-tint label:has(input:checked){border-color:#d93025}
+#accRoomRows .acc-wheels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#accRoomRows .acc-wheels .date-wheel-btn{width:100%}
