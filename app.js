@@ -768,14 +768,17 @@
     row.className = "rental-row rental-row-3";
     row.dataset.rowId = rowId;
 
+    const idM = `fee3m-${rowId}`, idP = `fee3p-${rowId}`;
+    NUMBER_WHEELS[idM] = NUMBER_WHEELS.__feeMinutes; NUMBER_WHEELS[idP] = NUMBER_WHEELS.__feePrice;
     row.innerHTML = `
       <input type="text" class="fee3-name" name="fee3-name-${rowId}" autocomplete="off" placeholder="メニュー（例：全身マッサージ）" maxlength="60" value="${escapeHtml(name)}">
-      <input type="number" class="fee3-minutes" name="fee3-minutes-${rowId}" autocomplete="off" placeholder="分" min="0" value="${escapeHtml(minutes)}">
-      <input type="number" class="fee3-price" name="fee3-price-${rowId}" autocomplete="off" placeholder="円" min="0" value="${escapeHtml(price)}">
+      <div class="fee3-wheel"><button type="button" class="date-wheel-btn is-empty" data-number-id="${idM}">分を選択</button><input type="number" id="${idM}" class="fee3-minutes" style="display:none" value="${escapeHtml(minutes)}"></div>
+      <div class="fee3-wheel"><button type="button" class="date-wheel-btn is-empty" data-number-id="${idP}">円を選択</button><input type="number" id="${idP}" class="fee3-price" style="display:none" value="${escapeHtml(price)}"></div>
       <button type="button" class="remove-rental" aria-label="この項目を削除">×</button>
     `;
 
     rows.appendChild(row);
+    refreshWheelFields();
     if (focus) {
       row.querySelector(".fee3-name")?.focus();
     }
@@ -4980,7 +4983,7 @@
     const diag = /[?&]diag=1/.test(location.search);
     const diagLines = [];
     root.querySelectorAll("dt").forEach((dt) => { if (/ｼｬﾝﾌﾟｰ/.test(dt.textContent)) dt.classList.add("nowrap-label"); });
-    root.querySelectorAll(".dir-label").forEach((l) => { if (/追加の営業時間|自動販売機の種類|その他の情報|決済方法|お食事処の種類|売店コーナーの品揃え|休憩スペースの形式|マッサージ・リラクゼーション施設|1人あたりの利用時間|営業時間（マッサージ）|利用時間（休憩スペース）/.test(l.textContent)) l.classList.add("nowrap-label"); });
+    root.querySelectorAll(".dir-label").forEach((l) => { if (/追加の営業時間|自動販売機の種類|その他の情報|決済方法|お食事処の種類|売店コーナーの品揃え|休憩スペースの形式|マッサージ・リラクゼーション施設|施設の種類|1人あたりの利用時間|営業時間（マッサージ）|利用時間（休憩スペース）/.test(l.textContent)) l.classList.add("nowrap-label"); });
     ["facility", "sauna", "amenity", "locker"].forEach((k) => {
       const ms = [...root.querySelectorAll(`.detail-section[data-tab="${k}-male"]`)];
       const fs = [...root.querySelectorAll(`.detail-section[data-tab="${k}-female"]`)];
@@ -7369,20 +7372,23 @@
           <div class="detail-gap"></div>
           ${hoursTypeRow("🕒 利用時間（休憩スペース）", REST_HOURS_NORM[item.rest_space_hours_type] || item.rest_space_hours_type, restSpaceHoursList(item))}
           ${pauseRangeText(item.rest_space_pause_start, item.rest_space_pause_end) ? `<div class="detail-grid">${detailField("⏸ 休止時間（休憩スペース）", pauseRangeText(item.rest_space_pause_start, item.rest_space_pause_end))}</div>` : ""}
+          <div class="detail-gap"></div>
+          ${detailRow("🕒 1人あたりの利用時間", `<span class="fee-val">${restChip("per", item.rest_space_per_person_type)}${item.rest_space_per_person_type === "時間指定" && item.rest_space_per_person_minutes != null && item.rest_space_per_person_minutes !== "" ? `<span class="fee-txt">${escapeHtml(String(item.rest_space_per_person_minutes))}分</span>` : ""}</span>`)}
+          <div class="detail-gap"></div>
+          <div class="afterbath-box">
           <div class="detail-grid">
             ${detailField("🍵 湯上がりサービス", item.afterbath_service_status)}
           </div>
           ${
             item.afterbath_service_status === "あり"
               ? `<div class="detail-grid">
-                  ${detailField("サービス内容", item.afterbath_service_content)}
-                  ${detailField("提供時間", pauseRangeText(item.afterbath_service_start, item.afterbath_service_end))}
+                  ${detailField("🍵 サービス内容", item.afterbath_service_content)}
+                  ${detailField("🕒 提供時間", pauseRangeText(item.afterbath_service_start, item.afterbath_service_end))}
                 </div>
                 ${noteBlock(item, "afterbath_service_note")}`
               : ""
           }
-          <div class="detail-gap"></div>
-          ${detailRow("1人あたりの利用時間", `<span class="fee-val">${restChip("per", item.rest_space_per_person_type)}${item.rest_space_per_person_type === "時間指定" && item.rest_space_per_person_minutes != null && item.rest_space_per_person_minutes !== "" ? `<span class="fee-txt">${escapeHtml(String(item.rest_space_per_person_minutes))}分</span>` : ""}</span>`)}
+          </div>
           ${noteBlock(item, "rest_space_note")}
           ` : ""}
           </div>
@@ -7394,25 +7400,19 @@
             ${detailField("💆‍♀️ マッサージ・リラクゼーション施設", item.massage_status)}
           </div>
           ${item.massage_status === "あり" ? `
-          <p class="field-subtitle">💆‍♀️ マッサージ・リラクゼーション施設の種類</p>
+          <p class="field-subtitle">💆‍♀️ 施設の種類</p>
           ${detailTags2(item.massage_types, 8) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${
             Array.isArray(item.massage_menu_fees) && item.massage_menu_fees.length
-              ? `<p class="field-title">💴 料金</p>
-                <ul class="rental-list">
-                  ${item.massage_menu_fees
-                    .map(
-                      (f) =>
-                        `<li>${escapeHtml(f.name)}：${f.minutes != null ? `${f.minutes}分` : "?"}${f.price != null ? `${f.price}円` : "?円"}</li>`
-                    )
-                    .join("")}
-                </ul>`
+              ? `<p class="field-title">💰 料金</p>
+                <div class="detail-tags tags-2 fee-tags">${item.massage_menu_fees
+                  .map((f) => `<span class="badge badge-wide">${escapeHtml(f.name)}：${f.minutes != null ? `${f.minutes}分` : "?分"}  ${f.price != null ? `${f.price}円` : "?円"}</span>`)
+                  .join("")}</div>`
               : ""
           }
           <div class="detail-gap"></div>
-          ${detailRow("🕒 営業時間（マッサージ）", restChip("hours", item.massage_hours_type))}
-          ${item.massage_hours_type === "営業時間あり" ? detailField("営業時間", `${ft(item.massage_hours_open) || "?"} 〜 ${ft(item.massage_hours_close) || "?"}`) : ""}
-          ${additionalHoursHtml(item.massage_additional_hours) ? detailRow("🕒 追加の営業時間（マッサージ）", `<span class="fee-txt add-hours">${additionalHoursHtml(item.massage_additional_hours)}</span>`, "hours-d") : ""}
+          ${hoursTypeRow("🕒 営業時間（マッサージ）", item.massage_hours_type, [{ open: item.massage_hours_open, close: item.massage_hours_close }])}
+          ${additionalHoursHtml(item.massage_additional_hours) ? detailRow("🕒 追加の営業時間", `<span class="fee-txt add-hours">${additionalHoursHtml(item.massage_additional_hours)}</span>`, "hours-d") : ""}
           ${pauseRangeText(item.massage_pause_start, item.massage_pause_end) ? `<div class="detail-grid">${detailField("⏸ 休止時間（マッサージ）", pauseRangeText(item.massage_pause_start, item.massage_pause_end))}</div>` : ""}
           ${noteBlock(item, "massage_note")}
           ` : ""}
@@ -7425,9 +7425,9 @@
           ${item.massage_chair_status === "あり" ? `
           <div class="detail-grid">
             ${detailField("⏸ 休止時間", pauseRangeText(item.massage_chair_pause_start, item.massage_chair_pause_end))}
-            ${detailField("設置台数", wheelText(item.massage_chair_count, 20, "台"))}
-            ${detailField("時間", wheelText(item.massage_chair_minutes, 60, "分"))}
-            ${detailField("料金", wheelText(item.massage_chair_price, 500, "円"))}
+            ${detailField("💺 設置台数", wheelText(item.massage_chair_count, 20, "台"))}
+            ${detailField("🕒 時間", wheelText(item.massage_chair_minutes, 60, "分"))}
+            ${detailField("💰 料金", wheelText(item.massage_chair_price, 500, "円"))}
           </div>
           ` : ""}
           </div>
@@ -10070,6 +10070,8 @@
     massageChairCount: { min: 1, max: 20, itemFormat: "{n}台", format: "{n}台", title: "マッサージチェアの設置台数", def: 1, labelMap: { 20: "20台以上" } },
     massageChairMinutes: { min: 5, max: 60, step: 5, itemFormat: "{n}分", format: "{n}分", title: "時間（5分刻み）", def: 15, labelMap: { 60: "60分以上" } },
     massageChairPrice: { min: 50, max: 500, step: 50, itemFormat: "{n}円", format: "{n}円", title: "料金（50円刻み）", def: 100, labelMap: { 500: "500円以上" } },
+    __feeMinutes: { min: 5, max: 100, step: 5, itemFormat: "{n}分", format: "{n}分", title: "マッサージの時間（5分刻み）", def: 30, labelMap: { 100: "100分以上" } },
+    __feePrice: { min: 100, max: 10000, step: 100, itemFormat: "{n}円", format: "{n}円", title: "マッサージの料金（100円刻み）", def: 3000 },
     pbCount: { min: 1, max: 20, itemFormat: "{n}個", format: "{n}個", title: "貸切風呂の個数", def: 1, labelMap: { 20: "20個以上" } },
     pbDuration: { min: 5, max: 100, step: 5, itemFormat: "{n}分", format: "{n}分", title: "時間（5分刻み）", def: 60 },
     pbCapacity: { min: 1, max: 10, itemFormat: "{n}人", format: "{n}人", title: "家族風呂・貸切風呂の定員", def: 4, labelMap: { 10: "10人以上" } },
