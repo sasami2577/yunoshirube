@@ -1382,3 +1382,17 @@ fieldset.pause-fs>legend{color:#6b5200;font-weight:800}
 .filter-city-group[class*="fcg-"] .closed-badges label{background:var(--fc);color:#4a3a2a}
 .filter-city-group[class*="fcg-"] .closed-badges label:has(input:checked){background:var(--fcd);border-color:var(--fcd);color:#fff}
 details.filter-region .closed-badges{margin-top:4px}
+
+/* Ver.1.84 温泉地：飲用バッジ・数字フォント */
+.usage-chip.dk-chip{font-size:.8125rem}
+.usage-chip.dk-blue,.closed-badges label:has(input[data-key="drinkable"][value="飲用可"]){background:#dbeafe;color:#1d4ed8;border-color:#b9d6f5}
+.usage-chip.dk-yellow,.closed-badges label:has(input[data-key="drinkable"][value="一部飲用可"]){background:#fff3c2;color:#8a6a00;border-color:#f0dfa0}
+.usage-chip.dk-red,.closed-badges label:has(input[data-key="drinkable"][value="飲用不可"]){background:#ffd6d2;color:#b3261e;border-color:#f0c9c5}
+.closed-badges label:has(input[data-key="drinkable"]:checked){box-shadow:0 0 0 2px #875020 inset;border-color:#875020}
+.area-info-line-value .ph-num{font-weight:600;font-size:.875rem;line-height:1.5}
+.area-info-line-value .ph-wrap .ph-num{font-weight:600;font-size:.875rem;line-height:1.5}
+
+/* Ver.1.84 温泉地：開いている地方区分の見出しを上部に固定 */
+.area-sticky-bar{position:fixed;left:0;right:0;top:0;z-index:900;height:44px;margin:0;padding:0 16px;padding-top:env(safe-area-inset-top,0);box-sizing:content-box;border:0;border-bottom:2px solid #875020;background:#fffaf3;color:#a85a12;font-size:1.0625rem;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 2px 8px #0002;display:flex;align-items:center}
+.area-sticky-bar.hidden{display:none}
+.area-info-line-value{font-weight:600}

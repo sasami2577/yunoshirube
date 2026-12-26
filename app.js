@@ -9171,6 +9171,8 @@
   }
 
   const AREA_DRINKABLE_OPTIONS = ["飲用可", "一部飲用可", "飲用不可"];
+  const AREA_DRINKABLE_LABEL = { "飲用可": "🙆🏻‍♀️ 飲用可", "一部飲用可": "⚠️ 一部飲用可", "飲用不可": "🙅🏻‍♀️ 飲用不可" };
+  const AREA_DRINKABLE_CLS = { "飲用可": "dk-blue", "一部飲用可": "dk-yellow", "飲用不可": "dk-red" };
   const AREAS_TEMP_RANGE = { min: 30, max: 100, step: 1 };
   const AREAS_PH_RANGE = { min: 4, max: 10, step: 0.1 };
 
@@ -9314,14 +9316,62 @@
 
     const count = areaNumberOrNull(area.source_count);
     if (area.source_count_unknown) rows.push(line("♨️ 源泉数", "不詳"));
-    else if (count !== null) rows.push(line("♨️ 源泉数", `${escapeHtml(String(count))}本`));
-    if (AREA_DRINKABLE_OPTIONS.includes(area.drinkable)) rows.push(line("🚰 飲用可否", escapeHtml(area.drinkable)));
+    else if (count !== null) rows.push(line("♨️ 源泉数", `<span class="ph-num">${escapeHtml(String(count))}本</span>`));
+    if (AREA_DRINKABLE_OPTIONS.includes(area.drinkable)) rows.push(line("🚰 飲用可否", `<span class="usage-chip dk-chip ${AREA_DRINKABLE_CLS[area.drinkable]}">${escapeHtml(AREA_DRINKABLE_LABEL[area.drinkable])}</span>`));
 
     if (area.contact_info && String(area.contact_info).trim()) rows.push(row("📞 お問い合わせ先", linkifyAreaText(area.contact_info)));
 
     if (!rows.length) return "";
     return `<div class="area-info-box"><h4 class="area-info-heading">♨️ 温泉地情報</h4><dl class="area-info-list">${rows.join("")}</dl></div>`;
   }
+
+  // 温泉地画面：開いている地方区分が画面の上にはみ出したら、その見出しを一番上に固定表示する。
+  // 固定表示を押すと折りたたみ、開く前のスクロール位置に戻す。
+  let areaStickyTarget = null;
+  function areaStickyBarEl() {
+    let bar = $("areaStickyBar");
+    if (!bar) {
+      bar = document.createElement("button");
+      bar.type = "button";
+      bar.id = "areaStickyBar";
+      bar.className = "area-sticky-bar hidden";
+      bar.addEventListener("click", () => {
+        const d = areaStickyTarget;
+        if (!d) return;
+        const saved = Number(d.dataset.openScrollY);
+        d.open = false;
+        bar.classList.add("hidden");
+        areaStickyTarget = null;
+        if (Number.isFinite(saved) && d.dataset.openScrollY !== undefined) {
+          window.scrollTo(0, saved);
+        } else {
+          window.scrollTo(0, Math.max(0, d.getBoundingClientRect().top + window.scrollY - 8));
+        }
+        requestAnimationFrame(updateAreaStickyBar);
+      });
+      document.body.appendChild(bar);
+    }
+    return bar;
+  }
+  function updateAreaStickyBar() {
+    const bar = areaStickyBarEl();
+    const view = $("areasView");
+    if (!view || view.classList.contains("hidden")) { bar.classList.add("hidden"); areaStickyTarget = null; return; }
+    const barH = 44;
+    let target = null;
+    view.querySelectorAll("details.onsen-region-fold[open]").forEach((d) => {
+      const s = d.querySelector("summary");
+      if (!s) return;
+      const sr = s.getBoundingClientRect(), dr = d.getBoundingClientRect();
+      if (sr.top < 0 && dr.bottom > barH) target = d;
+    });
+    areaStickyTarget = target;
+    if (!target) { bar.classList.add("hidden"); return; }
+    bar.textContent = `▼ ${target.dataset.label || ""}`;
+    bar.classList.remove("hidden");
+  }
+  window.addEventListener("scroll", () => { if (areaStickyTarget || $("areasView")?.classList.contains("hidden") === false) updateAreaStickyBar(); }, { passive: true });
+  window.addEventListener("hashchange", () => setTimeout(updateAreaStickyBar, 0));
 
   let areasPageData = [];
   let areasFilterState = emptyAreasFilterState();
@@ -9512,7 +9562,7 @@
               const areaCount = cities.reduce((sum, c) => sum + cityMap[c].length, 0);
               // 地域区分ごとに折りたたみ（初期は閉じる。絞り込み中は開いて表示）
               return `
-                <details class="onsen-region-fold" ${filterActive ? "open" : ""}>
+                <details class="onsen-region-fold" data-label="${escapeHtml(pref)} ${escapeHtml(region)}" ${filterActive ? "open" : ""}>
                   <summary class="onsen-region-heading">${escapeHtml(region)}<span class="onsen-region-count">${areaCount}件</span></summary>
                   <div class="onsen-region-body">${citiesHtml}</div>
                 </details>
@@ -9528,6 +9578,15 @@
           `;
         })
         .join("") || `<p class="detail-empty">該当する温泉地がありません。</p>`;
+
+    // 開いた折りたたみの記録（開く前のスクロール位置）
+    content.querySelectorAll("details.onsen-region-fold").forEach((d) => {
+      d.addEventListener("toggle", () => {
+        if (d.open) d.dataset.openScrollY = String(Math.round(window.scrollY || document.documentElement.scrollTop || 0));
+        updateAreaStickyBar();
+      });
+    });
+    updateAreaStickyBar();
 
     content.querySelectorAll(".area-facility-detail-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -9580,7 +9639,7 @@
       values
         .map(
           (v) =>
-            `<label><input type="checkbox" class="af-check" data-key="${key}" value="${escapeHtml(v)}" ${draft[key].includes(v) ? "checked" : ""}>${escapeHtml(v)}</label>`
+            `<label><input type="checkbox" class="af-check" data-key="${key}" value="${escapeHtml(v)}" ${draft[key].includes(v) ? "checked" : ""}>${escapeHtml(key === "drinkable" ? (AREA_DRINKABLE_LABEL[v] || v) : v)}</label>`
         )
         .join("");
 
@@ -9605,7 +9664,7 @@
         ? selectedPrefs
             .map((p, i) => {
               const cities = citiesOf(p);
-              return `<div class="af-city-group af-city-group-${i % 3}"><p class="field-title af-subtitle">${escapeHtml(p)}</p><div class="checks">${
+              return `<div class="af-city-group af-city-group-${i % 3}"><p class="field-title af-subtitle">${escapeHtml(p)}</p><div class="checks closed-badges">${
                 cities.length ? checkHtml("cities", cities) : `<span class="note-inline">登録された市区町村がありません。</span>`
               }</div></div>`;
             })
@@ -9614,7 +9673,7 @@
 
       const indicationsHtml = AREA_INDICATION_GROUPS.map(([title, values]) => {
         const hasChecked = values.some((v) => draft.indications.includes(v));
-        return `<details class="af-details" ${hasChecked ? "open" : ""}><summary>${escapeHtml(title)}</summary><div class="checks">${checkHtml("indications", values)}</div></details>`;
+        return `<details class="af-details" ${hasChecked ? "open" : ""}><summary>${escapeHtml(title)}</summary><div class="checks closed-badges">${checkHtml("indications", values)}</div></details>`;
       }).join("");
 
       modal.innerHTML = `
@@ -9623,21 +9682,21 @@
           <div class="modal-head"><span class="modal-icon">🔎</span><div><h2 id="areasFilterModalTitle">温泉地を絞り込む</h2><p>条件を選んで「この条件で絞り込む」を押してください。</p></div></div>
 
           <p class="field-title">都道府県</p>
-          <div class="checks">${checkHtml("prefectures", prefectures)}</div>
+          <div class="checks closed-badges">${checkHtml("prefectures", prefectures)}</div>
 
           <p class="field-title compact-top">市区町村</p>
           ${citiesHtml}
 
           <p class="field-title compact-top">♨️ 泉質</p>
-          <div class="checks">${checkHtml("springTypes", AREA_SPRING_TYPES)}</div>
+          <div class="checks closed-badges">${checkHtml("springTypes", AREA_SPRING_TYPES)}</div>
 
           <p class="field-title compact-top">✨ 適応症・効能</p>
           ${indicationsHtml}
 
           <p class="field-title compact-top">♨️ 状態・特徴</p>
-          <p class="field-title af-subtitle">💧 温泉の色</p><div class="checks">${checkHtml("colors", AREA_COLORS)}</div>
-          <p class="field-title af-subtitle">😝 温泉の味</p><div class="checks">${checkHtml("tastes", AREA_TASTES)}</div>
-          <p class="field-title af-subtitle">👃 温泉の匂い</p><div class="checks">${checkHtml("smells", AREA_SMELLS)}</div>
+          <p class="field-title af-subtitle">💧 温泉の色</p><div class="checks closed-badges">${checkHtml("colors", AREA_COLORS)}</div>
+          <p class="field-title af-subtitle">😝 温泉の味</p><div class="checks closed-badges">${checkHtml("tastes", AREA_TASTES)}</div>
+          <p class="field-title af-subtitle">👃 温泉の匂い</p><div class="checks closed-badges">${checkHtml("smells", AREA_SMELLS)}</div>
 
           <p class="field-title compact-top">🌡 泉温</p>
           ${sliderHtml("temp", AREAS_TEMP_RANGE, draft.tempLo, draft.tempHi, fmtTemp(draft.tempLo, draft.tempHi))}
@@ -9646,7 +9705,7 @@
           ${sliderHtml("ph", AREAS_PH_RANGE, draft.phLo, draft.phHi, fmtPh(draft.phLo, draft.phHi))}
 
           <p class="field-title compact-top">🚰 飲用</p>
-          <div class="checks">${checkHtml("drinkable", AREA_DRINKABLE_OPTIONS)}</div>
+          <div class="checks closed-badges">${checkHtml("drinkable", AREA_DRINKABLE_OPTIONS)}</div>
 
           <div class="form-actions">
             <button type="button" id="areasFilterReset" class="secondary">条件をリセット</button>
