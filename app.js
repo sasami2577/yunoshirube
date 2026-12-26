@@ -4534,7 +4534,7 @@
       group.appendChild(title);
 
       const checksWrap = document.createElement("div");
-      checksWrap.className = "checks";
+      checksWrap.className = "checks closed-badges";
       areas.forEach((area) => {
         const label = document.createElement("label");
         label.innerHTML = `<input type="checkbox" class="filter-city" data-prefecture="${escapeHtml(pref)}" value="${escapeHtml(area)}">${escapeHtml(area)}`;
@@ -4542,6 +4542,10 @@
       });
       group.appendChild(checksWrap);
       slot.appendChild(group);
+    });
+    // 複数の都道府県を選んだ時は、ピンク→黄色→黄緑→水色→薄紫の繰り返しで色分けする
+    document.querySelectorAll(".filter-city-group").forEach((g, i) => {
+      g.className = g.className.replace(/\bfcg-\d\b/g, "").trim() + ` fcg-${i % 5}`;
     });
   }
 

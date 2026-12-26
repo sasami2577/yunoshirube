@@ -1371,3 +1371,14 @@ fieldset.pause-fs>legend{color:#6b5200;font-weight:800}
 /* 絞り込み：施設業態・施設分類カードの上下の余白（ラベル共通の margin）を無くして隙間を狭く */
 .filter-category-grid .filter-category-card{margin:0!important}
 .filter-category-grid{row-gap:6px!important}
+
+/* Ver.1.83 市区町村グループの色分け */
+.filter-city-group.fcg-0{--fc:#ffd3e0;--fcd:#e0558a}
+.filter-city-group.fcg-1{--fc:#fff0b3;--fcd:#d9a800}
+.filter-city-group.fcg-2{--fc:#e3f3b5;--fcd:#7fae1b}
+.filter-city-group.fcg-3{--fc:#cdeaf8;--fcd:#2f9bd0}
+.filter-city-group.fcg-4{--fc:#e6dcf6;--fcd:#8a63c9}
+.filter-city-group[class*="fcg-"]{background:color-mix(in srgb,var(--fc) 45%,#fff);border:0;border-radius:14px;padding:10px 12px 12px}
+.filter-city-group[class*="fcg-"] .closed-badges label{background:var(--fc);color:#4a3a2a}
+.filter-city-group[class*="fcg-"] .closed-badges label:has(input:checked){background:var(--fcd);border-color:var(--fcd);color:#fff}
+details.filter-region .closed-badges{margin-top:4px}
