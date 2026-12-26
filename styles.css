@@ -1348,3 +1348,12 @@ fieldset.pause-fs>legend{color:#6b5200;font-weight:800}
 .closed-badges.park-tint label:has(input:checked){border-color:#d93025}
 .badge.pk-blue{background:#cfe0ff!important;color:#1d4ed8!important;border:1px solid #a9c4f5!important}
 .badge.pk-green{background:#c9efc0!important;color:#1f6b2a!important;border:1px solid #9fd68f!important}
+
+/* Ver.1.78 */
+.my-photo .photo-del{position:absolute;top:4px;right:4px;width:20px;height:20px;margin:0;padding:0;border-radius:50%;border:1.5px solid #fff;background:rgba(64,55,48,.85);color:#fff;font-size:.625rem;line-height:1;display:flex;align-items:center;justify-content:center}
+.photo-preview-remove{width:20px!important;height:20px!important;top:-5px!important;right:-5px!important;font-size:.625rem!important}
+
+/* Ver.1.78 */
+.my-photo .photo-del,.photo-preview-remove{width:16px!important;height:16px!important;top:3px!important;right:3px!important;font-size:.5rem!important;border:0!important;background:rgba(40,34,30,.6)!important;box-shadow:none!important;overflow:visible}
+.my-photo .photo-del::after,.photo-preview-remove::after{content:"";position:absolute;inset:-8px}
+.my-photo .photo-del,.photo-preview-remove{position:absolute}

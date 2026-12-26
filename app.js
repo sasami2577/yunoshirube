@@ -7586,7 +7586,7 @@
           <div id="transportStats" class="visit-stats"><p class="detail-note-tight">読み込んでいます…</p></div>
           <p class="field-title">🥵 混雑状況の目安</p>
           <div id="crowdStats" class="visit-stats"><p class="detail-note-tight">読み込んでいます…</p></div>
-          ${detailRow("✍️ 情報源", detailTags(item.user_info_source))}
+          ${detailRow("✍️ 情報源", detailTags2(item.user_info_source, 9))}
           ${(() => {
             const summary = window.__ratingSummary?.[item.id];
             return detailRow("⭐️ 評価", summary && summary.count
@@ -7813,7 +7813,7 @@
       return `<div class="my-photo" data-photo-id="${escapeHtml(String(p.id))}" data-path="${escapeHtml(p.storage_path)}">
         <img src="${escapeHtml(photoPublicUrl(p.storage_path))}" alt="" loading="lazy">
         <span class="photo-badge ${st.cls}">${st.text}</span>
-        <button type="button" class="photo-del" data-photo-del="${escapeHtml(String(p.id))}">削除</button>
+        <button type="button" class="photo-del" data-photo-del="${escapeHtml(String(p.id))}" aria-label="この写真を削除" title="削除">✕</button>
       </div>`;
     }).join("");
   }
