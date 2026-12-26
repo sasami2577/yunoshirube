@@ -1359,7 +1359,7 @@ fieldset.pause-fs>legend{color:#6b5200;font-weight:800}
 .my-photo .photo-del,.photo-preview-remove{position:absolute}
 
 /* Ver.1.80 */
-.temp-range{font-weight:800;color:#1f1a17;white-space:nowrap}
+.temp-range{font-weight:inherit;font-size:inherit;font-family:inherit;color:inherit;white-space:nowrap}.temp-range span{font-weight:inherit;font-size:inherit;font-family:inherit}
 .tmp-sauna-lo{color:#ff8a00}
 .tmp-sauna-hi{color:#e0262a}
 .tmp-cold-lo{color:#1f5fd6}

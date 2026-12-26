@@ -6827,7 +6827,7 @@
           <div class="detail-grid">
             ${item.cold_bath_temp_min_male != null || item.cold_bath_temp_max_male != null ? detailRow("🌡 水風呂の温度", `<span class="temp-range"><span class="tmp-cold-lo">${item.cold_bath_temp_min_male ?? "?"}℃</span> 〜 <span class="tmp-cold-hi">${item.cold_bath_temp_max_male ?? "?"}℃</span></span>`) : ""}
             ${detailField("👤 水風呂の定員", item.cold_bath_capacity_male != null ? `${item.cold_bath_capacity_male}人${item.cold_bath_capacity_male >= 10 ? "以上" : ""}` : "")}
-            ${detailField("💧 水風呂の深さ", item.cold_bath_depth_male != null ? `およそ${item.cold_bath_depth_male}cm` : "")}
+            ${detailField("💧 水風呂の深さ", item.cold_bath_depth_male != null ? `およそ  ${item.cold_bath_depth_male}cm` : "")}
           </div>
           <p class="field-subtitle">💧 水風呂の水源</p>
           ${detailTags2(item.cold_bath_source_male, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -7042,7 +7042,7 @@
           <div class="detail-grid">
             ${item.cold_bath_temp_min_female != null || item.cold_bath_temp_max_female != null ? detailRow("🌡 水風呂の温度", `<span class="temp-range"><span class="tmp-cold-lo">${item.cold_bath_temp_min_female ?? "?"}℃</span> 〜 <span class="tmp-cold-hi">${item.cold_bath_temp_max_female ?? "?"}℃</span></span>`) : ""}
             ${detailField("👤 水風呂の定員", item.cold_bath_capacity_female != null ? `${item.cold_bath_capacity_female}人${item.cold_bath_capacity_female >= 10 ? "以上" : ""}` : "")}
-            ${detailField("💧 水風呂の深さ", item.cold_bath_depth_female != null ? `およそ${item.cold_bath_depth_female}cm` : "")}
+            ${detailField("💧 水風呂の深さ", item.cold_bath_depth_female != null ? `およそ  ${item.cold_bath_depth_female}cm` : "")}
           </div>
           <p class="field-subtitle">💧 水風呂の水源</p>
           ${detailTags2(item.cold_bath_source_female, 9) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -10141,7 +10141,7 @@
     maleBenchCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "ベンチの数", def: 1, labelMap: {20: "20脚以上"} },
     maleDeckChairCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "デッキチェアの数", def: 1, labelMap: {20: "20脚以上"} },
     maleSaunaLoylyIntervalMinutes: { min: 0, max: 120, step: 10, itemFormat: "{n}分", format: "{n}分おき", title: "ロウリュの開催間隔（10分刻み）", def: 30 },
-    maleColdBathDepth: { min: 10, max: 150, step: 5, itemFormat: "{n}cm", format: "およそ{n}cm", title: "水風呂の深さ（5cm刻み）", def: 80 },
+    maleColdBathDepth: { min: 10, max: 150, step: 5, itemFormat: "{n}cm", format: "およそ  {n}cm", title: "水風呂の深さ（5cm刻み）", def: 80 },
     femaleSaunaTempMin: { min: 0, max: 150, itemFormat: "{n}℃", format: "{n}℃", title: "サウナ室内の温度（下限）", def: 90 },
     femaleSaunaTempMax: { min: 0, max: 150, itemFormat: "{n}℃", format: "{n}℃", title: "サウナ室内の温度（上限）", def: 100 },
     femaleSaunaHumidityMin: { min: 0, max: 100, itemFormat: "{n}%", format: "{n}%", title: "サウナ室内の湿度（下限）", def: 10 },
@@ -10158,7 +10158,7 @@
     femaleBenchCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "ベンチの数", def: 1, labelMap: {20: "20脚以上"} },
     femaleDeckChairCount: { min: 1, max: 20, itemFormat: "{n}脚", format: "{n}脚", title: "デッキチェアの数", def: 1, labelMap: {20: "20脚以上"} },
     femaleSaunaLoylyIntervalMinutes: { min: 0, max: 120, step: 10, itemFormat: "{n}分", format: "{n}分おき", title: "ロウリュの開催間隔（10分刻み）", def: 30 },
-    femaleColdBathDepth: { min: 10, max: 150, step: 5, itemFormat: "{n}cm", format: "およそ{n}cm", title: "水風呂の深さ（5cm刻み）", def: 80 },
+    femaleColdBathDepth: { min: 10, max: 150, step: 5, itemFormat: "{n}cm", format: "およそ  {n}cm", title: "水風呂の深さ（5cm刻み）", def: 80 },
     maleDryerCount: { min: 1, max: 15, itemFormat: "{n}個", format: "{n}個", title: "ドライヤーの個数", def: 2, labelMap: { 15: "15個以上" } },
     maleDryerFeeSec: { min: 30, max: 1800, step: 30, fmt: dryerSecText, title: "ドライヤーの時間（30秒刻み）", def: 180 },
     femaleDryerCount: { min: 1, max: 15, itemFormat: "{n}個", format: "{n}個", title: "ドライヤーの個数", def: 2, labelMap: { 15: "15個以上" } },
