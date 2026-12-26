@@ -8279,14 +8279,16 @@
       if (!tr) return say("交通手段を選んでください。", true);
       if ($("visitVoteHour").value === "") return say("訪問した時間帯を選んでください。", true);
       if (!vv.crowd) return say("混雑具合を選んでください。", true);
+      const dup = await findVisitConflict(editingId, localTodayStr(), $("visitVoteHour").value);
+      if (dup && !window.confirm(`すでに投稿した内容があります。\n\n・${dup}\n\nこの内容を、今回の投稿で上書きしますか？\n（キャンセルすると送信しません）`)) return;
       const btn = $("vvSubmit"); btn.disabled = true;
       try {
-        const { error } = await supabaseClient.from("onsen_visit_reports").upsert({
+        const { error } = await upsertVisitReport({
           onsen_id: String(editingId), user_id: currentUser.id, visit_date: localTodayStr(), visit_hour: Number($("visitVoteHour").value),
           transport: tr.value, transport_other: null, crowd: vv.crowd, not_onsen: false, updated_at: new Date().toISOString()
-        }, { onConflict: "onsen_id,user_id,visit_date" });
+        });
         if (error) throw error;
-        say("📍 今日の訪問を投票しました。ありがとうございます！（同じ日にもう一度押すと、今日の投票が上書きされます）");
+        say("📍 今日の訪問を投票しました。ありがとうございます！（同じ日の同じ時間帯にもう一度押すと、その投票が上書きされます）");
       } catch (e) {
         say("投票できませんでした：" + (e && e.message ? e.message : "不明なエラー"), true);
       }
@@ -8460,11 +8462,47 @@
     return "";
   }
 
+  // ---- 訪問投稿（交通手段・混雑度）：同じ日でも時間帯が違えば別の投稿として残す ----
+  // 保存の一意キーは (施設, ユーザー, 訪問日, 時間帯)。SQL未実行の環境では従来の (施設, ユーザー, 訪問日) で保存する
+  async function upsertVisitReport(row) {
+    let res = await supabaseClient.from("onsen_visit_reports").upsert(row, { onConflict: "onsen_id,user_id,visit_date,visit_hour" });
+    if (res.error && /no unique|exclusion constraint|ON CONFLICT/i.test(res.error.message || "")) {
+      res = await supabaseClient.from("onsen_visit_reports").upsert(row, { onConflict: "onsen_id,user_id,visit_date" });
+    }
+    return res;
+  }
+  // 上書きになる投稿が既にあるかを調べ、確認が必要な項目の説明を返す
+  async function findVisitConflict(onsenId, date, hour) {
+    try {
+      const { data } = await supabaseClient.from("onsen_visit_reports").select("visit_hour").eq("onsen_id", String(onsenId)).eq("user_id", currentUser.id).eq("visit_date", date);
+      if (!Array.isArray(data) || !data.length) return "";
+      const same = data.some((r) => Number(r.visit_hour) === Number(hour));
+      if (same) return `${date.replace(/-/g, "/")} の ${hour}時台の訪問投稿（交通手段・混雑度）`;
+      return "";
+    } catch (e) { return ""; }
+  }
+  async function findRatingConflict(onsenId, rating, impressionText) {
+    try {
+      const { data } = await supabaseClient.from("ratings").select("rating, impression").eq("onsen_id", String(onsenId)).eq("user_id", currentUser.id).maybeSingle();
+      if (!data) return [];
+      const out = [];
+      if (data.rating != null && Number(data.rating) !== Number(rating)) out.push(`評価（★${data.rating} → ★${rating}）`);
+      if (impressionText && data.impression && data.impression.trim() !== impressionText.trim()) out.push("感想");
+      return out;
+    } catch (e) { return []; }
+  }
   async function easySubmit() {
     if (easy.busy) return;
     if (!supabaseClient) { easyShowError("現在この機能は利用できません（データベースに接続できません）。"); return; }
     if (!(await ensureUser())) { easyShowError("送信できませんでした。通信状態を確認するか、ログインしてからお試しください。" + anonHint()); return; }
     const id = String(easy.onsenId);
+    {
+      const d = `${$("easyVisitYear").value}-${String($("easyVisitMonth").value).padStart(2, "0")}-${String($("easyVisitDay").value).padStart(2, "0")}`;
+      const items = await findRatingConflict(id, easy.rating, $("easyImpression").value);
+      const v = await findVisitConflict(id, d, $("easyVisitHour").value);
+      if (v) items.push(v);
+      if (items.length && !window.confirm(`すでに投稿した内容があります。\n\n${items.map((t) => `・${t}`).join("\n")}\n\nこの内容を、今回の投稿で上書きしますか？\n（キャンセルすると送信しません）`)) return;
+    }
     easy.busy = true;
     const btn = $("easySubmit");
     if (btn) { btn.disabled = true; btn.textContent = "送信中…"; }
@@ -8486,11 +8524,11 @@
 
     // ② 訪問情報（訪問日・時間帯・交通手段・混雑具合）
     try {
-      const { error } = await supabaseClient.from("onsen_visit_reports").upsert({
+      const { error } = await upsertVisitReport({
         onsen_id: id, user_id: currentUser.id, visit_date: `${yyyy}-${mm}-${dd}`, visit_hour: Number($("easyVisitHour").value),
         transport: tr, transport_other: tr === "その他" ? $("easyTransportOther").value.trim().slice(0, 60) : null,
         crowd: easy.crowd, not_onsen: easy.noSpring, updated_at: new Date().toISOString()
-      }, { onConflict: "onsen_id,user_id,visit_date" });
+      });
       if (error) throw error;
     } catch (e) { failed.push("訪問情報・混雑具合"); console.error(e); }
 
