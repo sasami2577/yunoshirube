@@ -1364,11 +1364,10 @@ fieldset.pause-fs>legend{color:#6b5200;font-weight:800}
 .tmp-sauna-hi{color:#e0262a}
 .tmp-cold-lo{color:#1f5fd6}
 .tmp-cold-hi{color:#29a8e0}
-/* 絞り込み検索：施設業態・施設分類のバッジの上下の隙間を狭く */
-.filter-category-grid{row-gap:2px!important}
-.filter-category-card{padding:3px 6px!important;gap:0!important}
-.filter-category-card-emoji{font-size:1.5rem!important;line-height:1.2}
 /* 絞り込み検索中は背面を動かさない */
 #filterModal{overscroll-behavior:contain}
 #filterModal .filter-dialog{overscroll-behavior:contain}
 .filter-sauna-slider{margin:2px 8px 10px}
+/* 絞り込み：施設業態・施設分類カードの上下の余白（ラベル共通の margin）を無くして隙間を狭く */
+.filter-category-grid .filter-category-card{margin:0!important}
+.filter-category-grid{row-gap:6px!important}
