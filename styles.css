@@ -1357,3 +1357,18 @@ fieldset.pause-fs>legend{color:#6b5200;font-weight:800}
 .my-photo .photo-del,.photo-preview-remove{width:16px!important;height:16px!important;top:3px!important;right:3px!important;font-size:.5rem!important;border:0!important;background:rgba(40,34,30,.6)!important;box-shadow:none!important;overflow:visible}
 .my-photo .photo-del::after,.photo-preview-remove::after{content:"";position:absolute;inset:-8px}
 .my-photo .photo-del,.photo-preview-remove{position:absolute}
+
+/* Ver.1.80 */
+.temp-range{font-weight:800;color:#1f1a17;white-space:nowrap}
+.tmp-sauna-lo{color:#ff8a00}
+.tmp-sauna-hi{color:#e0262a}
+.tmp-cold-lo{color:#1f5fd6}
+.tmp-cold-hi{color:#29a8e0}
+/* 絞り込み検索：施設業態・施設分類のバッジの上下の隙間を狭く */
+.filter-category-grid{row-gap:2px!important}
+.filter-category-card{padding:3px 6px!important;gap:0!important}
+.filter-category-card-emoji{font-size:1.5rem!important;line-height:1.2}
+/* 絞り込み検索中は背面を動かさない */
+#filterModal{overscroll-behavior:contain}
+#filterModal .filter-dialog{overscroll-behavior:contain}
+.filter-sauna-slider{margin:2px 8px 10px}

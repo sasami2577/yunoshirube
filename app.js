@@ -4317,6 +4317,20 @@
 
   window.__activeFacetFilters = null;
   let filterPriceSliderTouched = false;
+  const FILTER_SAUNA_RANGE = { min: 40, max: 130 };
+  const FILTER_COLD_RANGE = { min: 0, max: 30 };
+  // 絞り込み：温度の範囲が重なる施設（男性・女性のどちらかが範囲に入れば該当）
+  function tempOverlaps(item, kind, sel) {
+    const lo = sel.lo, hi = sel.hi;
+    return ["male", "female"].some((g) => {
+      let mn = item[`${kind}_temp_min_${g}`], mx = item[`${kind}_temp_max_${g}`];
+      mn = mn == null || mn === "" ? null : Number(mn); mx = mx == null || mx === "" ? null : Number(mx);
+      if (mn == null && mx == null) return false;
+      if (mn == null) mn = mx;
+      if (mx == null) mx = mn;
+      return (lo == null || mx >= lo) && (hi == null || mn <= hi);
+    });
+  }
 
   function getMinBathFeeAmount(item) {
     if (!Array.isArray(item.bath_fees) || !item.bath_fees.length) return null;
@@ -4441,6 +4455,10 @@
       };
       if (!filters.amenities.every((key) => (amenityMatchers[key] ? amenityMatchers[key]() : true))) return false;
     }
+
+    // サウナ検索（サウナ室内の温度・水風呂の温度）
+    if (filters.saunaTemp && !tempOverlaps(item, "sauna", filters.saunaTemp)) return false;
+    if (filters.coldTemp && !tempOverlaps(item, "cold_bath", filters.coldTemp)) return false;
 
     // 駐車場検索
     if (filters.parking && filters.parking.length) {
@@ -4569,6 +4587,13 @@
     ).map((el) => el.value);
 
     const kidsAgeValue = value("filterKidsAge");
+    const rangeOf = (id, min, max) => {
+      const w = document.querySelector(`.dual-range[data-range="${id}"]`);
+      if (!w) return null;
+      const lo = Number(w.querySelector(".dual-lo").value), hi = Number(w.querySelector(".dual-hi").value);
+      if (lo <= min && hi >= max) return null;
+      return { lo: lo > min ? lo : null, hi: hi < max ? hi : null };
+    };
 
     const filters = {
       prefectures,
@@ -4582,6 +4607,8 @@
       kidsMixedBathing: checkedBool("filterKidsMixedBathing"),
       kidsAge: kidsAgeValue === "" ? null : Number(kidsAgeValue),
       amenities: Array.from(document.querySelectorAll(".filter-amenity:checked")).map((el) => el.value),
+      saunaTemp: rangeOf("fsauna", FILTER_SAUNA_RANGE.min, FILTER_SAUNA_RANGE.max),
+      coldTemp: rangeOf("fcold", FILTER_COLD_RANGE.min, FILTER_COLD_RANGE.max),
       parking
     };
 
@@ -4595,6 +4622,8 @@
       !filters.kidsMixedBathing &&
       filters.kidsAge == null &&
       !filters.amenities.length &&
+      !filters.saunaTemp &&
+      !filters.coldTemp &&
       !filters.parking.length;
 
     return isEmpty ? null : filters;
@@ -4618,6 +4647,11 @@
     if ($("filterKidsMixedBathing")) $("filterKidsMixedBathing").checked = false;
     if ($("filterKidsAge")) $("filterKidsAge").value = "";
     if ($("filterOpenNow")) $("filterOpenNow").checked = false;
+    document.querySelectorAll('.dual-range[data-range="fsauna"], .dual-range[data-range="fcold"]').forEach((w) => {
+      const r = w.dataset.range === "fsauna" ? FILTER_SAUNA_RANGE : FILTER_COLD_RANGE;
+      w.querySelector(".dual-lo").value = r.min; w.querySelector(".dual-hi").value = r.max;
+      w.dispatchEvent(new Event("filtersync"));
+    });
     document.querySelectorAll(".filter-amenity").forEach((el) => (el.checked = false));
     document.querySelectorAll(".filter-parking").forEach((el) => (el.checked = false));
     if ($("filterParkingAll")) $("filterParkingAll").checked = false;
@@ -6695,12 +6729,7 @@
 
           ${detailSubhead("🌡 サウナ室の仕様")}
           <div class="detail-grid">
-            ${detailField(
-              "🌡 サウナ室内の温度",
-              item.sauna_temp_min_male != null || item.sauna_temp_max_male != null
-                ? `${item.sauna_temp_min_male ?? "?"}℃ 〜 ${item.sauna_temp_max_male ?? "?"}℃`
-                : ""
-            )}
+            ${item.sauna_temp_min_male != null || item.sauna_temp_max_male != null ? detailRow("🌡 サウナ室内の温度", `<span class="temp-range"><span class="tmp-sauna-lo">${item.sauna_temp_min_male ?? "?"}℃</span> 〜 <span class="tmp-sauna-hi">${item.sauna_temp_max_male ?? "?"}℃</span></span>`) : ""}
             ${detailField(
               "💧 サウナ室内の湿度",
               item.sauna_humidity_min_male != null || item.sauna_humidity_max_male != null
@@ -6796,12 +6825,7 @@
           <p class="field-subtitle">💧 水風呂の設置場所</p>
           ${detailTags(item.cold_bath_location_male, "loc") || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-grid">
-            ${detailField(
-              "🌡 水風呂の温度",
-              item.cold_bath_temp_min_male != null || item.cold_bath_temp_max_male != null
-                ? `${item.cold_bath_temp_min_male ?? "?"}℃ 〜 ${item.cold_bath_temp_max_male ?? "?"}℃`
-                : ""
-            )}
+            ${item.cold_bath_temp_min_male != null || item.cold_bath_temp_max_male != null ? detailRow("🌡 水風呂の温度", `<span class="temp-range"><span class="tmp-cold-lo">${item.cold_bath_temp_min_male ?? "?"}℃</span> 〜 <span class="tmp-cold-hi">${item.cold_bath_temp_max_male ?? "?"}℃</span></span>`) : ""}
             ${detailField("👤 水風呂の定員", item.cold_bath_capacity_male != null ? `${item.cold_bath_capacity_male}人${item.cold_bath_capacity_male >= 10 ? "以上" : ""}` : "")}
             ${detailField("💧 水風呂の深さ", item.cold_bath_depth_male != null ? `およそ${item.cold_bath_depth_male}cm` : "")}
           </div>
@@ -6920,12 +6944,7 @@
 
           ${detailSubhead("🌡 サウナ室の仕様")}
           <div class="detail-grid">
-            ${detailField(
-              "🌡 サウナ室内の温度",
-              item.sauna_temp_min_female != null || item.sauna_temp_max_female != null
-                ? `${item.sauna_temp_min_female ?? "?"}℃ 〜 ${item.sauna_temp_max_female ?? "?"}℃`
-                : ""
-            )}
+            ${item.sauna_temp_min_female != null || item.sauna_temp_max_female != null ? detailRow("🌡 サウナ室内の温度", `<span class="temp-range"><span class="tmp-sauna-lo">${item.sauna_temp_min_female ?? "?"}℃</span> 〜 <span class="tmp-sauna-hi">${item.sauna_temp_max_female ?? "?"}℃</span></span>`) : ""}
             ${detailField(
               "💧 サウナ室内の湿度",
               item.sauna_humidity_min_female != null || item.sauna_humidity_max_female != null
@@ -7021,12 +7040,7 @@
           <p class="field-subtitle">💧 水風呂の設置場所</p>
           ${detailTags(item.cold_bath_location_female, "loc") || `<p class="detail-note-tight">情報がありません。</p>`}
           <div class="detail-grid">
-            ${detailField(
-              "🌡 水風呂の温度",
-              item.cold_bath_temp_min_female != null || item.cold_bath_temp_max_female != null
-                ? `${item.cold_bath_temp_min_female ?? "?"}℃ 〜 ${item.cold_bath_temp_max_female ?? "?"}℃`
-                : ""
-            )}
+            ${item.cold_bath_temp_min_female != null || item.cold_bath_temp_max_female != null ? detailRow("🌡 水風呂の温度", `<span class="temp-range"><span class="tmp-cold-lo">${item.cold_bath_temp_min_female ?? "?"}℃</span> 〜 <span class="tmp-cold-hi">${item.cold_bath_temp_max_female ?? "?"}℃</span></span>`) : ""}
             ${detailField("👤 水風呂の定員", item.cold_bath_capacity_female != null ? `${item.cold_bath_capacity_female}人${item.cold_bath_capacity_female >= 10 ? "以上" : ""}` : "")}
             ${detailField("💧 水風呂の深さ", item.cold_bath_depth_female != null ? `およそ${item.cold_bath_depth_female}cm` : "")}
           </div>
@@ -12165,6 +12179,30 @@
         el.checked = false;
       });
       $("filterPriceSliderValue").textContent = Number(event.target.value).toLocaleString();
+    });
+
+    // サウナ検索：2つのつまみのスライダー
+    document.querySelectorAll('.dual-range[data-range="fsauna"], .dual-range[data-range="fcold"]').forEach((wrap) => {
+      const isSauna = wrap.dataset.range === "fsauna";
+      const range = isSauna ? FILTER_SAUNA_RANGE : FILTER_COLD_RANGE;
+      const loEl = wrap.querySelector(".dual-lo"), hiEl = wrap.querySelector(".dual-hi"), fill = wrap.querySelector(".dual-range-fill");
+      const label = $(isSauna ? "filterSaunaLabel" : "filterColdLabel");
+      function sync(changed) {
+        let lo = Number(loEl.value), hi = Number(hiEl.value);
+        if (lo > hi) { if (changed === "lo") lo = hi; else hi = lo; }
+        loEl.value = lo; hiEl.value = hi;
+        const span = range.max - range.min;
+        fill.style.left = `${((lo - range.min) / span) * 100}%`;
+        fill.style.width = `${((hi - lo) / span) * 100}%`;
+        loEl.style.zIndex = lo > range.min + span / 2 ? 4 : 3;
+        hiEl.style.zIndex = lo > range.min + span / 2 ? 3 : 4;
+        label.textContent = lo <= range.min && hi >= range.max ? "指定しない"
+          : `${lo <= range.min ? `${range.min}℃以下` : `${lo}℃`} 〜 ${hi >= range.max ? `${range.max}℃以上` : `${hi}℃`}`;
+      }
+      loEl.addEventListener("input", () => sync("lo"));
+      hiEl.addEventListener("input", () => sync("hi"));
+      wrap.addEventListener("filtersync", () => sync("init"));
+      sync("init");
     });
 
     $("filterReset")?.addEventListener("click", () => {

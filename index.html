@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261226e">
+<link rel="stylesheet" href="styles.css?v=20261226f">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.79</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.1.80</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -276,6 +276,10 @@
 <div class="dialog filter-dialog" role="dialog" aria-modal="true" aria-labelledby="filterModalTitle">
 <button id="filterClose" class="close" type="button" aria-label="閉じる">×</button>
 <div class="modal-head"><span class="modal-icon">🔎</span><div><h2 id="filterModalTitle">絞り込み検索</h2><p>条件を選んで絞り込めます。</p></div></div>
+<section class="form-section"><div class="checks closed-badges">
+<label><input type="checkbox" id="filterOpenNow">✅ 現在 営業中のみ</label>
+</div></section>
+
 <section class="form-section"><h3>📍 検索エリア</h3>
 <p class="field-title">都道府県（複数選択可）</p>
 <details class="full compact-top filter-region"><summary>北海道・東北エリア</summary><div class="checks">
@@ -401,12 +405,9 @@
 <label class="filter-category-card"><input type="checkbox" class="filter-category" value="コインランドリー"><span class="filter-category-card-emoji">🧺</span><span class="filter-category-card-label">コインランドリー</span></label>
 <label class="filter-category-card"><input type="checkbox" class="filter-category" value="レンタルスペース"><span class="filter-category-card-emoji">👩🏻‍💻</span><span class="filter-category-card-label">レンタルスペース</span></label>
 </div>
-<div class="checks compact-top">
-<label><input type="checkbox" id="filterOpenNow">✅ 現在 営業中のみ</label>
-</div>
 </section>
 
-<section class="form-section"><h3>💰 料金選択</h3><div class="checks">
+<section class="form-section"><h3>💰 料金選択</h3><div class="checks closed-badges">
 <label><input type="radio" name="filterPrice" value="すべて" checked>すべて</label>
 <label><input type="radio" name="filterPrice" value="500円以内">500円以内</label>
 <label><input type="radio" name="filterPrice" value="1000円以内">1000円以内</label>
@@ -418,14 +419,14 @@
 <input type="range" id="filterPriceSlider" min="0" max="2000" step="100" value="2000" style="width:100%">
 </section>
 
-<section class="form-section"><h3>👨‍👩‍👦 家族連れ検索</h3><div class="checks">
+<section class="form-section"><h3>👨‍👩‍👦 家族連れ検索</h3><div class="checks closed-badges">
 <label><input type="checkbox" id="filterKidsOk">子ども利用OK</label>
 <label><input type="checkbox" id="filterKidsMixedBathing">子どもとの混浴可能</label>
 </div>
 <label class="compact-top">混浴可能年齢（歳まで）<select id="filterKidsAge"><option value="">指定しない</option><option value="0">0歳</option><option value="1">1歳</option><option value="2">2歳</option><option value="3">3歳</option><option value="4">4歳</option><option value="5">5歳</option><option value="6">6歳</option><option value="7">7歳</option><option value="8">8歳</option><option value="9">9歳</option><option value="10">10歳</option><option value="11">11歳</option><option value="12">12歳</option></select></label>
 </section>
 
-<section class="form-section"><h3>🧴 アメニティ選択</h3><div class="checks">
+<section class="form-section"><h3>🧴 アメニティ選択</h3><div class="checks closed-badges">
 <label><input type="checkbox" class="filter-amenity" value="シャンプーとリンス両方あり">シャンプーとリンス両方あり</label>
 <label><input type="checkbox" class="filter-amenity" value="シャンプーのみあり">シャンプーのみあり</label>
 <label><input type="checkbox" class="filter-amenity" value="リンスインシャンプーあり">リンスインシャンプーあり</label>
@@ -435,7 +436,20 @@
 <label><input type="checkbox" class="filter-amenity" value="レンタルタオルあり">レンタルタオルあり</label>
 </div></section>
 
-<section class="form-section"><h3>🅿️ 駐車場検索</h3><div class="checks">
+<section class="form-section"><h3>🧖‍♀️ サウナ検索</h3>
+<p class="field-title">🌡 サウナ室内の温度</p>
+<div class="dual-range filter-sauna-slider" data-range="fsauna"><div class="dual-range-track"><div class="dual-range-fill"></div></div>
+<input type="range" class="dual-range-input dual-lo" min="40" max="130" step="5" value="40" aria-label="サウナ室内の温度（下限）">
+<input type="range" class="dual-range-input dual-hi" min="40" max="130" step="5" value="130" aria-label="サウナ室内の温度（上限）"></div>
+<p class="dual-range-label" id="filterSaunaLabel">指定しない</p>
+<p class="field-title compact-top">💧 水風呂の温度</p>
+<div class="dual-range filter-sauna-slider" data-range="fcold"><div class="dual-range-track"><div class="dual-range-fill"></div></div>
+<input type="range" class="dual-range-input dual-lo" min="0" max="30" step="1" value="0" aria-label="水風呂の温度（下限）">
+<input type="range" class="dual-range-input dual-hi" min="0" max="30" step="1" value="30" aria-label="水風呂の温度（上限）"></div>
+<p class="dual-range-label" id="filterColdLabel">指定しない</p>
+</section>
+
+<section class="form-section"><h3>🅿️ 駐車場検索</h3><div class="checks closed-badges">
 <label><input type="checkbox" id="filterParkingAll">すべて</label>
 <label><input type="checkbox" class="filter-parking" value="駐車場あり">駐車場あり</label>
 <label><input type="checkbox" class="filter-parking" value="無料駐車場">無料駐車場</label>
@@ -4575,7 +4589,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261226e"></script>
+<script src="app.js?v=20261226f"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
