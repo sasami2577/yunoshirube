@@ -1396,3 +1396,7 @@ details.filter-region .closed-badges{margin-top:4px}
 .area-sticky-bar{position:fixed;left:0;right:0;top:0;z-index:900;height:44px;margin:0;padding:0 16px;padding-top:env(safe-area-inset-top,0);box-sizing:content-box;border:0;border-bottom:2px solid #875020;background:#fffaf3;color:#a85a12;font-size:1.0625rem;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 2px 8px #0002;display:flex;align-items:center}
 .area-sticky-bar.hidden{display:none}
 .area-info-line-value{font-weight:600}
+
+/* Ver.1.85 マッサージチェア：時間・料金の「不明／制限なし／無料」 */
+.chair-sp{margin-top:6px}
+.date-wheel-btn.chair-sp-off{opacity:.45}

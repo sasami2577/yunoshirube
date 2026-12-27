@@ -435,6 +435,42 @@
     return el ? el.value.trim() : "";
   }
 
+  // マッサージチェアの時間・料金：-1=不明、0=制限なし／無料（同じ列に保存）
+  function chairSpecialValue(id) {
+    const box = document.querySelector(`.chair-sp-box[data-for="${id}"]:checked`);
+    return box ? Number(box.dataset.code) : numberValue(id);
+  }
+  function setChairSpecial(id, val) {
+    const n = val === null || val === undefined || val === "" ? null : Number(val);
+    const special = n === -1 || n === 0;
+    setValue(id, special ? "" : val);
+    document.querySelectorAll(`.chair-sp-box[data-for="${id}"]`).forEach((b) => { b.checked = special && Number(b.dataset.code) === n; });
+    syncChairSpecialUI(id);
+  }
+  function syncChairSpecialUI(id) {
+    const on = !!document.querySelector(`.chair-sp-box[data-for="${id}"]:checked`);
+    document.querySelector(`.date-wheel-btn[data-number-id="${id}"]`)?.classList.toggle("chair-sp-off", on);
+  }
+  document.addEventListener("change", (e) => {
+    const b = e.target.closest?.(".chair-sp-box");
+    if (!b) return;
+    const id = b.dataset.for;
+    if (b.checked) {
+      document.querySelectorAll(`.chair-sp-box[data-for="${id}"]`).forEach((o) => { if (o !== b) o.checked = false; });
+      if ($(id)) $(id).value = "";
+      refreshWheelFields();
+    }
+    syncChairSpecialUI(id);
+  });
+  ["massageChairMinutes", "massageChairPrice"].forEach((id) => {
+    $(id)?.addEventListener("input", () => {
+      if ($(id).value !== "") {
+        document.querySelectorAll(`.chair-sp-box[data-for="${id}"]`).forEach((o) => { o.checked = false; });
+        syncChairSpecialUI(id);
+      }
+    });
+  });
+
   function numberValue(id) {
     const el = $(id);
     if (!el || el.value === "") return null;
@@ -2306,8 +2342,8 @@
       massage_chair_pause_start: timeValue("massageChairPauseStart"),
       massage_chair_pause_end: timeValue("massageChairPauseEnd"),
       massage_chair_count: numberValue("massageChairCount"),
-      massage_chair_minutes: numberValue("massageChairMinutes"),
-      massage_chair_price: numberValue("massageChairPrice"),
+      massage_chair_minutes: chairSpecialValue("massageChairMinutes"),
+      massage_chair_price: chairSpecialValue("massageChairPrice"),
       massage_note: value("massageNote"),
 
       // 💬 レンタル・コワーキングスペース
@@ -3779,8 +3815,8 @@
     setTimeValue("massageChairPauseStart", item.massage_chair_pause_start);
     setTimeValue("massageChairPauseEnd", item.massage_chair_pause_end);
     setValue("massageChairCount", item.massage_chair_count);
-    setValue("massageChairMinutes", item.massage_chair_minutes);
-    setValue("massageChairPrice", item.massage_chair_price);
+    setChairSpecial("massageChairMinutes", item.massage_chair_minutes);
+    setChairSpecial("massageChairPrice", item.massage_chair_price);
     setValue("massageNote", item.massage_note);
 
     // 💬 レンタル・コワーキングスペース
@@ -7502,8 +7538,8 @@
           <div class="detail-grid">
             ${detailField("⏸ 休止時間", pauseRangeText(item.massage_chair_pause_start, item.massage_chair_pause_end))}
             ${detailField("💺 設置台数", wheelText(item.massage_chair_count, 20, "台"))}
-            ${detailField("🕒 時間", wheelText(item.massage_chair_minutes, 60, "分"))}
-            ${detailField("💰 料金", wheelText(item.massage_chair_price, 500, "円"))}
+            ${detailField("🕒 時間", Number(item.massage_chair_minutes) === -1 ? "不明" : item.massage_chair_minutes != null && Number(item.massage_chair_minutes) === 0 ? "制限なし" : wheelText(item.massage_chair_minutes, 60, "分"))}
+            ${detailField("💰 料金", Number(item.massage_chair_price) === -1 ? "不明" : item.massage_chair_price != null && Number(item.massage_chair_price) === 0 ? "無料" : wheelText(item.massage_chair_price, 500, "円"))}
           </div>
           ` : ""}
           </div>
