@@ -46,6 +46,42 @@
   .badge-read{background:#eee;color:#888}
 
   .payload-preview{background:#faf7f4;border-radius:10px;padding:10px 12px;font-size:12px;color:#615a53;max-height:160px;overflow-y:auto;white-space:pre-wrap;margin:8px 0}
+
+  /* 温泉地情報：バッジ・ホイール・登録済み一覧 */
+  .abadges{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}
+  .abadge{position:relative;display:inline-block;margin:0;cursor:pointer}
+  .abadge input{position:absolute;opacity:0;width:0;height:0}
+  .abadge span{display:inline-block;padding:7px 13px;border-radius:99px;background:#ece7e2;border:1.5px solid #e1d9d1;color:#5d4630;font-size:13px;font-weight:700;line-height:1.4}
+  .abadge input:checked+span{background:#875020;border-color:#875020;color:#fff}
+  .abadge.ab-gray span{background:#eceae8;color:#6d6761}
+  .abadge.ab-blue span{background:#dbeafe;border-color:#b9d6f5;color:#1d4ed8}
+  .abadge.ab-yellow span{background:#fff3c2;border-color:#f0dfa0;color:#8a6a00}
+  .abadge.ab-red span{background:#ffd6d2;border-color:#f0c9c5;color:#b3261e}
+  .abadge.ab-gray input:checked+span,.abadge.ab-blue input:checked+span,.abadge.ab-yellow input:checked+span,.abadge.ab-red input:checked+span{box-shadow:0 0 0 2.5px #875020 inset;border-color:#875020}
+  .a-note{font-size:12px;color:#807a74;margin:2px 0 0}
+  .wheel-pair{display:flex;gap:10px;align-items:center}
+  .wheel-btn{flex:1;padding:11px 8px;border:1.5px solid #e3ddd7;border-radius:10px;background:#fff;font-size:15px;font-weight:700;color:#3a2c1c;cursor:pointer}
+  .wheel-btn.is-empty{color:#a39a91;font-weight:600}
+  .wheel-btn:disabled{opacity:.45;cursor:not-allowed}
+  .wheel-overlay{position:fixed;inset:0;background:#0007;z-index:3000;display:flex;align-items:flex-end;justify-content:center}
+  .wheel-sheet{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0))}
+  .wheel-title{text-align:center;font-weight:800;margin-bottom:8px}
+  .wheel-box{position:relative;height:220px}
+  .wheel-mid{position:absolute;left:0;right:0;top:88px;height:44px;border-top:2px solid #875020;border-bottom:2px solid #875020;background:transparent;pointer-events:none}
+  .wheel-list{height:220px;overflow-y:auto;scroll-snap-type:y mandatory;padding:88px 0;box-sizing:border-box;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .wheel-list::-webkit-scrollbar{display:none}
+  .wheel-item{height:44px;line-height:44px;text-align:center;font-size:18px;font-weight:700;scroll-snap-align:center}
+  .wheel-actions{display:flex;gap:8px;margin-top:12px}
+  .wheel-actions button{flex:1;padding:12px;border-radius:10px;border:1px solid #e3ddd7;background:#f6f2ee;font-weight:700;font-size:14px;cursor:pointer}
+  .wheel-actions .wheel-ok{background:#875020;color:#fff;border-color:#875020}
+  .a-pref h2{font-size:21px;font-weight:900;margin:22px 0 12px;padding-bottom:6px;border-bottom:3px solid #875020;color:#3a2c1c}
+  .a-city{font-size:15px;font-weight:800;margin:14px 0 8px;color:#5d4630}
+  details.a-region{border:1px solid #eadfd5;border-radius:12px;background:#fffdfb;margin:10px 0;padding:0 12px}
+  details.a-region>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:13px 0;font-size:17px;font-weight:800;color:#a85a12}
+  details.a-region>summary::-webkit-details-marker{display:none}
+  details.a-region>summary::before{content:"▶";font-size:11px;color:#875020;transition:transform .2s}
+  details.a-region[open]>summary::before{transform:rotate(90deg)}
+  .a-region-count{margin-left:auto;font-size:12px;color:#918a83;font-weight:700}
   .btn-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
   button.action{padding:8px 16px;border-radius:8px;border:1px solid #ddd;background:#fff;font-size:13px;font-weight:700;cursor:pointer}
   button.approve{background:#177144;color:#fff;border-color:#177144}
@@ -131,27 +167,20 @@
   <main>
     <div class="tab-bar">
       <button type="button" class="tab-btn active" data-panel="pendingPanel">承認待ち<span id="pendingCountBadge"></span></button>
-      <button type="button" class="tab-btn" data-panel="historyPanel">更新履歴</button>
+      <button type="button" class="tab-btn" data-panel="photosPanel">📷 写真審査<span id="photosCountBadge"></span></button>
+      <button type="button" class="tab-btn" data-panel="areasPanel">温泉地追加</button>
+      <button type="button" class="tab-btn" data-panel="deletePanel">施設の削除</button>
+      <button type="button" class="tab-btn" data-panel="analyticsPanel">📊 アナリティクス</button>
+      <button type="button" class="tab-btn" data-panel="userPostsPanel">💬 ユーザー投稿<span id="userPostsCountBadge"></span></button>
       <button type="button" class="tab-btn" data-panel="reportsPanel">報告<span id="reportsCountBadge"></span></button>
       <button type="button" class="tab-btn" data-panel="feedbackPanel">ご意見・アイデア</button>
-      <button type="button" class="tab-btn" data-panel="areasPanel">温泉地追加・編集</button>
-      <button type="button" class="tab-btn" data-panel="deletePanel">施設の削除</button>
       <button type="button" class="tab-btn" data-panel="settingsPanel">サイト公開設定</button>
-<button type="button" class="tab-btn" data-panel="userPostsPanel">💬 ユーザー投稿<span id="userPostsCountBadge"></span></button>
-<button type="button" class="tab-btn" data-panel="photosPanel">📷 写真審査<span id="photosCountBadge"></span></button>
-<button type="button" class="tab-btn" data-panel="analyticsPanel">📊 アナリティクス</button>
     </div>
 
     <section id="pendingPanel" class="panel active">
       <h2>承認待ちの登録・編集・削除</h2>
       <p class="panel-desc">承認すると、実際に温泉データベースへ反映されます。</p>
       <div id="pendingList"></div>
-    </section>
-
-    <section id="historyPanel" class="panel">
-      <h2>更新履歴</h2>
-      <p class="panel-desc">承認済みの操作の履歴です（最新50件）。</p>
-      <div id="historyList"></div>
     </section>
 
     <section id="reportsPanel" class="panel">
@@ -407,7 +436,6 @@ function escapeHtml(text) {
       if (savedBtn && !savedBtn.classList.contains("active")) savedBtn.click();
     } catch (e) {}
     loadPending();
-    loadHistory();
     loadReports();
     loadFeedback();
     loadPhotos();
@@ -841,7 +869,6 @@ function escapeHtml(text) {
         .eq("id", id);
 
       loadPending();
-      loadHistory();
     } catch (error) {
       alert("承認できませんでした：" + error.message);
     }
@@ -873,35 +900,6 @@ function escapeHtml(text) {
   // ---------------------------------------------------------
   // 更新履歴
   // ---------------------------------------------------------
-
-  async function loadHistory() {
-    const { data, error } = await supabaseClient
-      .from("update_history")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(50);
-
-    const list = $("historyList");
-    if (error) {
-      list.innerHTML = `<div class="empty">読み込みに失敗しました：${escapeHtml(error.message)}</div>`;
-      return;
-    }
-    if (!data.length) {
-      list.innerHTML = `<div class="empty">まだ履歴がありません。</div>`;
-      return;
-    }
-    list.innerHTML = data
-      .map(
-        (row) => `
-        <div class="card">
-          <span class="badge ${ACTION_BADGE_CLASS[row.action] || ""}">${ACTION_LABELS[row.action] || row.action}</span>
-          <p class="meta">${formatDate(row.created_at)}</p>
-          <p>${escapeHtml(row.summary || "")}</p>
-        </div>
-      `
-      )
-      .join("");
-  }
 
   // ---------------------------------------------------------
   // 報告一覧
@@ -1304,19 +1302,83 @@ function escapeHtml(text) {
   // 以前の表記（「…など」付き）で保存されているデータも、新しい表記として扱う
   const AREA_INDICATION_ALIASES = { "慢性的な婦人系症状など": "慢性的な婦人系症状", "慢性的な呼吸器症状など": "慢性的な呼吸器症状" };
   const normalizeAreaIndications = (list) => (Array.isArray(list) ? [...new Set(list.map((v) => AREA_INDICATION_ALIASES[v] || v))] : list);
-  const AREA_COLORS = ["無色透明", "白濁", "茶褐色"];
+  const AREA_COLORS = ["無色透明", "白濁", "茶褐色", "赤褐色", "黄色・黄褐色", "緑色・緑白色", "青色・青白色", "灰色・灰白色", "黒色・黒褐色"];
   const AREA_TASTES = ["無味", "塩味", "苦味", "酸味", "甘味", "金気味（鉄の味）", "炭酸味"];
-  const AREA_SMELLS = ["無臭", "硫黄臭", "鉄臭"];
+  const AREA_SMELLS = ["無臭", "硫黄臭", "鉄臭", "塩素・カルキ臭", "石油・アブラ臭", "土臭・泥臭", "草・モール臭", "磯の香り・海藻臭", "アンモニア臭", "薬品・消毒臭"];
 
   const AREA_INPUT_STYLE = "width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px";
   const AREA_LABEL_STYLE = "display:block;font-size:13px;font-weight:700;margin:10px 0 4px";
   const AREA_SUBTITLE_STYLE = "font-size:12px;font-weight:700;color:#807a74;margin:10px 0 4px";
 
   function areaChecks(name, values) {
-    return `<div style="display:flex;flex-wrap:wrap;gap:6px 14px">${values
-      .map((v) => `<label style="font-size:13px"><input type="checkbox" name="${name}" value="${escapeHtml(v)}"> ${escapeHtml(v)}</label>`)
+    return `<div class="abadges">${values
+      .map((v) => `<label class="abadge"><input type="checkbox" name="${name}" value="${escapeHtml(v)}"><span>${escapeHtml(v)}</span></label>`)
       .join("")}</div>`;
   }
+
+  // ホイールピッカー（泉温・pH値・源泉数）
+  function wheelOptions(kind) {
+    const out = [];
+    if (kind === "temp") for (let n = 0; n <= 100; n++) out.push({ v: n, label: `${n}℃` });
+    else if (kind === "ph") for (let n = 0; n <= 140; n++) out.push({ v: n / 10, label: (n / 10).toFixed(1) });
+    else {
+      for (let n = 0; n <= 100; n++) out.push({ v: n, label: `${n}本` });
+      for (let n = 110; n <= 1000; n += 10) out.push({ v: n, label: `${n}本` });
+      for (let n = 1100; n <= 5000; n += 100) out.push({ v: n, label: `${n}本` });
+    }
+    return out;
+  }
+  function wheelLabelFor(kind, v) {
+    return kind === "temp" ? `${v}℃` : kind === "ph" ? Number(v).toFixed(Number.isInteger(v * 10) ? 1 : 2) : `${v}本`;
+  }
+  function wheelDefault(kind) { return kind === "temp" ? 40 : kind === "ph" ? 7 : 10; }
+  function wheelBtn(id, kind, title) {
+    return `<button type="button" class="wheel-btn is-empty" id="${id}Btn" data-wheel-for="${id}" data-kind="${kind}" data-title="${title}">未選択</button><input type="hidden" id="${id}">`;
+  }
+  function refreshAreaWheels() {
+    document.querySelectorAll(".wheel-btn").forEach((btn) => {
+      const inp = $(btn.dataset.wheelFor);
+      const raw = inp ? inp.value : "";
+      const has = raw !== "" && Number.isFinite(Number(raw));
+      btn.textContent = has ? wheelLabelFor(btn.dataset.kind, Number(raw)) : "選んでください";
+      btn.classList.toggle("is-empty", !has);
+      btn.disabled = !!(inp && inp.disabled);
+    });
+  }
+  function openAreaWheel(btn) {
+    const kind = btn.dataset.kind;
+    const inp = $(btn.dataset.wheelFor);
+    let opts = wheelOptions(kind);
+    const cur = inp.value !== "" ? Number(inp.value) : null;
+    if (cur !== null && Number.isFinite(cur) && !opts.some((o) => Math.abs(o.v - cur) < 1e-9)) {
+      opts.push({ v: cur, label: wheelLabelFor(kind, cur) });
+      opts.sort((p, q) => p.v - q.v);
+    }
+    const startV = cur !== null && Number.isFinite(cur) ? cur : wheelDefault(kind);
+    let idx = Math.max(0, opts.findIndex((o) => Math.abs(o.v - startV) < 1e-9));
+    const ov = document.createElement("div");
+    ov.className = "wheel-overlay";
+    ov.innerHTML = `<div class="wheel-sheet" role="dialog" aria-modal="true"><div class="wheel-title">${btn.dataset.title}</div>
+      <div class="wheel-box"><div class="wheel-mid"></div><div class="wheel-list">${opts.map((o) => `<div class="wheel-item">${escapeHtml(o.label)}</div>`).join("")}</div></div>
+      <div class="wheel-actions"><button type="button" class="wheel-clear">クリア</button><button type="button" class="wheel-cancel">キャンセル</button><button type="button" class="wheel-ok">決定</button></div></div>`;
+    document.body.appendChild(ov);
+    const list = ov.querySelector(".wheel-list");
+    list.scrollTop = idx * 44;
+    const close = () => ov.remove();
+    ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+    ov.querySelector(".wheel-cancel").onclick = close;
+    ov.querySelector(".wheel-clear").onclick = () => { inp.value = ""; refreshAreaWheels(); close(); };
+    ov.querySelector(".wheel-ok").onclick = () => {
+      const i = Math.min(opts.length - 1, Math.max(0, Math.round(list.scrollTop / 44)));
+      inp.value = String(opts[i].v);
+      refreshAreaWheels();
+      close();
+    };
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.(".wheel-btn");
+    if (b && !b.disabled) openAreaWheel(b);
+  });
 
   function buildAreaInfoFields() {
     const box = $("areaInfoFields");
@@ -1345,32 +1407,30 @@ function escapeHtml(text) {
         ${areaChecks("areaSmell", AREA_SMELLS)}
         <input id="areaSmellOther" style="${AREA_INPUT_STYLE};margin-top:6px" placeholder="その他の匂い（自由記載）">
 
-        <label style="${AREA_LABEL_STYLE}">🌡 泉温（℃）※温泉地内で幅がある場合は下限と上限、1つだけなら下限のみ入力</label>
-        <div style="display:flex;gap:8px;align-items:center">
-          <input id="areaTempMin" type="number" step="0.01" style="${AREA_INPUT_STYLE}" placeholder="下限　例：42">
-          <span>〜</span>
-          <input id="areaTempMax" type="number" step="0.01" style="${AREA_INPUT_STYLE}" placeholder="上限　例：65">
+        <label style="${AREA_LABEL_STYLE}">🌡 泉温（温泉地内で幅がある場合は下限と上限、1つだけなら下限のみ）</label>
+        <div class="wheel-pair">
+          ${wheelBtn("areaTempMin", "temp", "泉温（下限）")}<span>〜</span>${wheelBtn("areaTempMax", "temp", "泉温（上限）")}
         </div>
-        <label style="font-size:13px;display:inline-block;margin-top:6px"><input type="checkbox" id="areaTempMinUnknown"> 下限：不詳（上限だけ分かる場合は「不詳〜65℃」と表示）</label>
+        <div class="abadges"><label class="abadge"><input type="checkbox" id="areaTempMinUnknown"><span>下限：不詳</span></label></div>
+        <p class="a-note">上限だけ分かる場合は「不詳〜65℃」と表示されます。</p>
 
         <label style="${AREA_LABEL_STYLE}">🚰 pH値</label>
-        <div style="display:flex;gap:8px;align-items:center">
-          <input id="areaPhMin" type="number" step="0.01" style="${AREA_INPUT_STYLE}" placeholder="下限　例：7.5">
-          <span>〜</span>
-          <input id="areaPhMax" type="number" step="0.01" style="${AREA_INPUT_STYLE}" placeholder="上限　例：9.2">
+        <div class="wheel-pair">
+          ${wheelBtn("areaPhMin", "ph", "pH値（下限）")}<span>〜</span>${wheelBtn("areaPhMax", "ph", "pH値（上限）")}
         </div>
-        <label style="font-size:13px;display:inline-block;margin-top:6px"><input type="checkbox" id="areaPhMinUnknown"> 下限：不詳（上限だけ分かる場合は「不詳〜9.2」と表示）</label>
+        <div class="abadges"><label class="abadge"><input type="checkbox" id="areaPhMinUnknown"><span>下限：不詳</span></label></div>
+        <p class="a-note">上限だけ分かる場合は「不詳〜9.2」と表示されます。</p>
 
         <label style="${AREA_LABEL_STYLE}">♨️ 源泉数（本）</label>
-        <input id="areaSourceCount" type="number" step="1" min="0" style="${AREA_INPUT_STYLE}" placeholder="例：12">
-        <label style="font-size:13px;display:inline-block;margin-top:6px"><input type="checkbox" id="areaSourceCountUnknown"> 不詳</label>
+        <div class="wheel-pair">${wheelBtn("areaSourceCount", "count", "源泉数")}</div>
+        <div class="abadges"><label class="abadge"><input type="checkbox" id="areaSourceCountUnknown"><span>不詳</span></label></div>
 
         <label style="${AREA_LABEL_STYLE}">🚰 飲用</label>
-        <div style="display:flex;flex-wrap:wrap;gap:6px 14px">
-          <label style="font-size:13px"><input type="radio" name="areaDrinkable" value="不明" checked> 不明</label>
-          <label style="font-size:13px"><input type="radio" name="areaDrinkable" value="飲用可"> 飲用可</label>
-          <label style="font-size:13px"><input type="radio" name="areaDrinkable" value="一部飲用可"> 一部飲用可</label>
-          <label style="font-size:13px"><input type="radio" name="areaDrinkable" value="飲用不可"> 飲用不可</label>
+        <div class="abadges">
+          <label class="abadge ab-gray"><input type="radio" name="areaDrinkable" value="不明" checked><span>🤷🏻‍♀️ 不明</span></label>
+          <label class="abadge ab-blue"><input type="radio" name="areaDrinkable" value="飲用可"><span>🙆🏻‍♀️ 飲用可</span></label>
+          <label class="abadge ab-yellow"><input type="radio" name="areaDrinkable" value="一部飲用可"><span>⚠️ 一部飲用可</span></label>
+          <label class="abadge ab-red"><input type="radio" name="areaDrinkable" value="飲用不可"><span>🙅🏻‍♀️ 飲用不可</span></label>
         </div>
 
         <label style="${AREA_LABEL_STYLE}">📞 お問い合わせ先（電話番号やURLは自動でリンクになります）</label>
@@ -1408,6 +1468,7 @@ function escapeHtml(text) {
       if ($(checkId)) $(checkId).checked = false;
       if ($(inputId)) $(inputId).disabled = false;
     });
+    refreshAreaWheels();
   }
 
   function fillAreaInfoFields(area) {
@@ -1435,6 +1496,7 @@ function escapeHtml(text) {
     $("areaPhMinUnknown").checked = !!area.spring_ph_min_unknown;
     $("areaSourceCountUnknown").checked = !!area.source_count_unknown;
     AREA_UNKNOWN_PAIRS.forEach(([checkId, inputId]) => syncAreaUnknownField(checkId, inputId));
+    refreshAreaWheels();
   }
 
   function collectAreaInfoPayload() {
@@ -1481,6 +1543,7 @@ function escapeHtml(text) {
   }
 
   buildAreaInfoFields();
+  refreshAreaWheels();
 
   // 「不詳」にチェックを入れると、その数字欄は空になって入力できなくなる
   const AREA_UNKNOWN_PAIRS = [["areaTempMinUnknown", "areaTempMin"], ["areaPhMinUnknown", "areaPhMin"], ["areaSourceCountUnknown", "areaSourceCount"]];
@@ -1490,6 +1553,7 @@ function escapeHtml(text) {
     if (!box || !input) return;
     if (box.checked) input.value = "";
     input.disabled = box.checked;
+    refreshAreaWheels();
   }
   AREA_UNKNOWN_PAIRS.forEach(([checkId, inputId]) => {
     $(checkId)?.addEventListener("change", () => syncAreaUnknownField(checkId, inputId));
@@ -1605,19 +1669,43 @@ function escapeHtml(text) {
       return (a.name || "").localeCompare(b.name || "", "ja");
     });
 
-    list.innerHTML = data
-      .map(
-        (area) => `
-        <div class="card" data-id="${area.id}">
-          <h3>${escapeHtml(area.name)}</h3>
-          <p class="meta">${escapeHtml(area.prefecture || "")}${area.region ? `　${escapeHtml(area.region)}` : ""}　${escapeHtml(area.area || "")}｜施設数：${(area.facility_ids || []).length}件</p>
+    // 都道府県 → 地方区分（折りたたみ） → 市区町村 の順にまとめて表示（公開サイトの温泉地まとめと同じ形式）
+    const areaCard = (area) => `
+        <div class="card area-card" data-id="${area.id}">
+          <h3>♨️ ${escapeHtml(area.name)}</h3>
+          <p class="meta">施設数：${(area.facility_ids || []).length}件</p>
           <div class="btn-row">
             <button class="action" data-edit="${area.id}">編集する</button>
             <button class="action reject" data-delete="${area.id}">削除する</button>
           </div>
-        </div>
-      `
-      )
+        </div>`;
+    const prefs = [];
+    data.forEach((area) => {
+      const p = area.prefecture || "";
+      let pg = prefs.find((x) => x.pref === p);
+      if (!pg) { pg = { pref: p, regions: [] }; prefs.push(pg); }
+      const r = area.region || "";
+      let rg = pg.regions.find((x) => x.region === r);
+      if (!rg) { rg = { region: r, cities: [] }; pg.regions.push(rg); }
+      const c = area.area || "";
+      let cg = rg.cities.find((x) => x.city === c);
+      if (!cg) { cg = { city: c, areas: [] }; rg.cities.push(cg); }
+      cg.areas.push(area);
+    });
+    list.innerHTML = prefs
+      .map((pg) => {
+        const regionsHtml = pg.regions
+          .map((rg) => {
+            const citiesHtml = rg.cities
+              .map((cg) => `<h4 class="a-city">📍${escapeHtml(cg.city)}</h4>${cg.areas.map(areaCard).join("")}`)
+              .join("");
+            if (!rg.region) return citiesHtml;
+            const cnt = rg.cities.reduce((n, c) => n + c.areas.length, 0);
+            return `<details class="a-region"><summary>${escapeHtml(rg.region)}<span class="a-region-count">${cnt}件</span></summary><div>${citiesHtml}</div></details>`;
+          })
+          .join("");
+        return `<section class="a-pref"><h2>${escapeHtml(pg.pref)}</h2>${regionsHtml}</section>`;
+      })
       .join("");
 
     list.querySelectorAll("[data-edit]").forEach((btn) => {
