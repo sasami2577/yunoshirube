@@ -8353,6 +8353,30 @@
     refreshWheelFields();
   }
 
+  // 編集画面の「更新」を押したとき、入力済みの交通手段・混雑度も訪問投票として一緒に送る
+  async function submitVisitVoteFromEditForm(onsenId) {
+    try {
+      const tr = document.querySelector('input[name="vvTransport"]:checked');
+      if (!tr && !vv.crowd) return "";
+      if (!tr || !vv.crowd) return "※ 交通手段と混雑具合は、両方を選んだときだけ投票されます。\n\n";
+      if (!supabaseClient || !currentUser || String(onsenId).startsWith("local-")) return "";
+      const hour = $("visitVoteHour")?.value;
+      if (hour === "" || hour == null) return "※ 訪問した時間帯を選んでいないため、交通手段・混雑具合は投票されませんでした。\n\n";
+      const dup = await findVisitConflict(onsenId, localTodayStr(), hour);
+      if (dup && !window.confirm(`すでに投稿した内容があります。\n\n・${dup}\n\n交通手段・混雑具合を、今回の入力で上書きしますか？\n（キャンセルすると、交通手段・混雑具合だけ送信しません）`)) return "";
+      const { error } = await upsertVisitReport({
+        onsen_id: String(onsenId), user_id: currentUser.id, visit_date: localTodayStr(), visit_hour: Number(hour),
+        transport: tr.value, transport_other: null, crowd: vv.crowd, not_onsen: false, updated_at: new Date().toISOString()
+      });
+      if (error) throw error;
+      vv.crowd = "";
+      return "交通手段・混雑具合の投票も受け付けました。\n\n";
+    } catch (e) {
+      console.error(e);
+      return `※ 交通手段・混雑具合を投票できませんでした：${e && e.message ? e.message : "不明なエラー"}\n\n`;
+    }
+  }
+
   // ---------------------------------------------------------
   // ✨ かんたん評価（3ページのポップアップ）
   //  1: 訪問日・時間帯・交通手段  2: 温泉の状態・特徴／混雑具合  3: 評価・感想・写真
@@ -11202,7 +11226,12 @@
           item.name
         );
 
-        if (isEditing) await saveSpringVotes(targetId, springVotes);
+        let visitVoteNote = "";
+        if (isEditing) {
+          try { await ensureUser(); } catch (_) {}
+          await saveSpringVotes(targetId, springVotes);
+          visitVoteNote = await submitVisitVoteFromEditForm(targetId);
+        }
         setStatus("管理者の確認待ちです。", "ok");
         clearDraft();
         editingId = null;
@@ -11211,11 +11240,14 @@
 
         if (isEditing && location.hash !== `#detail-${targetId}`) {
           location.hash = `#detail-${targetId}`;
+        } else if (isEditing) {
+          // すでに詳細画面を開いている場合は、投票（色・匂い・交通手段・混雑度）を反映するため再表示する
+          try { await showDetail(targetId); } catch (_) {}
         }
 
         alert(
           (isEditing
-            ? `「${item.name}」の更新内容を送信しました。\n\n`
+            ? `「${item.name}」の更新内容を送信しました。\n\n${visitVoteNote}`
             : `「${item.name}」の登録内容を送信しました。\n\n`) +
           "内容を管理者が確認したあと、サイトに反映されます。しばらくお待ちください。"
         );
