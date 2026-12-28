@@ -2279,7 +2279,7 @@
       ],
       restaurant_feature: value("restaurantFeature"),
       restaurant_hours_type: radioValue("restaurantHoursType"),
-      restaurant_additional_hours: collectHoursRangeRows("restaurantAdditionalHoursRows", { withLastEntry: true }),
+      restaurant_additional_hours: collectHoursRangeRows("restaurantAdditionalHoursRows", { withLastEntry: true, withDays: true }),
       restaurant_open_time: timeValue("restaurantOpenTime"),
       restaurant_close_time: timeValue("restaurantCloseTime"),
       restaurant_last_order: timeValue("restaurantLastOrder"),
@@ -2309,9 +2309,9 @@
       rest_space_fee_type: radioValue("restSpaceFeeType"),
       rest_space_fee_amount: numberValue("restSpaceFeeAmount"),
       rest_space_hours_type: radioValue("restSpaceHoursType"),
-      rest_space_hours: collectHoursRangeRows("restSpaceHoursRows"),
-      rest_space_hours_open: (collectHoursRangeRows("restSpaceHoursRows")[0] || {}).open || null,
-      rest_space_hours_close: (collectHoursRangeRows("restSpaceHoursRows")[0] || {}).close || null,
+      rest_space_hours: collectHoursRangeRows("restSpaceHoursRows", { withDays: true }),
+      rest_space_hours_open: (collectHoursRangeRows("restSpaceHoursRows", { withDays: true })[0] || {}).open || null,
+      rest_space_hours_close: (collectHoursRangeRows("restSpaceHoursRows", { withDays: true })[0] || {}).close || null,
       rest_space_pause_start: timeValue("restSpacePauseStart"),
       rest_space_pause_end: timeValue("restSpacePauseEnd"),
       afterbath_service_status: radioValue("afterBathServiceStatus"),
@@ -2337,7 +2337,7 @@
       massage_hours_close: timeValue("massageHoursClose"),
       massage_pause_start: timeValue("massagePauseStart"),
       massage_pause_end: timeValue("massagePauseEnd"),
-      massage_additional_hours: collectHoursRangeRows("massageAdditionalHoursRows"),
+      massage_additional_hours: collectHoursRangeRows("massageAdditionalHoursRows", { withDays: true }),
       massage_chair_status: radioValue("massageChairStatus"),
       massage_chair_pause_start: timeValue("massageChairPauseStart"),
       massage_chair_pause_end: timeValue("massageChairPauseEnd"),
@@ -2389,10 +2389,10 @@
       shop_hours_type: radioValue("shopHoursType"),
       shop_hours_open: timeValue("shopHoursOpen"),
       shop_hours_close: timeValue("shopHoursClose"),
-      shop_additional_hours: collectHoursRangeRows("shopAdditionalHoursRows", { withLastEntry: true }),
+      shop_additional_hours: collectHoursRangeRows("shopAdditionalHoursRows", { withLastEntry: true, withDays: true }),
       convenience_store_status: radioValue("convenienceStoreStatus"),
       convenience_store_hours_type: radioValue("convenienceStoreHoursType"),
-      convenience_store_hours: collectHoursRangeRows("convenienceStoreHoursRows"),
+      convenience_store_hours: collectHoursRangeRows("convenienceStoreHoursRows", { withDays: true }),
       shop_payment: [
         ...checkedValues("shopPayment"),
         ...(checkedBool("shopPaymentOtherCheck")
@@ -2424,6 +2424,8 @@
       coin_laundry_status: radioValue("coinLaundryStatus"),
       beauty_salon_status: radioValue("beautySalonStatus"),
       spring_takeaway_status: radioValue("springTakeawayStatus"),
+      spring_drinking_status: radioValue("springDrinkingStatus"),
+      spring_drinking_note: radioValue("springDrinkingStatus") === "あり" ? (value("springDrinkingNote") || null) : null,
       onsen_tamago_status: radioValue("onsenTamagoStatus"),
       wifi_facility: radioValue("wifiFacility"),
       wifi_fee_minutes: numberValue("wifiFeeMinutes"),
@@ -2624,6 +2626,7 @@
     ["accommodationStatus", "accommodationDetailWrap"],
     ["massageChairStatus", "massageChairDetailWrap"],
     ["afterBathServiceStatus", "afterBathServiceWrap"],
+    ["springDrinkingStatus", "springDrinkingDetailWrap"],
     ["maleBathMural", "maleBathMuralDetailsWrap"],
     ["maleSaunaMatRental", "maleSaunaMatDetailsWrap"],
     ["femaleBathMural", "femaleBathMuralDetailsWrap"],
@@ -2837,7 +2840,7 @@
   function additionalHoursHtml(list, loLabel = "") {
     if (!Array.isArray(list)) return "";
     return list.filter((w) => w && (w.open || w.close)).map((w) =>
-      `<span class="ah-range"><span class="ah-t">${escapeHtml(ft(w.open) || "?")} 〜 ${escapeHtml(ft(w.close) || "?")}</span>${loLabel && w.lastEntry ? `<span class="ah-lo">（${escapeHtml(loLabel)}  ${escapeHtml(ft(w.lastEntry))}）</span>` : ""}</span>`
+      `<span class="ah-range">${Array.isArray(w.days) && w.days.length ? `<span class="ah-days">${[w.days.filter((d) => d !== "祝").join("・") ? `${w.days.filter((d) => d !== "祝").join("・")}曜` : "", w.days.includes("祝") ? "祝日" : ""].filter(Boolean).join("・")}</span>` : ""}<span class="ah-t">${escapeHtml(ft(w.open) || "?")} 〜 ${escapeHtml(ft(w.close) || "?")}</span>${loLabel && w.lastEntry ? `<span class="ah-lo">（${escapeHtml(loLabel)}  ${escapeHtml(ft(w.lastEntry))}）</span>` : ""}</span>`
     ).join("");
   }
   function additionalHoursText(list, loLabel = "") {
@@ -3723,7 +3726,7 @@
     );
     setValue("restaurantFeature", item.restaurant_feature);
     setRadioValue("restaurantHoursType", item.restaurant_hours_type);
-    populateHoursRangeRows("restaurantAdditionalHoursRows", item.restaurant_additional_hours, { withLastEntry: true, lastLabel: "ラストオーダー" });
+    populateHoursRangeRows("restaurantAdditionalHoursRows", item.restaurant_additional_hours, { withLastEntry: true, withDays: true, lastLabel: "ラストオーダー" });
     if (item.restaurant_hours_type === "営業時間あり") {
       $("restaurantHoursWrap")?.classList.remove("hidden");
     }
@@ -3769,7 +3772,7 @@
     if (restHoursType === "営業時間あり") {
       $("restSpaceHoursWrap")?.classList.remove("hidden");
     }
-    populateHoursRangeRows("restSpaceHoursRows", restSpaceHoursList(item));
+    populateHoursRangeRows("restSpaceHoursRows", restSpaceHoursList(item), { withDays: true });
     setTimeValue("restSpacePauseStart", item.rest_space_pause_start);
     setTimeValue("restSpacePauseEnd", item.rest_space_pause_end);
     setRadioValue("afterBathServiceStatus", item.afterbath_service_status);
@@ -3810,7 +3813,7 @@
     setTimeValue("massageHoursClose", item.massage_hours_close);
     setTimeValue("massagePauseStart", item.massage_pause_start);
     setTimeValue("massagePauseEnd", item.massage_pause_end);
-    populateHoursRangeRows("massageAdditionalHoursRows", item.massage_additional_hours);
+    populateHoursRangeRows("massageAdditionalHoursRows", item.massage_additional_hours, { withDays: true });
     setRadioValue("massageChairStatus", item.massage_chair_status);
     setTimeValue("massageChairPauseStart", item.massage_chair_pause_start);
     setTimeValue("massageChairPauseEnd", item.massage_chair_pause_end);
@@ -3869,13 +3872,13 @@
     }
     setTimeValue("shopHoursOpen", item.shop_hours_open);
     setTimeValue("shopHoursClose", item.shop_hours_close);
-    populateHoursRangeRows("shopAdditionalHoursRows", item.shop_additional_hours, { withLastEntry: true, lastLabel: "ラストオーダー" });
+    populateHoursRangeRows("shopAdditionalHoursRows", item.shop_additional_hours, { withLastEntry: true, withDays: true, lastLabel: "ラストオーダー" });
     setRadioValue("convenienceStoreStatus", item.convenience_store_status);
     setRadioValue("convenienceStoreHoursType", item.convenience_store_hours_type);
     if (item.convenience_store_hours_type === "営業時間あり") {
       $("convenienceStoreHoursWrap")?.classList.remove("hidden");
     }
-    populateHoursRangeRows("convenienceStoreHoursRows", item.convenience_store_hours);
+    populateHoursRangeRows("convenienceStoreHoursRows", item.convenience_store_hours, { withDays: true });
     setCheckboxGroup(
       "shopPayment",
       ["現金", "クレジットカード", "電子マネー", "QRコード決済", "リストバンド決済"],
@@ -3906,6 +3909,8 @@
     setRadioValue("coinLaundryStatus", item.coin_laundry_status);
     setRadioValue("beautySalonStatus", item.beauty_salon_status);
     setRadioValue("springTakeawayStatus", item.spring_takeaway_status);
+    setRadioValue("springDrinkingStatus", item.spring_drinking_status);
+    setValue("springDrinkingNote", item.spring_drinking_note);
     setRadioValue("onsenTamagoStatus", item.onsen_tamago_status);
     setRadioValue("wifiFacility", item.wifi_facility);
     if (item.wifi_facility === "有料") {
@@ -4193,7 +4198,7 @@
     "source_temperature", "spring_analysis", "spring_analysis_date", "spring_circulation", 
     "spring_color", "spring_dilution", "spring_disinfection", "spring_heating", 
     "spring_info_check_date", "spring_info_source", "spring_open_year", "spring_open_year_note", 
-    "spring_ph", "spring_smell", "spring_source_name", "spring_takeaway_status", 
+    "spring_ph", "spring_smell", "spring_source_name", "spring_takeaway_status", "spring_drinking_status", "spring_drinking_note", 
     "spring_temperature", "spring_osmotic", "spring_texture", "spring_types", "spring_usage_note", 
     "sun_shade_female", "sun_shade_male", "tissue_female", "tissue_male", "toilet_accessible", 
     "toilet_baby_chair_in_toilet", "toilet_barrier_free_note", "toilet_diaper_table", 
@@ -7601,6 +7606,8 @@
             ${detailField("🧺 コインランドリー", item.coin_laundry_status)}
             ${detailField("💇‍♀️ 美容院・理容室", item.beauty_salon_status)}
             ${detailField("🚰 源泉持ち帰り", item.spring_takeaway_status)}
+            ${detailField("🚰 飲泉コーナー", item.spring_drinking_status)}
+            ${item.spring_drinking_status === "あり" && item.spring_drinking_note ? detailField("📝 泉質の特徴など", item.spring_drinking_note) : ""}
             ${detailField("🥚 温泉たまご", item.onsen_tamago_status)}
             ${detailRow("🛜 Wi-Fi", `<span class="fee-val">${miscChip("fee", item.wifi_facility)}${item.wifi_facility === "有料" && miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price) ? `<span class="fee-txt">${miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price)}</span>` : ""}</span>`, "pay-row")}
             ${detailRow("🔌 充電スポット", `<span class="fee-val">${miscChip("fee", item.charging_spot)}${item.charging_spot === "有料" && miscFeeText(item.charging_fee_minutes, item.charging_fee_price) ? `<span class="fee-txt">${miscFeeText(item.charging_fee_minutes, item.charging_fee_price)}</span>` : ""}</span>`, "pay-row")}
@@ -11619,7 +11626,7 @@
     $("femaleAddRental")?.addEventListener("click", () => addRentalRow("femaleRentalRows"));
     $("addBathFee")?.addEventListener("click", () => addFeeRow("bathFeeRows"));
     $("addRestaurantAdditionalHours")?.addEventListener("click", () =>
-      addHoursRangeRow("restaurantAdditionalHoursRows", "", "", { withLastEntry: true, lastLabel: "ラストオーダー" })
+      addHoursRangeRow("restaurantAdditionalHoursRows", "", "", { withLastEntry: true, withDays: true, lastLabel: "ラストオーダー" })
     );
     $("restaurantAdditionalHoursRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");
@@ -11650,26 +11657,26 @@
       if (!button) return;
       button.closest(".hours-range-row")?.remove();
     });
-    $("addShopAdditionalHours")?.addEventListener("click", () => addHoursRangeRow("shopAdditionalHoursRows", "", "", { withLastEntry: true, lastLabel: "ラストオーダー" }));
+    $("addShopAdditionalHours")?.addEventListener("click", () => addHoursRangeRow("shopAdditionalHoursRows", "", "", { withLastEntry: true, withDays: true, lastLabel: "ラストオーダー" }));
     $("shopAdditionalHoursRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");
       if (!button) return;
       button.closest(".hours-range-row")?.remove();
     });
-    $("addRestSpaceHours")?.addEventListener("click", () => addHoursRangeRow("restSpaceHoursRows"));
+    $("addRestSpaceHours")?.addEventListener("click", () => addHoursRangeRow("restSpaceHoursRows", "", "", { withDays: true }));
     $("restSpaceHoursRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");
       if (!button) return;
       button.closest(".hours-range-row")?.remove();
     });
-    $("addConvenienceStoreHours")?.addEventListener("click", () => addHoursRangeRow("convenienceStoreHoursRows"));
+    $("addConvenienceStoreHours")?.addEventListener("click", () => addHoursRangeRow("convenienceStoreHoursRows", "", "", { withDays: true }));
     $("convenienceStoreHoursRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");
       if (!button) return;
       button.closest(".hours-range-row")?.remove();
     });
     $("addMassageAdditionalHours")?.addEventListener("click", () =>
-      addHoursRangeRow("massageAdditionalHoursRows")
+      addHoursRangeRow("massageAdditionalHoursRows", "", "", { withDays: true })
     );
     $("massageAdditionalHoursRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");

@@ -1400,3 +1400,6 @@ details.filter-region .closed-badges{margin-top:4px}
 /* Ver.1.85 マッサージチェア：時間・料金の「不明／制限なし／無料」 */
 .chair-sp{margin-top:6px}
 .date-wheel-btn.chair-sp-off{opacity:.45}
+
+/* Ver.1.87 追加の営業時間の曜日表示 */
+.ah-days{display:block;white-space:nowrap;font-size:.8em;font-weight:700;color:#8a5a2b}
