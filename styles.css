@@ -1414,3 +1414,12 @@ details.filter-region .closed-badges{margin-top:4px}
 
 .drink-ul{background:linear-gradient(transparent 55%,#a9dcf5 55%);padding:0 2px}
 .drink-box .dir-label{white-space:nowrap;flex:none;max-width:none}.drink-ul{white-space:nowrap}
+
+.daytrips-open-button{display:block;width:100%;background:#fff0f0;color:#c2413b;border:1px solid #f5c6c2;font-weight:700;font-size:0.9375rem;padding:14px;border-radius:14px;margin-bottom:12px;text-align:center}
+/* 別ページ（温泉地まとめ・日帰り温泉まとめ）の表示中は、一覧用のボタンを隠す */
+body:has(#areasView:not(.hidden)) #openFilterButton,
+body:has(#areasView:not(.hidden)) #openAreasButton,
+body:has(#areasView:not(.hidden)) #openDayTripsButton,
+body:has(#dayTripsView:not(.hidden)) #openFilterButton,
+body:has(#dayTripsView:not(.hidden)) #openAreasButton,
+body:has(#dayTripsView:not(.hidden)) #openDayTripsButton{display:none}

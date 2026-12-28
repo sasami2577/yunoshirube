@@ -8970,6 +8970,8 @@
     $("siteHeader")?.classList.add("hidden");
     $("heroSection")?.classList.add("hidden");
     $("homeScrollToTopButton")?.classList.add("hidden");
+    $("areasView")?.classList.add("hidden");
+    $("dayTripsView")?.classList.add("hidden");
     detailView.classList.remove("hidden");
     detailView.innerHTML = `<div class="detail-empty">読み込んでいます…</div>`;
     window.scrollTo(0, 0);
@@ -9439,7 +9441,7 @@
   }
   function updateAreaStickyBar() {
     const bar = areaStickyBarEl();
-    const view = $("areasView");
+    const view = [$("areasView"), $("dayTripsView")].find((v) => v && !v.classList.contains("hidden")) || $("areasView");
     if (!view || view.classList.contains("hidden")) { bar.classList.add("hidden"); areaStickyTarget = null; return; }
     const barH = 44;
     let target = null;
@@ -9454,7 +9456,7 @@
     bar.textContent = `▼ ${target.dataset.label || ""}`;
     bar.classList.remove("hidden");
   }
-  window.addEventListener("scroll", () => { if (areaStickyTarget || $("areasView")?.classList.contains("hidden") === false) updateAreaStickyBar(); }, { passive: true });
+  window.addEventListener("scroll", () => { if (areaStickyTarget || ($("areasView")?.classList.contains("hidden") === false || $("dayTripsView")?.classList.contains("hidden") === false)) updateAreaStickyBar(); }, { passive: true });
   window.addEventListener("hashchange", () => setTimeout(updateAreaStickyBar, 0));
 
   let areasPageData = [];
@@ -9473,6 +9475,7 @@
     $("heroSection")?.classList.add("hidden");
     $("homeScrollToTopButton")?.classList.add("hidden");
     $("detailView")?.classList.add("hidden");
+    $("dayTripsView")?.classList.add("hidden");
     areasView.classList.remove("hidden");
     areasView.innerHTML = `<div class="detail-empty">読み込んでいます…</div>`;
     window.scrollTo(0, 0);
@@ -9542,6 +9545,102 @@
       $("areasBack")?.addEventListener("click", () => {
         location.hash = "";
       });
+    }
+  }
+
+
+  // ---------------------------------------------------------
+  // 各地の日帰り温泉まとめ（管理者が登録した日帰り温泉を、都道府県 → 地方区分 → 市区町村でまとめて表示）
+  // ---------------------------------------------------------
+  async function showDayTripsPage() {
+    const view = $("dayTripsView");
+    if (!view) return;
+    if (mapFullscreenActive) setMapFullscreen(false);
+    $("listView")?.classList.add("hidden");
+    $("mapSection")?.classList.add("hidden");
+    $("siteHeader")?.classList.add("hidden");
+    $("heroSection")?.classList.add("hidden");
+    $("homeScrollToTopButton")?.classList.add("hidden");
+    $("detailView")?.classList.add("hidden");
+    $("areasView")?.classList.add("hidden");
+    $("myPageListView")?.classList.add("hidden");
+    view.classList.remove("hidden");
+    view.innerHTML = `<div class="detail-empty">読み込んでいます…</div>`;
+    window.scrollTo(0, 0);
+    const back = () => { location.hash = ""; };
+    const toolbar = `<div class="detail-toolbar"><button type="button" id="dayTripsBack" class="detail-back">← 一覧に戻る</button></div>`;
+    if (!supabaseClient) {
+      view.innerHTML = toolbar + `<div class="detail-empty">この機能はSupabase未設定のため利用できません。</div>`;
+      $("dayTripsBack")?.addEventListener("click", back);
+      return;
+    }
+    try {
+      const { data: rows, error } = await supabaseClient.from("day_trip_spots").select("*");
+      if (error) throw error;
+      const facilityById = {};
+      (window.__onsenData || []).forEach((f) => { facilityById[f.id] = f; });
+      const spots = (rows || [])
+        .map((r) => ({ ...r, facility: facilityById[r.facility_id] }))
+        .filter((r) => r.facility);
+
+      const prefMap = {}, regionOrderMap = {};
+      spots.forEach((s) => {
+        const pref = s.prefecture || "", region = s.region || "", city = s.area || "";
+        ((prefMap[pref] ||= {})[region] ||= {})[city] ||= [];
+        prefMap[pref][region][city].push(s);
+        const key = `${pref}__${region}`, order = Number(s.region_order) || 0;
+        if (!(key in regionOrderMap) || order < regionOrderMap[key]) regionOrderMap[key] = order;
+      });
+      const prefectures = Object.keys(prefMap).sort((x, y) => PREFECTURE_ORDER.indexOf(x) - PREFECTURE_ORDER.indexOf(y));
+      const body = prefectures.map((pref) => {
+        const regions = Object.keys(prefMap[pref]).sort((x, y) => {
+          const d = regionOrderMap[`${pref}__${x}`] - regionOrderMap[`${pref}__${y}`];
+          return d !== 0 ? d : x.localeCompare(y, "ja");
+        });
+        const cityOrder = window.MUNICIPALITIES_BY_PREFECTURE?.[pref] || [];
+        const regionsHtml = regions.map((region) => {
+          const cityMap = prefMap[pref][region];
+          const cities = Object.keys(cityMap).sort((x, y) => {
+            const xi = cityOrder.indexOf(x), yi = cityOrder.indexOf(y);
+            if (xi === -1 && yi === -1) return x.localeCompare(y, "ja");
+            if (xi === -1) return 1;
+            if (yi === -1) return -1;
+            return xi - yi;
+          });
+          const citiesHtml = cities.map((city) => `
+            <h4 class="onsen-city-heading">📍${escapeHtml(city)}</h4>
+            ${[...cityMap[city]]
+              .sort((x, y) => (x.facility.name || "").localeCompare(y.facility.name || "", "ja"))
+              .map((s) => renderAreaFacilityCard(s.facility))
+              .join("")}`).join("");
+          if (!region) return citiesHtml;
+          const count = cities.reduce((n, c) => n + cityMap[c].length, 0);
+          return `
+            <details class="onsen-region-fold" data-label="${escapeHtml(pref)} ${escapeHtml(region)}">
+              <summary class="onsen-region-heading">${escapeHtml(region)}<span class="onsen-region-count">${count}件</span></summary>
+              <div class="onsen-region-body">${citiesHtml}</div>
+            </details>`;
+        }).join("");
+        return `<section class="onsen-pref-group"><h2 class="onsen-pref-heading">${escapeHtml(pref)}</h2>${regionsHtml}</section>`;
+      }).join("") || `<p class="detail-empty">まだ日帰り温泉が登録されていません。</p>`;
+
+      view.innerHTML = `${toolbar}<div class="areas-page-body"><h1>♨️ 各地の日帰り温泉まとめ</h1><div id="dayTripsContent">${body}</div></div>`;
+      $("dayTripsBack")?.addEventListener("click", back);
+      const content = $("dayTripsContent");
+      content.querySelectorAll("details.onsen-region-fold").forEach((d) => {
+        d.addEventListener("toggle", () => {
+          if (d.open) d.dataset.openScrollY = String(Math.round(window.scrollY || document.documentElement.scrollTop || 0));
+          updateAreaStickyBar();
+        });
+      });
+      content.querySelectorAll(".area-facility-detail-btn").forEach((btn) => {
+        btn.addEventListener("click", () => { location.hash = `#detail-${btn.dataset.id}`; });
+      });
+      updateAreaStickyBar();
+    } catch (error) {
+      console.error(error);
+      view.innerHTML = toolbar + `<div class="detail-empty">読み込みに失敗しました。</div>`;
+      $("dayTripsBack")?.addEventListener("click", back);
     }
   }
 
@@ -9907,6 +10006,7 @@
     $("homeScrollToTopButton")?.classList.add("hidden");
     $("detailView")?.classList.add("hidden");
     $("areasView")?.classList.add("hidden");
+    $("dayTripsView")?.classList.add("hidden");
     myPageView.classList.remove("hidden");
     window.scrollTo(0, 0);
 
@@ -9986,6 +10086,7 @@
     detailView.classList.add("hidden");
     detailView.innerHTML = "";
     $("areasView")?.classList.add("hidden");
+    $("dayTripsView")?.classList.add("hidden");
     $("myPageListView")?.classList.add("hidden");
     listView.classList.remove("hidden");
     $("mapSection")?.classList.remove("hidden");
@@ -10809,6 +10910,8 @@
     } else if (location.hash === "#areas") {
       trackPageView("areas");
       showAreasPage();
+    } else if (location.hash === "#daytrips") {
+      showDayTripsPage();
     } else if (location.hash === "#mypage-interested") {
       trackPageView("mypage_interested");
       showMyPageList("interested");
@@ -12245,6 +12348,9 @@
       }
     });
 
+    $("openDayTripsButton")?.addEventListener("click", () => {
+      location.hash = "#daytrips";
+    });
     $("openAreasButton")?.addEventListener("click", () => {
       location.hash = "#areas";
     });
