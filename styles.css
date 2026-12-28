@@ -1403,3 +1403,7 @@ details.filter-region .closed-badges{margin-top:4px}
 
 /* Ver.1.87 追加の営業時間の曜日表示 */
 .ah-days{display:block;white-space:nowrap;font-size:.8em;font-weight:700;color:#8a5a2b}
+
+.drink-note-block{display:block!important}
+.drink-note-block .dir-label{margin-bottom:2px}
+.drink-note-block .detail-note{margin:2px 0 0;white-space:pre-wrap}

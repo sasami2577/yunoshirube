@@ -927,7 +927,8 @@
     return html;
   }
 
-  const HOURS_ROW_DAY_OPTIONS = ["日", "月", "火", "水", "木", "金", "土", "祝"];
+  const HOURS_ROW_DAY_OPTIONS = ["月", "火", "水", "木", "金", "土", "日", "祝"];
+  const sortDays = (days) => (Array.isArray(days) ? [...days].sort((x, y) => HOURS_ROW_DAY_OPTIONS.indexOf(x) - HOURS_ROW_DAY_OPTIONS.indexOf(y)) : days);
 
   function addHoursRangeRow(
     containerId,
@@ -2840,7 +2841,7 @@
   function additionalHoursHtml(list, loLabel = "") {
     if (!Array.isArray(list)) return "";
     return list.filter((w) => w && (w.open || w.close)).map((w) =>
-      `<span class="ah-range">${Array.isArray(w.days) && w.days.length ? `<span class="ah-days">${[w.days.filter((d) => d !== "祝").join("・") ? `${w.days.filter((d) => d !== "祝").join("・")}曜` : "", w.days.includes("祝") ? "祝日" : ""].filter(Boolean).join("・")}</span>` : ""}<span class="ah-t">${escapeHtml(ft(w.open) || "?")} 〜 ${escapeHtml(ft(w.close) || "?")}</span>${loLabel && w.lastEntry ? `<span class="ah-lo">（${escapeHtml(loLabel)}  ${escapeHtml(ft(w.lastEntry))}）</span>` : ""}</span>`
+      `<span class="ah-range">${Array.isArray(w.days) && w.days.length ? `<span class="ah-days">${[sortDays(w.days).filter((d) => d !== "祝").join("・") ? `${sortDays(w.days).filter((d) => d !== "祝").join("・")}曜` : "", w.days.includes("祝") ? "祝日" : ""].filter(Boolean).join("・")}</span>` : ""}<span class="ah-t">${escapeHtml(ft(w.open) || "?")} 〜 ${escapeHtml(ft(w.close) || "?")}</span>${loLabel && w.lastEntry ? `<span class="ah-lo">（${escapeHtml(loLabel)}  ${escapeHtml(ft(w.lastEntry))}）</span>` : ""}</span>`
     ).join("");
   }
   function additionalHoursText(list, loLabel = "") {
@@ -6380,7 +6381,7 @@
             // 曜日は後ろの（日曜）ではなく、時間の前に「日曜日　」の形で付ける
             const daysSuffix = (days) =>
               Array.isArray(days) && days.length
-                ? `${days.map((d) => (d === "祝" ? "祝日" : `${d}曜日`)).join("・")}　`
+                ? `${sortDays(days).map((d) => (d === "祝" ? "祝日" : `${d}曜日`)).join("・")}　`
                 : "";
             const lastEntrySuffix = (t) => (t ? `（最終受付${escapeHtml(ft(t))}）` : "");
 
@@ -7607,7 +7608,7 @@
             ${detailField("💇‍♀️ 美容院・理容室", item.beauty_salon_status)}
             ${detailField("🚰 源泉持ち帰り", item.spring_takeaway_status)}
             ${detailField("🚰 飲泉コーナー", item.spring_drinking_status)}
-            ${item.spring_drinking_status === "あり" && item.spring_drinking_note ? detailField("📝 泉質の特徴など", item.spring_drinking_note) : ""}
+            ${item.spring_drinking_status === "あり" && item.spring_drinking_note ? `<div class="detail-item drink-note-block"><div class="dir-label">📝 泉質の特徴など</div><p class="detail-note">${escapeHtml(item.spring_drinking_note)}</p></div>` : ""}
             ${detailField("🥚 温泉たまご", item.onsen_tamago_status)}
             ${detailRow("🛜 Wi-Fi", `<span class="fee-val">${miscChip("fee", item.wifi_facility)}${item.wifi_facility === "有料" && miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price) ? `<span class="fee-txt">${miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price)}</span>` : ""}</span>`, "pay-row")}
             ${detailRow("🔌 充電スポット", `<span class="fee-val">${miscChip("fee", item.charging_spot)}${item.charging_spot === "有料" && miscFeeText(item.charging_fee_minutes, item.charging_fee_price) ? `<span class="fee-txt">${miscFeeText(item.charging_fee_minutes, item.charging_fee_price)}</span>` : ""}</span>`, "pay-row")}
