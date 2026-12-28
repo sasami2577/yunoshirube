@@ -1441,6 +1441,7 @@
     if (!shoeboxSeparate) mirrorShoebox(); // 靴箱が男女共通のときは、男性側の内容を女性側へ反映してから集める
     return {
       name: value("name"),
+      name_kana: value("nameKana") || null,
       prefecture: value("prefecture"),
       area: value("area") === "その他" ? value("areaOther") : value("area"),
       address: value("address"),
@@ -2894,6 +2895,7 @@
 
   function populateForm(item) {
     setValue("name", item.name);
+    setValue("nameKana", item.name_kana);
     setValue("prefecture", item.prefecture);
     populateAreaOptions(item.prefecture, item.area);
 
@@ -4069,6 +4071,15 @@
   // Supabaseの現行スキーマに実在する列だけを一覧化しておき、
   // 過去バージョンのローカルデータ等に含まれる廃止済みの項目名を
   // 送信時に自動で取り除けるようにする。
+  // あいうえお順の並べ替え用：よみがな（name_kana）があればそれを、なければ名前を使う。カタカナはひらがなに揃える
+  function kanaSortKey(o) {
+    const t = String((o && (o.name_kana || o.name)) || "").trim();
+    return t.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s　・]/g, "");
+  }
+  function compareKana(x, y) {
+    return kanaSortKey(x).localeCompare(kanaSortKey(y), "ja");
+  }
+
   const KNOWN_COLUMNS = new Set([
     "private_bath_fees", "private_bath_duration", "private_bath_count", "private_bath_capacity_status", "private_bath_capacity",
     "private_bath_types", "private_bath_shower_type", "private_bath_faucet", "private_bath_trash", "private_bath_handrail",
@@ -4132,7 +4143,7 @@
     "massage_chair_count", "massage_chair_minutes", "massage_chair_price", "massage_chair_status", 
     "massage_hours_close", "massage_hours_open", "massage_hours_type", "massage_additional_hours", "massage_menu_fees", 
     "massage_note", "massage_status", "massage_types", "membership_card", "motorcycle_parking", 
-    "my_impression", "name", "nearest_station", "note", "notice_info", "onsen_tamago_status", 
+    "my_impression", "name", "name_kana", "nearest_station", "note", "notice_info", "onsen_tamago_status", 
     "open_time", "other_facility_note", "other_fees", "outdoor_facility_status", "outdoor_female", 
     "outdoor_indoor_note_female", "outdoor_indoor_note_male", "outdoor_location_female", 
     "outdoor_location_male", "outdoor_male", "parking_accessible", "parking_capacity", 
@@ -9512,7 +9523,7 @@
           facilities: (area.facility_ids || [])
             .map((id) => facilityById[id])
             .filter(Boolean)
-            .sort((x, y) => areaFacilityTypeRank(x.business_type) - areaFacilityTypeRank(y.business_type))
+            .sort((x, y) => areaFacilityTypeRank(x.business_type) - areaFacilityTypeRank(y.business_type) || compareKana(x, y))
         }))
         .filter((area) => area.facilities.length);
 
@@ -9610,7 +9621,7 @@
           const citiesHtml = cities.map((city) => `
             <h4 class="onsen-city-heading">📍${escapeHtml(city)}</h4>
             ${[...cityMap[city]]
-              .sort((x, y) => (x.facility.name || "").localeCompare(y.facility.name || "", "ja"))
+              .sort((x, y) => compareKana(x.facility, y.facility))
               .map((s) => renderAreaFacilityCard(s.facility))
               .join("")}`).join("");
           if (!region) return citiesHtml;
@@ -9715,9 +9726,7 @@
 
               const citiesHtml = cities
                 .map((city) => {
-                  const areasInCity = [...cityMap[city]].sort((a, b) =>
-                    (a.name || "").localeCompare(b.name || "", "ja")
-                  );
+                  const areasInCity = [...cityMap[city]].sort(compareKana);
                   return `
                     <h4 class="onsen-city-heading">📍${escapeHtml(city)}</h4>
                     ${areasInCity

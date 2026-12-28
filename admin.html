@@ -252,6 +252,7 @@
       <div class="card">
         <h3 id="areaFormTitle">新しい温泉地を追加</h3>
         <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">温泉地名</label>
+        <input id="areaNameKana" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px;margin-bottom:6px" placeholder="よみがな（ひらがな・並び順用）例：たまつくりおんせん">
         <input id="areaName" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px" placeholder="例：玉造温泉">
         <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">都道府県</label>
         <select id="areaPrefecture" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px">
@@ -1591,6 +1592,7 @@ function escapeHtml(text) {
     selectedAreaFacilityIds = [];
     $("areaFormTitle").textContent = "新しい温泉地を追加";
     $("areaName").value = "";
+    $("areaNameKana").value = "";
     $("areaPrefecture").value = "";
     $("areaRegion").value = "";
     $("areaRegionOrder").value = "1";
@@ -1617,6 +1619,7 @@ function escapeHtml(text) {
     const payload = {
       ...areaInfo,
       name,
+      name_kana: $("areaNameKana").value.trim() || null,
       prefecture: $("areaPrefecture").value.trim() || null,
       region: $("areaRegion").value.trim() || null,
       region_order: Number($("areaRegionOrder").value) || 1,
@@ -1743,6 +1746,7 @@ function escapeHtml(text) {
         selectedAreaFacilityIds = [...(area.facility_ids || [])];
         $("areaFormTitle").textContent = "温泉地を編集";
         $("areaName").value = area.name || "";
+        $("areaNameKana").value = area.name_kana || "";
         $("areaPrefecture").value = area.prefecture || "";
         $("areaRegion").value = area.region || "";
         $("areaRegionOrder").value = Math.min(10, Math.max(1, Number(area.region_order) || 1));
