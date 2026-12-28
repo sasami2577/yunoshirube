@@ -2789,7 +2789,7 @@
     swim: { "遊泳可能": ["c-blue", "🙆🏻‍♀️ 遊泳可能"], "遊泳禁止（リハビリ・歩行用）": ["c-red", "🙅🏻‍♀️ 遊泳禁止（リハビリ・歩行用）"] },
     use: { "可能": ["c-blue", "🙆🏻‍♀️ 可能"], "禁止": ["c-red", "🙅🏻‍♀️ 禁止"] },
     rental: { "貸し出しあり": ["c-blue", "🙆🏻‍♀️ 貸し出しあり"], "持ち込みのみ": ["c-red", "🙅🏻‍♀️ 持ち込みのみ"] },
-    fee: { "無料": ["c-blue", "無料"], "有料": ["c-yellow", "有料"], "なし": ["c-red", "なし"] }
+    fee: { "無料": ["c-blue", "無料"], "有料": ["c-yellow", "有料"], "なし": ["c-red", "🙅🏻‍♀️ なし"] }
   };
   function miscChip(kind, v) {
     const m = MISC_CHIPS[kind][v];
@@ -7607,8 +7607,9 @@
             ${detailField("🧺 コインランドリー", item.coin_laundry_status)}
             ${detailField("💇‍♀️ 美容院・理容室", item.beauty_salon_status)}
             ${detailField("🚰 源泉持ち帰り", item.spring_takeaway_status)}
-            ${detailField("🚰 飲泉コーナー", item.spring_drinking_status)}
-            ${item.spring_drinking_status === "あり" && item.spring_drinking_note ? `<div class="detail-item drink-note-block"><div class="dir-label">📝 泉質の特徴など</div><p class="detail-note">${escapeHtml(item.spring_drinking_note)}</p></div>` : ""}
+            ${item.spring_drinking_status === "あり" && item.spring_drinking_note
+              ? `<div class="drink-box">${detailField("🚰 飲泉コーナー", item.spring_drinking_status)}<div class="usage-detail-row detail-info-row"><span class="dir-label">📝 泉質の特徴など</span></div><p class="detail-note drink-note-text">${escapeHtml(item.spring_drinking_note)}</p></div>`
+              : detailField("🚰 飲泉コーナー", item.spring_drinking_status)}
             ${detailField("🥚 温泉たまご", item.onsen_tamago_status)}
             ${detailRow("🛜 Wi-Fi", `<span class="fee-val">${miscChip("fee", item.wifi_facility)}${item.wifi_facility === "有料" && miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price) ? `<span class="fee-txt">${miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price)}</span>` : ""}</span>`, "pay-row")}
             ${detailRow("🔌 充電スポット", `<span class="fee-val">${miscChip("fee", item.charging_spot)}${item.charging_spot === "有料" && miscFeeText(item.charging_fee_minutes, item.charging_fee_price) ? `<span class="fee-txt">${miscFeeText(item.charging_fee_minutes, item.charging_fee_price)}</span>` : ""}</span>`, "pay-row")}
@@ -8997,6 +8998,21 @@
     });
     decorateTriValues(detailView);
     mergeCommonGender(detailView);
+    // 家族・貸切風呂タブは、その施設に家族風呂・貸切風呂がある場合だけ表示する
+    {
+      const shapes = [...(Array.isArray(item.bath_shape_male) ? item.bath_shape_male : []), ...(Array.isArray(item.bath_shape_female) ? item.bath_shape_female : [])];
+      const hasPrivate =
+        shapes.includes("家族風呂") || shapes.includes("貸切風呂") ||
+        (item.private_bath_count != null && item.private_bath_count !== "" && item.private_bath_count !== "不明") ||
+        (Array.isArray(item.private_bath_fees) && item.private_bath_fees.length > 0) ||
+        (Array.isArray(item.private_bath_types) && item.private_bath_types.some((t) => t && (t.name || t.shape || t.mural))) ||
+        item.private_bath_capacity != null || Boolean(item.private_bath_note);
+      if (!hasPrivate) {
+        detailView.querySelector('#detailTabBar [data-tab-target="private"]')?.remove();
+        detailView.querySelector('.detail-section[data-tab="private"]')?.remove();
+        detailView.querySelectorAll('[data-jump-tab="private"]').forEach((b) => (b.closest(".detail-jump") || b).remove());
+      }
+    }
     loadOnsenReviews(item.id);
     loadDetailHeroPhoto(item.id);
     hydrateSpringVotes(item);

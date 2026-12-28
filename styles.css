@@ -1407,3 +1407,7 @@ details.filter-region .closed-badges{margin-top:4px}
 .drink-note-block{display:block!important}
 .drink-note-block .dir-label{margin-bottom:2px}
 .drink-note-block .detail-note{margin:2px 0 0;white-space:pre-wrap}
+
+.drink-box{border:2px solid #9ed3f2;background:#eef8ff;border-radius:14px;padding:4px 12px 10px;margin:8px 0}
+.drink-box .detail-item,.drink-box .detail-info-row{border-bottom:0!important}
+.drink-box .drink-note-text{margin:0 0 0 4px;white-space:pre-wrap}
