@@ -7608,7 +7608,7 @@
             ${detailField("💇‍♀️ 美容院・理容室", item.beauty_salon_status)}
             ${detailField("🚰 源泉持ち帰り", item.spring_takeaway_status)}
             ${item.spring_drinking_status === "あり" && item.spring_drinking_note
-              ? `<div class="drink-box">${detailField("🚰 飲泉コーナー", item.spring_drinking_status)}<div class="usage-detail-row detail-info-row"><span class="dir-label">📝 泉質の特徴など</span></div><p class="detail-note drink-note-text">${escapeHtml(item.spring_drinking_note)}</p></div>`
+              ? `<div class="drink-box">${detailField("🚰 飲泉コーナー", item.spring_drinking_status)}<div class="usage-detail-row detail-info-row"><span class="dir-label"><span class="drink-ul">📝 泉質の特徴など</span></span></div><p class="detail-note drink-note-text">${escapeHtml(item.spring_drinking_note)}</p></div>`
               : detailField("🚰 飲泉コーナー", item.spring_drinking_status)}
             ${detailField("🥚 温泉たまご", item.onsen_tamago_status)}
             ${detailRow("🛜 Wi-Fi", `<span class="fee-val">${miscChip("fee", item.wifi_facility)}${item.wifi_facility === "有料" && miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price) ? `<span class="fee-txt">${miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price)}</span>` : ""}</span>`, "pay-row")}
