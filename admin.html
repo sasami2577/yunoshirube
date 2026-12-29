@@ -221,7 +221,7 @@
 
     <section id="dayTripsPanel" class="panel">
       <h2>日帰り温泉追加・編集</h2>
-      <p class="panel-desc">公開サイトの「各地の日帰り温泉まとめ」に表示する日帰り温泉を登録します。施設を検索して選び、地域を指定してください（複数の施設を同じ地域にまとめて登録できます）。</p>
+      <p class="panel-desc">公開サイトの「各地の日帰り温泉まとめ」に表示する日帰り温泉を登録します。施設を検索して選び、都道府県と地方区分を指定してください（市区町村は、施設に登録済みのものが自動で使われます。複数の施設を同じ地域にまとめて登録できます）。</p>
       <div class="card">
         <h3 id="dtFormTitle">新しく日帰り温泉を追加</h3>
         <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">施設名（検索して追加）</label>
@@ -234,8 +234,6 @@
         <input id="dtRegion" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px" placeholder="例：東部地方">
         <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">地方区分の並び順（数字が小さいほど先に表示）</label>
         <select id="dtRegionOrder" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
-        <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">市区町村</label>
-        <select id="dtCity" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px"><option value="">先に都道府県を選択してください</option></select>
         <div class="btn-row">
           <button class="action resolve" id="dtSaveButton" type="button">保存する</button>
           <button class="action" id="dtCancelEditButton" type="button" style="display:none">編集をやめる</button>
@@ -1782,14 +1780,10 @@ function escapeHtml(text) {
     $("dtPrefecture").innerHTML =
       `<option value="">選択してください</option>` + prefs.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
   })();
-  function dtPopulateCities(pref, selected) {
-    const sel = $("dtCity");
-    const cities = getCitiesForPrefecture(pref);
-    if (!pref || !cities.length) { sel.innerHTML = `<option value="">先に都道府県を選択してください</option>`; return; }
-    sel.innerHTML = `<option value="">選択してください</option>` + cities.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-    if (selected && cities.includes(selected)) sel.value = selected;
+  function dtFacilityCity(id) {
+    const f = allFacilitiesForAreaSearch.find((x) => String(x.id) === String(id));
+    return f && f.area ? f.area : null;
   }
-  $("dtPrefecture").addEventListener("change", () => dtPopulateCities($("dtPrefecture").value, ""));
 
   function dtFacilityName(id) {
     const f = allFacilitiesForAreaSearch.find((x) => String(x.id) === String(id));
@@ -1827,7 +1821,6 @@ function escapeHtml(text) {
         const f = allFacilitiesForAreaSearch.find((x) => String(x.id) === id);
         if (f && f.prefecture && !$("dtPrefecture").value) {
           $("dtPrefecture").value = f.prefecture;
-          dtPopulateCities(f.prefecture, f.area || "");
         }
         dtRenderSelected();
         $("dtFacilitySearch").value = "";
@@ -1839,7 +1832,6 @@ function escapeHtml(text) {
     dtEditingId = null; dtSelectedIds = [];
     $("dtFormTitle").textContent = "新しく日帰り温泉を追加";
     $("dtPrefecture").value = ""; $("dtRegion").value = ""; $("dtRegionOrder").value = "1";
-    dtPopulateCities("", "");
     $("dtCancelEditButton").style.display = "none";
     dtRenderSelected();
   }
@@ -1850,19 +1842,18 @@ function escapeHtml(text) {
     const base = {
       prefecture: $("dtPrefecture").value.trim(),
       region: $("dtRegion").value.trim() || null,
-      region_order: Number($("dtRegionOrder").value) || 1,
-      area: $("dtCity").value.trim() || null
+      region_order: Number($("dtRegionOrder").value) || 1
     };
     try {
       if (dtEditingId) {
-        const { error } = await supabaseClient.from("day_trip_spots").update({ ...base, facility_id: String(dtSelectedIds[0]) }).eq("id", dtEditingId);
+        const { error } = await supabaseClient.from("day_trip_spots").update({ ...base, facility_id: String(dtSelectedIds[0]), area: dtFacilityCity(dtSelectedIds[0]) }).eq("id", dtEditingId);
         if (error) throw error;
       } else {
         // 同じ施設を重複して登録しないよう、既存の登録は更新する
         const ids = dtSelectedIds.map(String);
         const { error: delErr } = await supabaseClient.from("day_trip_spots").delete().in("facility_id", ids);
         if (delErr) throw delErr;
-        const { error } = await supabaseClient.from("day_trip_spots").insert(ids.map((id) => ({ ...base, facility_id: id })));
+        const { error } = await supabaseClient.from("day_trip_spots").insert(ids.map((id) => ({ ...base, facility_id: id, area: dtFacilityCity(id) })));
         if (error) throw error;
       }
       dtReset();
@@ -1891,7 +1882,7 @@ function escapeHtml(text) {
       if (rd) return rd;
       if ((a.region || "") !== (b.region || "")) return (a.region || "").localeCompare(b.region || "", "ja");
       const co = getCitiesForPrefecture(a.prefecture || "");
-      const ai = co.indexOf(a.area || ""), bi = co.indexOf(b.area || "");
+      const ai = co.indexOf(dtFacilityCity(a.facility_id) || a.area || ""), bi = co.indexOf(dtFacilityCity(b.facility_id) || b.area || "");
       if (ai !== bi) return (ai === -1 ? 9999 : ai) - (bi === -1 ? 9999 : bi);
       return dtFacilityName(a.facility_id).localeCompare(dtFacilityName(b.facility_id), "ja");
     });
@@ -1899,7 +1890,7 @@ function escapeHtml(text) {
     rows.forEach((r) => {
       let pg = prefs.find((x) => x.pref === (r.prefecture || "")); if (!pg) { pg = { pref: r.prefecture || "", regions: [] }; prefs.push(pg); }
       let rg = pg.regions.find((x) => x.region === (r.region || "")); if (!rg) { rg = { region: r.region || "", cities: [] }; pg.regions.push(rg); }
-      let cg = rg.cities.find((x) => x.city === (r.area || "")); if (!cg) { cg = { city: r.area || "", rows: [] }; rg.cities.push(cg); }
+      let cg = rg.cities.find((x) => x.city === (dtFacilityCity(r.facility_id) || r.area || "")); if (!cg) { cg = { city: dtFacilityCity(r.facility_id) || r.area || "", rows: [] }; rg.cities.push(cg); }
       cg.rows.push(r);
     });
     const card = (r) => `<div class="card area-card"><h3>♨️ ${escapeHtml(dtFacilityName(r.facility_id))}</h3>
@@ -1909,17 +1900,44 @@ function escapeHtml(text) {
         const cities = rg.cities.map((cg) => `<h4 class="a-city">📍${escapeHtml(cg.city)}</h4>${cg.rows.map(card).join("")}`).join("");
         if (!rg.region) return cities;
         const cnt = rg.cities.reduce((n, c) => n + c.rows.length, 0);
-        return `<details class="a-region"><summary>${escapeHtml(rg.region)}<span class="a-region-count">${cnt}件</span></summary><div>${cities}</div></details>`;
+        const ids = rg.cities.flatMap((c) => c.rows.map((r) => r.id)).join(",");
+        const order = Math.min(10, Math.max(1, Number(rg.cities[0].rows[0].region_order) || 1));
+        const bulk = `<div class="dt-bulk" data-ids="${ids}" data-pref="${escapeHtml(pg.pref)}"><button type="button" class="action" data-dtbulkopen="1">この地方区分をまとめて編集（${cnt}件）</button>
+          <div class="dt-bulk-form" style="display:none">
+            <label style="display:block;font-size:12px;font-weight:700;margin:8px 0 3px">都道府県</label>
+            <select class="dt-bulk-pref" style="width:100%;padding:9px;border:1px solid #e3ddd7;border-radius:10px">${[...new Set([...Object.keys(window.MUNICIPALITIES_BY_PREFECTURE || {}), pg.pref])].sort((a, b) => AREA_PREFECTURE_ORDER.indexOf(a) - AREA_PREFECTURE_ORDER.indexOf(b)).map((p) => `<option value="${escapeHtml(p)}"${p === pg.pref ? " selected" : ""}>${escapeHtml(p)}</option>`).join("")}</select>
+            <label style="display:block;font-size:12px;font-weight:700;margin:8px 0 3px">地方区分の名前</label>
+            <input class="dt-bulk-region" value="${escapeHtml(rg.region)}" style="width:100%;padding:9px;border:1px solid #e3ddd7;border-radius:10px">
+            <label style="display:block;font-size:12px;font-weight:700;margin:8px 0 3px">並び順</label>
+            <select class="dt-bulk-order" style="width:100%;padding:9px;border:1px solid #e3ddd7;border-radius:10px">${[1,2,3,4,5,6,7,8,9,10].map((n) => `<option value="${n}"${n === order ? " selected" : ""}>${n}</option>`).join("")}</select>
+            <div class="btn-row"><button type="button" class="action resolve" data-dtbulksave="1">この内容で全${cnt}件を更新</button><button type="button" class="action" data-dtbulkcancel="1">やめる</button></div>
+          </div></div>`;
+        return `<details class="a-region"><summary>${escapeHtml(rg.region)}<span class="a-region-count">${cnt}件</span></summary><div>${bulk}${cities}</div></details>`;
       }).join("");
       return `<section class="a-pref"><h2>${escapeHtml(pg.pref)}</h2>${regionsHtml}</section>`;
     }).join("");
+    list.querySelectorAll(".dt-bulk").forEach((box) => {
+      const form = box.querySelector(".dt-bulk-form");
+      box.querySelector("[data-dtbulkopen]").addEventListener("click", (e) => { form.style.display = "block"; e.currentTarget.style.display = "none"; });
+      box.querySelector("[data-dtbulkcancel]").addEventListener("click", () => { form.style.display = "none"; box.querySelector("[data-dtbulkopen]").style.display = ""; });
+      box.querySelector("[data-dtbulksave]").addEventListener("click", async () => {
+        const ids = box.dataset.ids.split(",").filter(Boolean);
+        const region = box.querySelector(".dt-bulk-region").value.trim();
+        const prefecture = box.querySelector(".dt-bulk-pref").value;
+        const region_order = Number(box.querySelector(".dt-bulk-order").value) || 1;
+        if (!region) { alert("地方区分の名前を入力してください。"); return; }
+        if (!confirm(`${ids.length}件の日帰り温泉を「${prefecture} ${region}（並び順${region_order}）」に更新します。よろしいですか？`)) return;
+        const { error } = await supabaseClient.from("day_trip_spots").update({ prefecture, region, region_order }).in("id", ids);
+        if (error) { alert("更新できませんでした：" + error.message); return; }
+        loadDayTrips();
+      });
+    });
     list.querySelectorAll("[data-dtedit]").forEach((b) => b.addEventListener("click", () => {
       const r = dtRows.find((x) => String(x.id) === b.dataset.dtedit); if (!r) return;
       dtEditingId = r.id; dtSelectedIds = [String(r.facility_id)];
       $("dtFormTitle").textContent = "日帰り温泉を編集";
       $("dtPrefecture").value = r.prefecture || ""; $("dtRegion").value = r.region || "";
       $("dtRegionOrder").value = Math.min(10, Math.max(1, Number(r.region_order) || 1));
-      dtPopulateCities(r.prefecture || "", r.area || "");
       $("dtCancelEditButton").style.display = "inline-block";
       dtRenderSelected(); window.scrollTo({ top: 0, behavior: "smooth" });
     }));
