@@ -1540,6 +1540,10 @@
       private_bath_count: (() => { const v = value("pbCount"); if (v === "") return null; return v === "20" ? "20以上" : v; })(),
       private_bath_capacity_status: radioValue("pbCapacityStatus"),
       private_bath_capacity: numberValue("pbCapacity"),
+      private_bath_reservation: radioValue("pbReservation"),
+      private_bath_reservation_methods: ["要予約", "当日予約可"].includes(radioValue("pbReservation"))
+        ? [...checkedValues("pbReservationMethod"), ...(checkedBool("pbReservationMethodOtherCheck") ? [value("pbReservationMethodOther") || "その他"] : [])]
+        : [],
       private_bath_types: collectPbTypes(),
       private_bath_shower_type: [...checkedValues("pbShowerType"), ...(checkedBool("pbShowerTypeOtherCheck") ? [value("pbShowerTypeOther") || "その他"] : [])],
       private_bath_faucet: radioValue("pbFaucet"),
@@ -4081,7 +4085,7 @@
   }
 
   const KNOWN_COLUMNS = new Set([
-    "private_bath_fees", "private_bath_duration", "private_bath_count", "private_bath_capacity_status", "private_bath_capacity",
+    "private_bath_fees", "private_bath_duration", "private_bath_count", "private_bath_capacity_status", "private_bath_capacity", "private_bath_reservation", "private_bath_reservation_methods",
     "private_bath_types", "private_bath_shower_type", "private_bath_faucet", "private_bath_trash", "private_bath_handrail",
     "private_bath_amenities", "private_bath_toilet", "private_bath_note",
     "is_24_hours",
@@ -4242,7 +4246,7 @@
   // 単純な文字列のまま入っている場合、そのままでは型エラーになるため
   // 送信前に配列へ変換する。
   const ARRAY_COLUMNS = new Set([
-    "private_bath_shower_type",
+    "private_bath_shower_type", "private_bath_reservation_methods",
     "purchase_method",
     "overnight_days", "morning_bath_days", "other_hours_days",
     "bath_function_female", "bath_function_male", "bath_location_female", "bath_location_male", 
@@ -5607,6 +5611,17 @@
     setValue("pbCount", cnt == null || cnt === "" || cnt === "不明" ? "" : cnt === "20以上" ? "20" : cnt === "10以上" ? "10" : cnt);
     setRadioValue("pbCapacityStatus", item.private_bath_capacity_status);
     setValue("pbCapacity", item.private_bath_capacity);
+    setRadioValue("pbReservation", item.private_bath_reservation);
+    {
+      const rm = Array.isArray(item.private_bath_reservation_methods) ? item.private_bath_reservation_methods : [];
+      const knownRm = ["電話", "メール", "インターネット", "受付カウンター"];
+      document.querySelectorAll('input[name="pbReservationMethod"]').forEach((cb) => { cb.checked = rm.includes(cb.value); });
+      const otherRm = rm.filter((v) => !knownRm.includes(v));
+      if ($("pbReservationMethodOtherCheck")) $("pbReservationMethodOtherCheck").checked = otherRm.length > 0;
+      setValue("pbReservationMethodOther", otherRm.join("、"));
+      $("pbReservationMethodOther")?.classList.toggle("hidden", !otherRm.length);
+      $("pbReservationWrap")?.classList.toggle("hidden", !["要予約", "当日予約可"].includes(item.private_bath_reservation));
+    }
     $("pbCapacityWrap")?.classList.toggle("hidden", item.private_bath_capacity_status !== "人数あり");
     const box = $("pbTypeRows");
     if (box) {
@@ -5663,6 +5678,14 @@
       ${detailRowT("⏱ 時間", item.private_bath_duration != null && item.private_bath_duration !== "" ? `${item.private_bath_duration}分` : "")}
       ${detailRowT("🔢 貸切風呂の個数", cntText)}
       ${detailRowT("👤 定員", capText)}
+      ${(() => {
+        const rv = item.private_bath_reservation;
+        if (!rv || rv === "不明") return "";
+        const chip = rv === "要予約" ? `<span class="usage-chip c-red">🙆🏻‍♀️ 要予約</span>` : rv === "当日予約可" ? `<span class="usage-chip c-yellow">🙋🏻‍♀️ 当日予約可</span>` : `<span class="usage-chip c-blue">🙅🏻‍♀️ 予約不要</span>`;
+        const em = { "電話": "📞 電話", "メール": "✉️ メール", "インターネット": "💻 インターネット", "受付カウンター": "👩🏻‍💻 受付カウンター" };
+        const ms = Array.isArray(item.private_bath_reservation_methods) ? item.private_bath_reservation_methods.map((m) => em[m] || m) : [];
+        return detailRow("📞 予約", chip) + (rv !== "予約不要" && ms.length ? detailRow("→ 予約方法", detailTags2(ms, 9)) : "");
+      })()}
       ${typeHtml}
       <div class="detail-gap"></div>
       ${detailRow("🚿 シャワーの種類", detailTags(item.private_bath_shower_type))}
@@ -11870,6 +11893,9 @@
       del.closest(".pb-type")?.remove();
       if (!$("pbTypeRows").children.length) addPbType();
       recolorPbTypes();
+    });
+    document.querySelectorAll('input[name="pbReservation"]').forEach((radio) => {
+      radio.addEventListener("change", () => $("pbReservationWrap")?.classList.toggle("hidden", !["要予約", "当日予約可"].includes(radioValue("pbReservation"))));
     });
     document.querySelectorAll('input[name="pbCapacityStatus"]').forEach((radio) => {
       radio.addEventListener("change", () => $("pbCapacityWrap")?.classList.toggle("hidden", radioValue("pbCapacityStatus") !== "人数あり"));

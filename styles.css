@@ -1432,3 +1432,9 @@ body:has(#dayTripsView:not(.hidden)) #openDayTripsButton{display:none}
 .card-price-lines .cp-lines{display:flex;flex-direction:column;min-width:0}
 .card-price-lines .cp-lines span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-price-lines .cp-lines span{white-space:normal;overflow:visible;text-overflow:clip}
+
+/* Ver.1.98 家族風呂：予約バッジの色 */
+.pbres-tint label:has(input[value="要予約"]){background:#ffe0dd;border-color:#f3bcb7;color:#b3261e}
+.pbres-tint label:has(input[value="当日予約可"]){background:#fff3c2;border-color:#f0dfa0;color:#8a6a00}
+.pbres-tint label:has(input[value="予約不要"]){background:#dbeafe;border-color:#b9d6f5;color:#1d4ed8}
+.pbres-tint label:has(input:checked){box-shadow:0 0 0 2.5px #875020 inset}
