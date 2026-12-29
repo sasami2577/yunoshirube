@@ -9621,7 +9621,7 @@
 
       const prefMap = {}, regionOrderMap = {};
       spots.forEach((s) => {
-        const pref = s.prefecture || "", region = s.region || "", city = s.area || "";
+        const pref = s.prefecture || "", region = s.region || "", city = s.facility.area || s.area || "";
         ((prefMap[pref] ||= {})[region] ||= {})[city] ||= [];
         prefMap[pref][region][city].push(s);
         const key = `${pref}__${region}`, order = Number(s.region_order) || 0;
