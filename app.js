@@ -1541,6 +1541,9 @@
       private_bath_capacity_status: radioValue("pbCapacityStatus"),
       private_bath_capacity: numberValue("pbCapacity"),
       private_bath_reservation: radioValue("pbReservation"),
+      private_bath_cold_bath: radioValue("pbColdBath"),
+      private_bath_sauna: radioValue("pbSauna"),
+      private_bath_relax_space: radioValue("pbRelax"),
       private_bath_reservation_methods: ["要予約", "当日予約可"].includes(radioValue("pbReservation"))
         ? [...checkedValues("pbReservationMethod"), ...(checkedBool("pbReservationMethodOtherCheck") ? [value("pbReservationMethodOther") || "その他"] : [])]
         : [],
@@ -3080,7 +3083,7 @@
     );
     setCheckboxGroup(
       "maleBathFunction",
-      ["炭酸泉・人工炭酸泉", "電気風呂", "ジェットバス", "バイブラバス", "打たせ湯", "薬湯", "香り湯", "源泉掛け流し浴槽", "循環浴槽", "加温浴槽", "高温湯", "ぬるま湯", "水風呂", "冷泉湯", "砂湯", "泥湯", "水風呂", "プライベートサウナ", "ととのいスペース"],
+      ["炭酸泉・人工炭酸泉", "電気風呂", "ジェットバス", "バイブラバス", "打たせ湯", "薬湯", "香り湯", "源泉掛け流し浴槽", "循環浴槽", "加温浴槽", "高温湯", "ぬるま湯", "水風呂", "冷泉湯", "砂湯", "泥湯"],
       item.bath_function_male,
       "maleBathFunctionOtherCheck",
       "maleBathFunctionOther"
@@ -4085,7 +4088,7 @@
   }
 
   const KNOWN_COLUMNS = new Set([
-    "private_bath_fees", "private_bath_duration", "private_bath_count", "private_bath_capacity_status", "private_bath_capacity", "private_bath_reservation", "private_bath_reservation_methods",
+    "private_bath_fees", "private_bath_duration", "private_bath_count", "private_bath_capacity_status", "private_bath_capacity", "private_bath_reservation", "private_bath_reservation_methods", "private_bath_cold_bath", "private_bath_sauna", "private_bath_relax_space",
     "private_bath_types", "private_bath_shower_type", "private_bath_faucet", "private_bath_trash", "private_bath_handrail",
     "private_bath_amenities", "private_bath_toilet", "private_bath_note",
     "is_24_hours",
@@ -5612,6 +5615,9 @@
     setRadioValue("pbCapacityStatus", item.private_bath_capacity_status);
     setValue("pbCapacity", item.private_bath_capacity);
     setRadioValue("pbReservation", item.private_bath_reservation);
+    setRadioValue("pbColdBath", item.private_bath_cold_bath);
+    setRadioValue("pbSauna", item.private_bath_sauna);
+    setRadioValue("pbRelax", item.private_bath_relax_space);
     {
       const rm = Array.isArray(item.private_bath_reservation_methods) ? item.private_bath_reservation_methods : [];
       const knownRm = ["電話", "メール", "インターネット", "受付カウンター"];
@@ -5678,6 +5684,9 @@
       ${detailRowT("⏱ 時間", item.private_bath_duration != null && item.private_bath_duration !== "" ? `${item.private_bath_duration}分` : "")}
       ${detailRowT("🔢 貸切風呂の個数", cntText)}
       ${detailRowT("👤 定員", capText)}
+      ${detailRow("💧 水風呂", triChipHtml(item.private_bath_cold_bath || "不明"))}
+      ${detailRow("🧖‍♀️ プライベートサウナ", triChipHtml(item.private_bath_sauna || "不明"))}
+      ${detailRow("🪑 ととのいスペース", triChipHtml(item.private_bath_relax_space || "不明"))}
       ${(() => {
         const rv = item.private_bath_reservation;
         if (!rv || rv === "不明") return "";
