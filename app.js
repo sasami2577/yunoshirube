@@ -9186,7 +9186,22 @@
     });
   }
 
-  function renderAreaFacilityCard(item, extraButtonHtml = "", detailButtonLabel = "温泉詳細") {
+  // まとめページ用：施設分類バッジ（露天風呂・家族風呂・ｻｳﾅ・水風呂・お食事処・売店ｺｰﾅｰ・ｺｲﾝﾗﾝﾄﾞﾘｰ の順）
+  const SUMMARY_CATEGORY_BADGES = [
+    ["露天風呂", "♨️ 露天風呂"],
+    ["家族風呂", "👨‍👩‍👦 家族風呂"],
+    ["サウナ", "🧖‍♀️ ｻｳﾅ"],
+    ["水風呂", "💧 水風呂"],
+    ["お食事処", "🍴 お食事処"],
+    ["売店コーナー", "🛍 売店ｺｰﾅｰ"],
+    ["コインランドリー", "🧺 ｺｲﾝﾗﾝﾄﾞﾘｰ"]
+  ];
+  function summaryCategoryBadgesHtml(item) {
+    const tags = SUMMARY_CATEGORY_BADGES.filter(([cat]) => FACILITY_CATEGORY_MATCHERS[cat]?.(item));
+    return tags.length ? `<div class="card-category-tags summary-cat-tags">${tags.map(([, label]) => `<span class="badge">${escapeHtml(label)}</span>`).join("")}</div>` : "";
+  }
+
+  function renderAreaFacilityCard(item, extraButtonHtml = "", detailButtonLabel = "温泉詳細", opts = {}) {
     const { outlineStyle, badgesHtml } = getUsageBadgesAndOutline(item);
     const status = getOpenStatus(item);
     const hoursText = item.is_24_hours
@@ -9201,6 +9216,13 @@
           .map((f) => `${f.category} ${f.amount}円`)
       : [];
 
+    const priceLines = Array.isArray(item.bath_fees)
+      ? item.bath_fees
+          .filter((f) => f.category && f.amount != null && f.amount !== "")
+          .slice(0, 3)
+          .map((f) => `${f.category}\u00a0\u00a0${f.amount}円`)
+      : [];
+
     return `
       <div class="area-facility-card" style="${outlineStyle}">
         ${badgesHtml}
@@ -9210,9 +9232,12 @@
             ${item.business_type ? renderBusinessTypeBadge(item.business_type) : ""}
             ${status ? `<span class="status-badge ${status.className}">${escapeHtml(status.label)}</span>` : ""}
           </div>
+          ${opts.summary ? summaryCategoryBadgesHtml(item) : ""}
           ${hoursText ? `<p>🕒 営業時間：${escapeHtml(hoursText)}</p>` : ""}
           ${closedDaysText ? `<p>📅 定休日：${escapeHtml(closedDaysText)}</p>` : ""}
-          ${priceParts.length ? `<p class="card-price">💰 料金：${escapeHtml(priceParts.join("　"))}</p>` : ""}
+          ${opts.summary
+            ? priceLines.length ? `<p class="card-price card-price-lines"><span class="cp-label">💰 料金：</span><span class="cp-lines">${priceLines.map((t) => `<span>${escapeHtml(t)}</span>`).join("")}</span></p>` : ""
+            : priceParts.length ? `<p class="card-price">💰 料金：${escapeHtml(priceParts.join("　"))}</p>` : ""}
         </div>
         <button type="button" class="area-facility-detail-btn" data-id="${escapeHtml(item.id ?? "")}">${escapeHtml(detailButtonLabel)}</button>
         ${extraButtonHtml}
@@ -9622,7 +9647,7 @@
             <h4 class="onsen-city-heading">📍${escapeHtml(city)}</h4>
             ${[...cityMap[city]]
               .sort((x, y) => compareKana(x.facility, y.facility))
-              .map((s) => renderAreaFacilityCard(s.facility))
+              .map((s) => renderAreaFacilityCard(s.facility, "", "温泉詳細", { summary: true }))
               .join("")}`).join("");
           if (!region) return citiesHtml;
           const count = cities.reduce((n, c) => n + cityMap[c].length, 0);
@@ -9740,7 +9765,7 @@
                             ${renderAreaInfoHtml(area)}
                             <button type="button" class="onsen-area-toggle-btn">登録施設一覧はこちら</button>
                             <div class="onsen-area-facility-list hidden">
-                              ${area.facilities.map((item) => renderAreaFacilityCard(item)).join("")}
+                              ${area.facilities.map((item) => renderAreaFacilityCard(item, "", "温泉詳細", { summary: true })).join("")}
                             </div>
                           </div>
                         `

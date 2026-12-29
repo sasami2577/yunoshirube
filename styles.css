@@ -1423,3 +1423,12 @@ body:has(#areasView:not(.hidden)) #openDayTripsButton,
 body:has(#dayTripsView:not(.hidden)) #openFilterButton,
 body:has(#dayTripsView:not(.hidden)) #openAreasButton,
 body:has(#dayTripsView:not(.hidden)) #openDayTripsButton{display:none}
+
+/* Ver.1.94 まとめページの施設カード：施設分類バッジと料金の行 */
+.summary-cat-tags{gap:4px;margin:4px 0 6px}
+.summary-cat-tags .badge{font-size:.6875rem;padding:3px 8px;white-space:nowrap;background:#f5ece5;color:#714117}
+.card-price-lines{display:flex;align-items:flex-start;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.card-price-lines .cp-label{flex:none;white-space:nowrap}
+.card-price-lines .cp-lines{display:flex;flex-direction:column;min-width:0}
+.card-price-lines .cp-lines span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-price-lines .cp-lines span{white-space:normal;overflow:visible;text-overflow:clip}
