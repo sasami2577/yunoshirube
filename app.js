@@ -9521,7 +9521,13 @@
     });
     areaStickyTarget = target;
     if (!target) { bar.classList.add("hidden"); return; }
-    bar.textContent = `▼ ${target.dataset.label || ""}`;
+    {
+      const lab = String(target.dataset.label || "");
+      const sp = lab.indexOf(" ");
+      bar.innerHTML = sp > 0
+        ? `▼ <span class="sticky-pref">${escapeHtml(lab.slice(0, sp))}</span>${escapeHtml(lab.slice(sp + 1))}`
+        : `▼ ${escapeHtml(lab)}`;
+    }
     bar.classList.remove("hidden");
   }
   window.addEventListener("scroll", () => { if (areaStickyTarget || ($("areasView")?.classList.contains("hidden") === false || $("dayTripsView")?.classList.contains("hidden") === false)) updateAreaStickyBar(); }, { passive: true });

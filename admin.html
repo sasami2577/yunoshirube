@@ -232,6 +232,7 @@
         <select id="dtPrefecture" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px"><option value="">選択してください</option></select>
         <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">地方区分（任意・例：東部地方、西部地方、隠岐地方）</label>
         <datalist id="dtRegionList"></datalist>
+        <div id="dtRegionSuggest" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
         <input id="dtRegion" list="dtRegionList" autocomplete="off" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px" placeholder="例：東部地方">
         <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">地方区分の並び順（数字が小さいほど先に表示）</label>
         <select id="dtRegionOrder" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
@@ -1777,9 +1778,14 @@ function escapeHtml(text) {
     const pref = $("dtPrefecture") ? $("dtPrefecture").value : "";
     const names = [...new Set(dtRows.filter((r) => r.region && (!pref || r.prefecture === pref)).map((r) => r.region))];
     if (pref && !names.length) dtRows.forEach((r) => { if (r.region && !names.includes(r.region)) names.push(r.region); });
+    const sg = $("dtRegionSuggest");
+    if (sg) {
+      sg.innerHTML = names.length ? `<span style="font-size:12px;color:#7a6a5a;width:100%">登録済みの地方区分（タップで入力）</span>` + names.map((n) => `<button type="button" class="dt-sg" data-v="${String(n).replace(/"/g, "&quot;")}" style="padding:6px 12px;border:1px solid #d9c3a8;background:#fbf1e6;border-radius:999px;font-size:13px;font-weight:700;color:#5b3a1a">${String(n).replace(/</g, "&lt;")}</button>`).join("") : "";
+    }
     $("dtRegionList").innerHTML = names.map((n) => `<option value="${String(n).replace(/"/g, "&quot;")}"></option>`).join("");
   }
   document.addEventListener("change", (e) => { if (e.target && e.target.id === "dtPrefecture") updateDtRegionList(); });
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".dt-sg"); if (b) { $("dtRegion").value = b.dataset.v; } });
 
   (function initDtSelects() {
     const prefs = Object.keys(window.MUNICIPALITIES_BY_PREFECTURE || {}).sort(

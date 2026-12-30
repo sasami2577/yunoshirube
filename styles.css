@@ -1438,3 +1438,5 @@ body:has(#dayTripsView:not(.hidden)) #openDayTripsButton{display:none}
 .pbres-tint label:has(input[value="当日予約可"]){background:#fff3c2;border-color:#f0dfa0;color:#8a6a00}
 .pbres-tint label:has(input[value="予約不要"]){background:#dbeafe;border-color:#b9d6f5;color:#1d4ed8}
 .pbres-tint label:has(input:checked){box-shadow:0 0 0 2.5px #875020 inset}
+
+.area-sticky-bar .sticky-pref{margin-right:.9em}
