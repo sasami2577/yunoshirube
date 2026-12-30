@@ -231,7 +231,8 @@
         <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">都道府県</label>
         <select id="dtPrefecture" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px"><option value="">選択してください</option></select>
         <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">地方区分（任意・例：東部地方、西部地方、隠岐地方）</label>
-        <input id="dtRegion" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px" placeholder="例：東部地方">
+        <datalist id="dtRegionList"></datalist>
+        <input id="dtRegion" list="dtRegionList" autocomplete="off" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px" placeholder="例：東部地方">
         <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">地方区分の並び順（数字が小さいほど先に表示）</label>
         <select id="dtRegionOrder" style="width:100%;padding:10px;border:1px solid #e3ddd7;border-radius:10px;font-size:14px"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
         <div class="btn-row">
@@ -1772,6 +1773,13 @@ function escapeHtml(text) {
   let dtSelectedIds = [];
   let dtEditingId = null;
   let dtRows = [];
+  function updateDtRegionList() {
+    const pref = $("dtPrefecture") ? $("dtPrefecture").value : "";
+    const names = [...new Set(dtRows.filter((r) => r.region && (!pref || r.prefecture === pref)).map((r) => r.region))];
+    if (pref && !names.length) dtRows.forEach((r) => { if (r.region && !names.includes(r.region)) names.push(r.region); });
+    $("dtRegionList").innerHTML = names.map((n) => `<option value="${String(n).replace(/"/g, "&quot;")}"></option>`).join("");
+  }
+  document.addEventListener("change", (e) => { if (e.target && e.target.id === "dtPrefecture") updateDtRegionList(); });
 
   (function initDtSelects() {
     const prefs = Object.keys(window.MUNICIPALITIES_BY_PREFECTURE || {}).sort(
@@ -1868,6 +1876,7 @@ function escapeHtml(text) {
     const { data, error } = await supabaseClient.from("day_trip_spots").select("*");
     if (error) { list.innerHTML = `<div class="empty">読み込みに失敗しました：${escapeHtml(error.message)}（SQLを実行済みか確認してください）</div>`; return; }
     dtRows = data || [];
+    updateDtRegionList();
     if (!dtRows.length) { list.innerHTML = `<div class="empty">まだ日帰り温泉が登録されていません。</div>`; return; }
     const regionOrder = {};
     dtRows.forEach((r) => {

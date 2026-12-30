@@ -9677,10 +9677,10 @@
           });
           const citiesHtml = cities.map((city) => `
             <h4 class="onsen-city-heading">📍${escapeHtml(city)}</h4>
-            ${[...cityMap[city]]
+            <div class="onsen-area-facility-list">${[...cityMap[city]]
               .sort((x, y) => compareKana(x.facility, y.facility))
               .map((s) => renderAreaFacilityCard(s.facility, "", "温泉詳細", { summary: true }))
-              .join("")}`).join("");
+              .join("")}</div>`).join("");
           if (!region) return citiesHtml;
           const count = cities.reduce((n, c) => n + cityMap[c].length, 0);
           return `
