@@ -1774,6 +1774,12 @@ function escapeHtml(text) {
   let dtSelectedIds = [];
   let dtEditingId = null;
   let dtRows = [];
+  function syncDtOrder() {
+    const pref = $("dtPrefecture").value, reg = $("dtRegion").value.trim();
+    if (!pref || !reg) return;
+    const hit = dtRows.find((r) => r.prefecture === pref && r.region === reg && (!dtEditingId || String(r.id) !== String(dtEditingId)));
+    if (hit) $("dtRegionOrder").value = String(Math.min(10, Math.max(1, Number(hit.region_order) || 1)));
+  }
   function updateDtRegionList() {
     const pref = $("dtPrefecture") ? $("dtPrefecture").value : "";
     const names = pref ? [...new Set(dtRows.filter((r) => r.region && r.prefecture === pref).map((r) => r.region))] : [];
@@ -1784,7 +1790,9 @@ function escapeHtml(text) {
     $("dtRegionList").innerHTML = names.map((n) => `<option value="${String(n).replace(/"/g, "&quot;")}"></option>`).join("");
   }
   document.addEventListener("change", (e) => { if (e.target && e.target.id === "dtPrefecture") updateDtRegionList(); });
-  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".dt-sg"); if (b) { $("dtRegion").value = b.dataset.v; } });
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".dt-sg"); if (b) { $("dtRegion").value = b.dataset.v; syncDtOrder(); } });
+  document.addEventListener("input", (e) => { if (e.target && e.target.id === "dtRegion") syncDtOrder(); });
+  document.addEventListener("change", (e) => { if (e.target && (e.target.id === "dtRegion" || e.target.id === "dtPrefecture")) syncDtOrder(); });
 
   (function initDtSelects() {
     const prefs = Object.keys(window.MUNICIPALITIES_BY_PREFECTURE || {}).sort(
@@ -1834,6 +1842,7 @@ function escapeHtml(text) {
         const f = allFacilitiesForAreaSearch.find((x) => String(x.id) === id);
         if (f && f.prefecture && !$("dtPrefecture").value) {
           $("dtPrefecture").value = f.prefecture;
+          updateDtRegionList();
         }
         dtRenderSelected();
         $("dtFacilitySearch").value = "";
@@ -1845,6 +1854,7 @@ function escapeHtml(text) {
     dtEditingId = null; dtSelectedIds = [];
     $("dtFormTitle").textContent = "新しく日帰り温泉を追加";
     $("dtPrefecture").value = ""; $("dtRegion").value = ""; $("dtRegionOrder").value = "1";
+    updateDtRegionList();
     $("dtCancelEditButton").style.display = "none";
     dtRenderSelected();
   }
@@ -1950,7 +1960,7 @@ function escapeHtml(text) {
       const r = dtRows.find((x) => String(x.id) === b.dataset.dtedit); if (!r) return;
       dtEditingId = r.id; dtSelectedIds = [String(r.facility_id)];
       $("dtFormTitle").textContent = "日帰り温泉を編集";
-      $("dtPrefecture").value = r.prefecture || ""; $("dtRegion").value = r.region || "";
+      $("dtPrefecture").value = r.prefecture || ""; $("dtRegion").value = r.region || ""; updateDtRegionList();
       $("dtRegionOrder").value = Math.min(10, Math.max(1, Number(r.region_order) || 1));
       $("dtCancelEditButton").style.display = "inline-block";
       dtRenderSelected(); window.scrollTo({ top: 0, behavior: "smooth" });
