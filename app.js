@@ -9597,7 +9597,7 @@
           <button type="button" id="areasBack" class="detail-back">← 一覧に戻る</button>
         </div>
         <div class="areas-page-body">
-          <h1>♨️ 各地の温泉地まとめ</h1>
+          <h1><span class="mk-orange">♨️ 各地の温泉地まとめ</span></h1>
           <button type="button" id="openAreasFilterButton" class="filter-open-button">🔎 温泉地を絞り込む</button>
           <p id="areasFilterStatus" class="detail-note-tight hidden"></p>
           <div id="areasContent"></div>
@@ -9698,7 +9698,7 @@
         return `<section class="onsen-pref-group"><h2 class="onsen-pref-heading">${escapeHtml(pref)}</h2>${regionsHtml}</section>`;
       }).join("") || `<p class="detail-empty">まだ日帰り温泉が登録されていません。</p>`;
 
-      view.innerHTML = `${toolbar}<div class="areas-page-body"><h1>♨️ 各地の日帰り温泉まとめ</h1><div id="dayTripsContent">${body}</div></div>`;
+      view.innerHTML = `${toolbar}<div class="areas-page-body"><h1><span class="mk-red">♨️ 各地の日帰り温泉まとめ</span></h1><div id="dayTripsContent">${body}</div></div>`;
       $("dayTripsBack")?.addEventListener("click", back);
       const content = $("dayTripsContent");
       content.querySelectorAll("details.onsen-region-fold").forEach((d) => {

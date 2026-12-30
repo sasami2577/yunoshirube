@@ -61,7 +61,7 @@ body.map-fullscreen-active{overflow:hidden}
 @media(orientation:landscape){.show-more-button{max-width:600px;margin-left:auto;margin-right:auto}}
 .filter-open-button{display:block;width:100%;background:#f4faf6;color:#177144;border:1px solid #cfe1d6;font-weight:700;font-size:0.9375rem;padding:14px;border-radius:14px;margin-bottom:8px;text-align:center}
 .areas-open-button{display:block;width:100%;background:#fff6ec;color:#a85a12;border:1px solid #f0d3a8;font-weight:700;font-size:0.9375rem;padding:14px;border-radius:14px;margin-bottom:12px;text-align:center}
-.areas-page-body{padding:20px;max-width:900px;margin:0 auto}
+.areas-page-body{padding:20px 6px;max-width:900px;margin:0 auto}
 .areas-page-body h1{font-size:1.375rem;margin:0 0 20px}
 .onsen-area-group{margin-bottom:36px}
 .onsen-pref-group{margin-bottom:40px}
@@ -926,7 +926,7 @@ div.fold.hidden{display:none}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 
 /* 温泉地まとめ：地域区分ごとの折りたたみ */
-details.onsen-region-fold{border:1px solid #eadfd5;border-radius:12px;background:#fffdfb;margin:12px 0;padding:0 12px}
+details.onsen-region-fold{border:1px solid #eadfd5;border-radius:12px;background:#fffdfb;margin:12px 0;padding:0 8px}
 details.onsen-region-fold>summary.onsen-region-heading{margin:0;padding:14px 0;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
 details.onsen-region-fold>summary.onsen-region-heading::-webkit-details-marker{display:none}
 details.onsen-region-fold>summary.onsen-region-heading::before{content:"▶";font-size:.75rem;color:#875020;transition:transform .2s}
@@ -1441,3 +1441,8 @@ body:has(#dayTripsView:not(.hidden)) #openDayTripsButton{display:none}
 
 .area-sticky-bar .sticky-pref{margin-right:.9em}
 .area-sticky-bar .sticky-arrow{margin-right:.5em}
+
+/* Ver.2.04 まとめページ：大見出しのマーカー */
+.areas-page-body h1 .mk-orange{background:linear-gradient(transparent 55%,#ffc27a 55%);padding:0 4px}
+.areas-page-body h1 .mk-red{background:linear-gradient(transparent 55%,#ff9c9c 55%);padding:0 4px}
+#areasView,#dayTripsView{margin-left:-10px;margin-right:-10px}
