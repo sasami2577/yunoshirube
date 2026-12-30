@@ -8467,7 +8467,7 @@
     let lastEnd = 0;
     document.addEventListener("touchend", (e) => {
       const now = Date.now();
-      if (now - lastEnd < 300 && !inMap(e.target) && !(e.target.closest && e.target.closest("input, textarea, select"))) e.preventDefault(); // ダブルタップ拡大の防止
+      if (now - lastEnd < 300 && !inMap(e.target) && !(e.target.closest && e.target.closest("input, textarea, select, .wheel-overlay"))) e.preventDefault(); // ダブルタップ拡大の防止
       lastEnd = now;
     }, { passive: false });
   })();
@@ -10684,6 +10684,7 @@
       }
     };
     col.addEventListener("scroll", () => {
+      state.lastScroll = Date.now();
       if (state.raf) return;
       state.raf = requestAnimationFrame(() => {
         state.raf = 0;
@@ -10694,6 +10695,8 @@
       state.timer = setTimeout(() => onSettle && onSettle(state.index), 160);
     }, { passive: true });
     col.addEventListener("click", (e) => {
+      // 指でスクロールした直後・慣性スクロールを指で止めた時の「タップ」は無視する（選んだ項目へ勝手にジャンプするのを防ぐ）
+      if (Date.now() - (state.lastScroll || 0) < 350) return;
       const it = e.target.closest(".wheel-item");
       if (it) state.scrollTo(Number(it.dataset.index), true);
     });
