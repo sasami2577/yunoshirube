@@ -9525,8 +9525,8 @@
       const lab = String(target.dataset.label || "");
       const sp = lab.indexOf(" ");
       bar.innerHTML = sp > 0
-        ? `▼ <span class="sticky-pref">${escapeHtml(lab.slice(0, sp))}</span>${escapeHtml(lab.slice(sp + 1))}`
-        : `▼ ${escapeHtml(lab)}`;
+        ? `<span class="sticky-arrow">▼</span><span class="sticky-pref">${escapeHtml(lab.slice(0, sp))}</span>${escapeHtml(lab.slice(sp + 1))}`
+        : `<span class="sticky-arrow">▼</span>${escapeHtml(lab)}`;
     }
     bar.classList.remove("hidden");
   }

@@ -1440,3 +1440,4 @@ body:has(#dayTripsView:not(.hidden)) #openDayTripsButton{display:none}
 .pbres-tint label:has(input:checked){box-shadow:0 0 0 2.5px #875020 inset}
 
 .area-sticky-bar .sticky-pref{margin-right:.9em}
+.area-sticky-bar .sticky-arrow{margin-right:.5em}

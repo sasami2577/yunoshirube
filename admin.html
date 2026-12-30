@@ -1776,8 +1776,7 @@ function escapeHtml(text) {
   let dtRows = [];
   function updateDtRegionList() {
     const pref = $("dtPrefecture") ? $("dtPrefecture").value : "";
-    const names = [...new Set(dtRows.filter((r) => r.region && (!pref || r.prefecture === pref)).map((r) => r.region))];
-    if (pref && !names.length) dtRows.forEach((r) => { if (r.region && !names.includes(r.region)) names.push(r.region); });
+    const names = pref ? [...new Set(dtRows.filter((r) => r.region && r.prefecture === pref).map((r) => r.region))] : [];
     const sg = $("dtRegionSuggest");
     if (sg) {
       sg.innerHTML = names.length ? `<span style="font-size:12px;color:#7a6a5a;width:100%">登録済みの地方区分（タップで入力）</span>` + names.map((n) => `<button type="button" class="dt-sg" data-v="${String(n).replace(/"/g, "&quot;")}" style="padding:6px 12px;border:1px solid #d9c3a8;background:#fbf1e6;border-radius:999px;font-size:13px;font-weight:700;color:#5b3a1a">${String(n).replace(/</g, "&lt;")}</button>`).join("") : "";
