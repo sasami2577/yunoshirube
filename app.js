@@ -5256,7 +5256,7 @@
     root.querySelectorAll('.detail-section[data-tab^="sauna-"] p.field-title, .detail-section[data-tab^="sauna-"] p.field-subtitle, .detail-section[data-tab^="facility-"] p.field-title, .detail-section[data-tab^="facility-"] p.field-subtitle, .detail-section[data-tab^="amenity-"] p.field-title, .detail-section[data-tab^="amenity-"] p.field-subtitle, .detail-section[data-tab^="locker-"] p.field-title, .detail-section[data-tab^="locker-"] p.field-subtitle, .detail-section[data-tab="toilet"] p.field-title, .detail-section[data-tab="toilet"] p.field-subtitle, .detail-section[data-tab="dining"] p.field-title, .detail-section[data-tab="dining"] p.field-subtitle, .detail-section[data-tab="rest-massage"] p.field-title, .detail-section[data-tab="rest-massage"] p.field-subtitle, .detail-section[data-tab="rental-misc"] p.field-title, .detail-section[data-tab="rental-misc"] p.field-subtitle, .detail-section[data-tab="parking"] p.field-title, .detail-section[data-tab="parking"] p.field-subtitle').forEach((label) => {
       const next = label.nextElementSibling;
       if (!next) return;
-      if (/売店コーナーの品揃え|コワーキングスペースの特徴/.test(label.textContent || "")) return; // 長い項目名は元の表示（見出し＋下にタグ）のまま
+      if (/売店コーナーの品揃え|コワーキングスペースの特徴|メニュー・料金/.test(label.textContent || "")) return; // 長い項目名は元の表示（見出し＋下にタグ）のまま
       const isList = next.tagName === "UL" && next.classList.contains("rental-list");
       const isTags = next.classList.contains("detail-tags") || isList;
       const isNote = /(^|\s)detail-note-tight(\s|$)/.test(next.className) && !next.children.length;
@@ -7567,7 +7567,7 @@
             Array.isArray(item.massage_menu_fees) && item.massage_menu_fees.length
               ? `<p class="field-title">💰 メニュー・料金</p>
                 <div class="detail-tags tags-2 fee-tags">${item.massage_menu_fees
-                  .map((f) => `<span class="badge badge-wide">${escapeHtml(f.name)}：${f.minutes != null ? `${f.minutes}分` : "?分"}  ${f.price != null ? `${f.price}円` : "?円"}</span>`)
+                  .map((f) => `<span class="badge badge-wide">${escapeHtml(f.name)}：${f.minutes != null ? `${f.minutes}分${Number(f.minutes) >= 125 ? "以上" : ""}` : "?分"}  ${f.price != null ? `${f.price}円${Number(f.price) >= 20100 ? "以上" : ""}` : "?円"}</span>`)
                   .join("")}</div>`
               : ""
           }
@@ -10488,8 +10488,8 @@
     massageChairCount: { min: 1, max: 20, itemFormat: "{n}台", format: "{n}台", title: "マッサージチェアの設置台数", def: 1, labelMap: { 20: "20台以上" } },
     massageChairMinutes: { min: 5, max: 60, step: 5, itemFormat: "{n}分", format: "{n}分", title: "時間（5分刻み）", def: 15, labelMap: { 60: "60分以上" } },
     massageChairPrice: { min: 50, max: 500, step: 50, itemFormat: "{n}円", format: "{n}円", title: "料金（50円刻み）", def: 100, labelMap: { 500: "500円以上" } },
-    __feeMinutes: { min: 5, max: 100, step: 5, itemFormat: "{n}分", format: "{n}分", title: "マッサージの時間（5分刻み）", def: 30, labelMap: { 100: "100分以上" } },
-    __feePrice: { min: 100, max: 10000, step: 100, itemFormat: "{n}円", format: "{n}円", title: "マッサージの料金（100円刻み）", def: 3000 },
+    __feeMinutes: { min: 5, max: 125, step: 5, itemFormat: "{n}分", format: "{n}分", title: "マッサージの時間（5分刻み）", def: 30, labelMap: { 125: "125分以上" } },
+    __feePrice: { min: 100, max: 20100, step: 100, itemFormat: "{n}円", format: "{n}円", title: "マッサージの料金（100円刻み）", def: 3000, labelMap: { 20100: "20100円以上" } },
     __accPeople: { min: 1, max: 10, itemFormat: "{n}人", format: "{n}人", title: "宿泊の人数", def: 2, labelMap: { 10: "10人以上" } },
     __accFee: { min: 100, max: 10000, step: 100, itemFormat: "{n}円", format: "{n}円", title: "宿泊の料金（100円刻み）", def: 5000, labelMap: { 10000: "10000円以上" } },
     wifiFeeMinutes: { min: 5, max: 120, step: 5, itemFormat: "{n}分", format: "{n}分", title: "Wi-Fiの利用時間（5分刻み）", def: 60, labelMap: { 120: "120分以上" } },

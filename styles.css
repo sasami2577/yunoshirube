@@ -1446,3 +1446,5 @@ body:has(#dayTripsView:not(.hidden)) #openDayTripsButton{display:none}
 .areas-page-body h1 .mk-orange{background:linear-gradient(transparent 55%,#ffc27a 55%);padding:0 4px}
 .areas-page-body h1 .mk-red{background:linear-gradient(transparent 55%,#ff9c9c 55%);padding:0 4px}
 #areasView,#dayTripsView{margin-left:-10px;margin-right:-10px}
+.fee-tags,.detail-tags.fee-tags{justify-content:flex-start!important}.fee-tags .badge{text-align:left}
+.fee-tags,.detail-tags.fee-tags{display:flex!important;flex-direction:column!important;align-items:flex-start!important}.fee-tags .badge{margin:0!important}
