@@ -1105,18 +1105,19 @@
     );
   }
 
-  function addBenefitRow(containerId, service = "", content = "", { focus = true } = {}) {
+  function addBenefitRow(containerId, service = "", content = "", { focus = true, yen = false } = {}) {
     const rows = $(containerId);
     if (!rows) return;
 
     const rowId = `benefit-${++benefitRowSeq}`;
     const row = document.createElement("div");
-    row.className = "rental-row";
+    row.className = "rental-row benefit-row";
     row.dataset.rowId = rowId;
 
     row.innerHTML = `
       <input type="text" class="benefit-service" name="benefit-service-${rowId}" autocomplete="off" placeholder="対象サービス名" maxlength="60" value="${escapeHtml(service)}">
       <input type="text" class="benefit-content" name="benefit-content-${rowId}" autocomplete="off" placeholder="優待内容" maxlength="100" value="${escapeHtml(content)}">
+      <button type="button" class="benefit-yen${yen ? " is-on" : ""}" aria-pressed="${yen ? "true" : "false"}" title="金額表示（右端表記）にする">円</button>
       <button type="button" class="remove-rental" aria-label="この項目を削除">×</button>
     `;
 
@@ -1461,7 +1462,8 @@
       const service = row.querySelector(".benefit-service")?.value.trim() || "";
       const content = row.querySelector(".benefit-content")?.value.trim() || "";
       if (!service && !content) return;
-      result.push({ service, content });
+      const yen = !!row.querySelector(".benefit-yen.is-on");
+      result.push(yen ? { service, content, yen: true } : { service, content });
     });
 
     return result;
@@ -1472,7 +1474,7 @@
     if (!rows) return;
     rows.innerHTML = "";
     if (!Array.isArray(items) || !items.length) return;
-    items.forEach((it) => addBenefitRow(containerId, it.service || "", it.content || "", { focus: false }));
+    items.forEach((it) => addBenefitRow(containerId, it.service || "", it.content || "", { focus: false, yen: !!it.yen }));
   }
 
   const DEFAULT_BATH_FEE_CATEGORIES = [
@@ -6042,7 +6044,9 @@
       return `<p class="detail-note-tight">情報がありません。</p>`;
     }
     if (asRows) {
-      return items.map((it) => detailRow(escapeHtml(it.service || "対象サービス不明"), escapeHtml(it.content || ""), "stack")).join("");
+      return items.map((it) => it.yen
+        ? detailRow(escapeHtml(it.service || "対象サービス不明"), escapeHtml(/^\d+$/.test(String(it.content || "").trim()) ? `${it.content}円` : (it.content || "")))
+        : detailRow(escapeHtml(it.service || "対象サービス不明"), escapeHtml(it.content || ""), "stack")).join("");
     }
     return `
       <ul class="rental-list">
@@ -12034,6 +12038,13 @@
     $("bonusPointRows")?.addEventListener("change", (event) => { if (event.target.classList.contains("bp-kind")) syncBonusRow(event.target.closest(".pt-row")); });
     $("bonusPointRows")?.addEventListener("click", (event) => { event.target.closest(".remove-rental")?.closest(".pt-row")?.remove(); });
     document.querySelectorAll('input[name="membershipFeeType"]').forEach((el) => el.addEventListener("change", () => syncMembershipFee(el)));
+    document.addEventListener("click", (e) => {
+      const yb = e.target.closest && e.target.closest(".benefit-yen");
+      if (!yb) return;
+      const on = !yb.classList.contains("is-on");
+      yb.classList.toggle("is-on", on);
+      yb.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     $("addMemberBenefit")?.addEventListener("click", () => addBenefitRow("memberBenefitRows"));
     $("memberBenefitRows")?.addEventListener("click", (event) => {
       const button = event.target.closest(".remove-rental");

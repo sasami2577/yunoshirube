@@ -1457,3 +1457,8 @@ body:has(#dayTripsView:not(.hidden)) #openDayTripsButton{display:none}
 .fx-box{margin:8px 0}
 .wheel-free{display:flex;align-items:center;gap:8px;padding:10px 16px 0;font-size:.8125rem;color:#6b5a4a}
 .wheel-free input{width:110px;padding:8px;border:1px solid #d9c9b8;border-radius:10px;font-size:1rem;text-align:right}
+
+/* Ver.2.09 会員優待・優待券：円ボタン */
+.rental-row.benefit-row,#modal .rental-row.benefit-row{grid-template-columns:1fr 76px 36px 36px!important}
+.benefit-yen{height:44px;border:1px solid #e1dcd7;background:#f2efed;color:#6b5a4a;border-radius:12px;font-weight:800;font-size:.9rem;cursor:pointer;padding:0}
+.benefit-yen.is-on{background:#875020;border-color:#875020;color:#fff}
