@@ -820,6 +820,70 @@
     }
   }
 
+
+  // ===== 施設名・電話番号・複数施設（お食事処／売店コーナー／マッサージ／プール／宿泊施設） =====
+  const FX_SECTIONS = ["restaurant", "shop", "massage", "pool", "accommodation"];
+  function fxAddRow(p, data = {}) {
+    const box = $(`${p}ExtraRows`);
+    if (!box) return;
+    if (box.querySelectorAll(".fx-row").length >= 5) return;
+    const row = document.createElement("div");
+    row.className = "fx-row";
+    row.innerHTML = `
+      <input type="text" class="fx-name" maxlength="60" placeholder="施設名" value="${escapeHtml(data.name || "")}">
+      <input type="text" class="fx-hours" maxlength="80" placeholder="営業時間（例：11:00〜15:00 水曜定休）" value="${escapeHtml(data.hours || "")}">
+      <input type="tel" inputmode="tel" class="fx-phone" maxlength="20" placeholder="電話番号" value="${escapeHtml(data.phone || "")}">
+      <button type="button" class="remove-rental fx-remove" aria-label="この施設を削除">×</button>`;
+    box.appendChild(row);
+  }
+  function collectFacilityExtras() {
+    const out = {};
+    FX_SECTIONS.forEach((p) => {
+      out[`${p}_facility_name`] = value(`${p}FacilityName`) || null;
+      out[`${p}_phone`] = formatPhoneNumber(value(`${p}Phone`)) || null;
+      out[`${p}_extra_facilities`] = [...document.querySelectorAll(`#${p}ExtraRows .fx-row`)].map((r) => ({
+        name: r.querySelector(".fx-name").value.trim(),
+        hours: r.querySelector(".fx-hours").value.trim(),
+        phone: formatPhoneNumber(r.querySelector(".fx-phone").value.trim())
+      })).filter((x) => x.name || x.hours || x.phone);
+    });
+    return out;
+  }
+  function populateFacilityExtras(item) {
+    FX_SECTIONS.forEach((p) => {
+      setValue(`${p}FacilityName`, item[`${p}_facility_name`] || "");
+      setValue(`${p}Phone`, item[`${p}_phone`] || "");
+      const box = $(`${p}ExtraRows`);
+      if (box) box.innerHTML = "";
+      (Array.isArray(item[`${p}_extra_facilities`]) ? item[`${p}_extra_facilities`] : []).forEach((x) => fxAddRow(p, x));
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const add = e.target.closest && e.target.closest(".fx-add");
+    if (add) { fxAddRow(add.dataset.fx); return; }
+    const rm = e.target.closest && e.target.closest(".fx-remove");
+    if (rm) rm.closest(".fx-row")?.remove();
+  });
+  document.addEventListener("focusout", (e) => {
+    const el = e.target;
+    if (el && el.classList && el.classList.contains("fx-phone")) { const f = formatPhoneNumber(el.value); if (f !== el.value) el.value = f; }
+  });
+  function fxPhoneLink(ph) {
+    const d = String(ph || "").replace(/[^0-9+]/g, "");
+    return d ? `<a href="tel:${escapeHtml(d)}">${escapeHtml(ph)}</a>` : escapeHtml(ph || "");
+  }
+  function fxNameRow(item, p) { return item[`${p}_facility_name`] ? detailRow("🏷 施設名", escapeHtml(item[`${p}_facility_name`])) : ""; }
+  function fxPhoneRow(item, p) {
+    let html = item[`${p}_phone`] ? detailRow("📞 電話番号", fxPhoneLink(item[`${p}_phone`])) : "";
+    const ex = (Array.isArray(item[`${p}_extra_facilities`]) ? item[`${p}_extra_facilities`] : []).filter((x) => x && (x.name || x.hours || x.phone));
+    html += ex.map((x) => `<div class="frame-box fx-box">
+        ${x.name ? detailRow("🏷 施設名", escapeHtml(x.name)) : ""}
+        ${x.hours ? detailRow("🕒 営業時間", escapeHtml(x.hours)) : ""}
+        ${x.phone ? detailRow("📞 電話番号", fxPhoneLink(x.phone)) : ""}
+      </div>`).join("");
+    return html;
+  }
+
   function collectFeeRows3(containerId) {
     const rows = $(containerId);
     if (!rows) return [];
@@ -2414,6 +2478,7 @@
       accommodation_status: radioValue("accommodationStatus"),
       ...collectAccommodation(),
       note_images: collectNoteImages(),
+      ...collectFacilityExtras(),
       pool_facility_status: radioValue("poolFacilityStatus"),
       pool_water_temp: radioValue("poolWaterTemp"),
       pool_location: radioValue("poolLocation"),
@@ -3900,6 +3965,7 @@
 
     // その他の各種施設
     setRadioValue("accommodationStatus", item.accommodation_status);
+    populateFacilityExtras(item);
     setRadioValue("poolFacilityStatus", item.pool_facility_status);
     setRadioValue("poolWaterTemp", item.pool_water_temp);
     setRadioValue("poolLocation", item.pool_location);
@@ -4147,6 +4213,7 @@
     "locker_small_item_box_male", "locker_suitcase_female", "locker_suitcase_male", 
     "locker_valuables_female", "locker_valuables_male", "locker_wristband_type_female", 
     "locker_wristband_type_male", "locker_wristband_use_female", "locker_wristband_use_male", 
+    "restaurant_facility_name", "restaurant_phone", "restaurant_extra_facilities", "shop_facility_name", "shop_phone", "shop_extra_facilities", "massage_facility_name", "massage_phone", "massage_extra_facilities", "pool_facility_name", "pool_phone", "pool_extra_facilities", "accommodation_facility_name", "accommodation_phone", "accommodation_extra_facilities",
     "massage_chair_count", "massage_chair_minutes", "massage_chair_price", "massage_chair_status", 
     "massage_hours_close", "massage_hours_open", "massage_hours_type", "massage_additional_hours", "massage_menu_fees", 
     "massage_note", "massage_status", "massage_types", "membership_card", "motorcycle_parking", 
@@ -5590,9 +5657,11 @@
     ].find(([u]) => u && /^https?:\/\//i.test(String(u)));
     return `
       <div class="acc-detail">
+        ${fxNameRow(item, "accommodation")}
         ${roomRows}
         ${ci ? detailRow("🕒 チェックイン", escapeHtml(ci)) : ""}
         ${co ? detailRow("🕘 チェックアウト", escapeHtml(co)) : ""}
+        ${fxPhoneRow(item, "accommodation")}
         ${item.accommodation_note ? `<p class="field-title">📝 宿泊の備考</p><p class="detail-note">${escapeHtml(item.accommodation_note)}</p>` : ""}
         ${noteImgs(item, "accommodation_note")}
         ${links ? `
@@ -7448,6 +7517,7 @@
           ${detailTags2((item.restaurant_types || []).filter((v) => v !== "なし"), 0, { wide: ["お食事処・レストラン", "ドリンクコーナー"], cls: "b-purple" }) || `<p class="detail-note-tight">情報がありません。</p>`}
           ${item.restaurant_feature ? `<p class="field-subtitle">🍜 お食事処の特徴（メニュー・名物等）</p><p class="detail-note">${escapeHtml(item.restaurant_feature)}</p>` : ""}
           <div class="detail-gap"></div>
+          ${fxNameRow(item, "restaurant")}
           <div class="detail-grid">
             ${detailField("🕒 営業時間（お食事処）", item.restaurant_hours_type)}
           </div>
@@ -7460,6 +7530,7 @@
               : ""
           }
           ${additionalHoursHtml(item.restaurant_additional_hours, "ラストオーダー") ? detailRow("🕒 追加の営業時間（お食事処）", `<span class="fee-txt add-hours">${additionalHoursHtml(item.restaurant_additional_hours, "ラストオーダー")}</span>`, "hours-d") : ""}
+          ${fxPhoneRow(item, "restaurant")}
           ${detailRow("💴 決済方法（お食事処）", detailTags2(item.restaurant_payment, 0, { nowrap: true }), "pay-row")}
           <p class="field-subtitle">🍺 その他の情報</p>
           ${detailTags2(item.restaurant_other_info, 7, { pair: ["座席あり", "個室・座敷あり"], cls: "b-purple" }) || `<p class="detail-note-tight">情報がありません。</p>`}
@@ -7494,6 +7565,7 @@
             ${detailField("🛍 売店コーナー", item.shop_status)}
           </div>
           ${item.shop_status === "あり" ? `
+          ${fxNameRow(item, "shop")}
           <div class="detail-grid">
             ${detailField("🕒 営業時間（売店）", item.shop_hours_type)}
           </div>
@@ -7505,6 +7577,7 @@
               : ""
           }
           ${additionalHoursHtml(item.shop_additional_hours, "ラストオーダー") ? detailRow("🕒 追加の営業時間（売店）", `<span class="fee-txt add-hours">${additionalHoursHtml(item.shop_additional_hours, "ラストオーダー")}</span>`, "hours-d") : ""}
+          ${fxPhoneRow(item, "shop")}
           ${item.convenience_store_status && item.convenience_store_status !== "不明" ? `<div class="detail-grid">
             ${detailField("🏪 コンビニエンスストア", item.convenience_store_status)}
             ${item.convenience_store_status === "あり" ? convenienceHoursRow(item) : ""}
@@ -7567,14 +7640,16 @@
             Array.isArray(item.massage_menu_fees) && item.massage_menu_fees.length
               ? `<p class="field-title">💰 メニュー・料金</p>
                 <div class="detail-tags tags-2 fee-tags">${item.massage_menu_fees
-                  .map((f) => `<span class="badge badge-wide">${escapeHtml(f.name)}：${f.minutes != null ? `${f.minutes}分${Number(f.minutes) >= 125 ? "以上" : ""}` : "?分"}  ${f.price != null ? `${f.price}円${Number(f.price) >= 20100 ? "以上" : ""}` : "?円"}</span>`)
+                  .map((f) => `<span class="badge badge-wide">${escapeHtml(f.name)}：${f.minutes != null ? `${f.minutes}分${Number(f.minutes) === 125 ? "以上" : ""}` : "?分"}  ${f.price != null ? `${f.price}円${Number(f.price) === 20100 ? "以上" : ""}` : "?円"}</span>`)
                   .join("")}</div>`
               : ""
           }
           <div class="detail-gap"></div>
+          ${fxNameRow(item, "massage")}
           ${hoursTypeRow("🕒 営業時間（マッサージ）", item.massage_hours_type, [{ open: item.massage_hours_open, close: item.massage_hours_close }])}
           ${additionalHoursHtml(item.massage_additional_hours) ? detailRow("🕒 追加の営業時間", `<span class="fee-txt add-hours">${additionalHoursHtml(item.massage_additional_hours)}</span>`, "hours-d") : ""}
           ${pauseRangeText(item.massage_pause_start, item.massage_pause_end) ? `<div class="detail-grid">${detailField("⏸ 休止時間（マッサージ）", pauseRangeText(item.massage_pause_start, item.massage_pause_end))}</div>` : ""}
+          ${fxPhoneRow(item, "massage")}
           ${noteBlock(item, "massage_note")}
           ` : ""}
           </div>
@@ -7622,6 +7697,7 @@
           </div>
           ${item.pool_facility_status === "あり" ? `
           <div class="detail-grid">
+            ${fxNameRow(item, "pool")}
             ${detailField("⏸ 休止時間", pauseRangeText(item.pool_pause_start, item.pool_pause_end))}
             ${detailRow("🌡 水温", miscChip("temp", item.pool_water_temp))}
             ${detailRow("📍 設置場所", miscChip("loc", item.pool_location))}
@@ -7629,6 +7705,7 @@
             ${detailRow("🛟 浮き輪の着用", miscChip("use", item.pool_float_use))}
             ${detailRow("🛟 浮き輪の貸し出し", miscChip("rental", item.pool_float_rental))}
             ${detailField("🦯 プール内の手すり", item.pool_handrail)}
+            ${fxPhoneRow(item, "pool")}
           </div>` : ""}
           </div>
 
@@ -10488,8 +10565,8 @@
     massageChairCount: { min: 1, max: 20, itemFormat: "{n}台", format: "{n}台", title: "マッサージチェアの設置台数", def: 1, labelMap: { 20: "20台以上" } },
     massageChairMinutes: { min: 5, max: 60, step: 5, itemFormat: "{n}分", format: "{n}分", title: "時間（5分刻み）", def: 15, labelMap: { 60: "60分以上" } },
     massageChairPrice: { min: 50, max: 500, step: 50, itemFormat: "{n}円", format: "{n}円", title: "料金（50円刻み）", def: 100, labelMap: { 500: "500円以上" } },
-    __feeMinutes: { min: 5, max: 125, step: 5, itemFormat: "{n}分", format: "{n}分", title: "マッサージの時間（5分刻み）", def: 30, labelMap: { 125: "125分以上" } },
-    __feePrice: { min: 100, max: 20100, step: 100, itemFormat: "{n}円", format: "{n}円", title: "マッサージの料金（100円刻み）", def: 3000, labelMap: { 20100: "20100円以上" } },
+    __feeMinutes: { min: 5, max: 125, step: 5, itemFormat: "{n}分", format: "{n}分", title: "マッサージの時間（5分刻み）", def: 30, free: "分", labelMap: { 125: "125分以上" } },
+    __feePrice: { min: 100, max: 20100, step: 100, itemFormat: "{n}円", format: "{n}円", title: "マッサージの料金（100円刻み）", def: 3000, free: "円", labelMap: { 20100: "20100円以上" } },
     __accPeople: { min: 1, max: 10, itemFormat: "{n}人", format: "{n}人", title: "宿泊の人数", def: 2, labelMap: { 10: "10人以上" } },
     __accFee: { min: 100, max: 10000, step: 100, itemFormat: "{n}円", format: "{n}円", title: "宿泊の料金（100円刻み）", def: 5000, labelMap: { 10000: "10000円以上" } },
     wifiFeeMinutes: { min: 5, max: 120, step: 5, itemFormat: "{n}分", format: "{n}分", title: "Wi-Fiの利用時間（5分刻み）", def: 60, labelMap: { 120: "120分以上" } },
@@ -10742,6 +10819,7 @@
     $("wheelTitle").textContent = title;
     $("wheelToday").style.display = showToday ? "" : "none";
     $("wheelCols").innerHTML = "";
+    root.querySelectorAll(".wheel-free").forEach((x) => x.remove());
     root.classList.remove("hidden");
     root.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
@@ -10852,9 +10930,23 @@
     const host = openWheelSheet({ title: cfg.title, showToday: false });
     const col = wheelMakeColumn(host, null);
     col.setValues(values, Math.max(0, Math.min(values.length - 1, Math.round((cur - cfg.min) / step))));
-    $("wheelOk").onclick = () => { setWheelInputValue(input, col.value()); refreshWheelFields(); closeWheel(); };
+    let freeInput = null;
+    if (cfg.free) {
+      const box = document.createElement("div");
+      box.className = "wheel-free";
+      box.innerHTML = `<span>ホイールにない数値は直接入力</span><input type="number" inputmode="numeric" min="0" step="1" placeholder="数値"><span>${cfg.free}</span>`;
+      $("wheelCols").parentElement.insertAdjacentElement("afterend", box);
+      freeInput = box.querySelector("input");
+      const cv = input.value !== "" ? Number(input.value) : null;
+      if (cv !== null && (cv > cfg.max || (cv - cfg.min) % step !== 0)) freeInput.value = String(cv);
+    }
+    $("wheelOk").onclick = () => {
+      const fv = freeInput && freeInput.value.trim() !== "" ? Math.max(0, Math.round(Number(freeInput.value))) : null;
+      setWheelInputValue(input, fv !== null && Number.isFinite(fv) ? String(fv) : col.value());
+      refreshWheelFields(); closeWheel();
+    };
     $("wheelClear").onclick = () => { setWheelInputValue(input, ""); refreshWheelFields(); closeWheel(); };
-    col.col.focus({ preventScroll: true });
+    if (!freeInput) col.col.focus({ preventScroll: true });
   }
 
   // 小数（0.1刻み）を、整数部分と小数部分の2つのホイールで選ぶ（泉温・源泉温度・pH値）

@@ -1448,3 +1448,12 @@ body:has(#dayTripsView:not(.hidden)) #openDayTripsButton{display:none}
 #areasView,#dayTripsView{margin-left:-10px;margin-right:-10px}
 .fee-tags,.detail-tags.fee-tags{justify-content:flex-start!important}.fee-tags .badge{text-align:left}
 .fee-tags,.detail-tags.fee-tags{display:flex!important;flex-direction:column!important;align-items:flex-start!important}.fee-tags .badge{margin:0!important}
+
+/* Ver.2.07 施設名・電話番号・複数施設 */
+.fx-row{display:grid;gap:6px;border:1px dashed #d9c3a8;border-radius:12px;padding:10px;margin:8px 0;background:#fffaf4;position:relative}
+.fx-row input{width:100%;box-sizing:border-box}
+.fx-row .fx-remove{position:absolute;top:6px;right:6px}
+.fx-row .fx-name{padding-right:34px}
+.fx-box{margin:8px 0}
+.wheel-free{display:flex;align-items:center;gap:8px;padding:10px 16px 0;font-size:.8125rem;color:#6b5a4a}
+.wheel-free input{width:110px;padding:8px;border:1px solid #d9c9b8;border-radius:10px;font-size:1rem;text-align:right}

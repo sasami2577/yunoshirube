@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261230i">
+<link rel="stylesheet" href="styles.css?v=20261230j">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -53,7 +53,7 @@
   </div>
 </header>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.2.06</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.2.07</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -3829,6 +3829,7 @@
 
 <label class="full compact-top">🍜 お食事処の特徴（メニュー・名物等）<textarea id="restaurantFeature" rows="2"></textarea></label>
 
+<label class="full compact-top">🏷 施設名（ある場合）<input type="text" id="restaurantFacilityName" maxlength="60" placeholder="例：〇〇食堂"></label>
 <fieldset class="full compact-top"><legend>🕒 営業時間</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="restaurantHoursType" value="不明" checked>不明</label>
 <label><input type="radio" name="restaurantHoursType" value="施設の営業時間と同じ">施設の営業時間と同じ</label>
@@ -3841,6 +3842,9 @@
 <button type="button" id="addRestaurantAdditionalHours" class="secondary">＋ 追加</button>
 </div>
 </fieldset>
+<label class="full compact-top">📞 電話番号（ある場合）<input type="tel" inputmode="tel" class="fx-phone" id="restaurantPhone" maxlength="20" placeholder="例：0857-00-0000"></label>
+<div class="fx-wrap compact-top"><p class="note-inline">施設が複数ある場合は追加してください（最大5件）</p><div id="restaurantExtraRows"></div><button type="button" class="secondary fx-add" data-fx="restaurant">＋ 施設を追加</button></div>
+
 
 <fieldset class="full compact-top"><legend>💴 決済方法（お食事処）</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="restaurantPayment" value="現金">現金</label>
@@ -3942,6 +3946,7 @@
 <textarea id="shopItemsOther" class="auto-grow hidden compact-top" placeholder="その他の内容を入力" rows="1"></textarea>
 </fieldset>
 
+<label class="full compact-top">🏷 施設名（ある場合）<input type="text" id="shopFacilityName" maxlength="60" placeholder="例：〇〇売店"></label>
 <fieldset class="full compact-top"><legend>🕒 営業時間（売店）</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="shopHoursType" value="不明" checked>不明</label>
 <label><input type="radio" name="shopHoursType" value="施設の営業時間と同じ">施設の営業時間と同じ</label>
@@ -3954,6 +3959,9 @@
 <button type="button" id="addShopAdditionalHours" class="secondary">＋ 追加</button>
 </div>
 </fieldset>
+<label class="full compact-top">📞 電話番号（ある場合）<input type="tel" inputmode="tel" class="fx-phone" id="shopPhone" maxlength="20" placeholder="例：0857-00-0000"></label>
+<div class="fx-wrap compact-top"><p class="note-inline">施設が複数ある場合は追加してください（最大5件）</p><div id="shopExtraRows"></div><button type="button" class="secondary fx-add" data-fx="shop">＋ 施設を追加</button></div>
+
 
 <fieldset class="full compact-top"><legend>💴 決済方法（売店）</legend><div class="checks closed-badges">
 <label><input type="checkbox" name="shopPayment" value="現金">現金</label>
@@ -4105,6 +4113,7 @@
 <button type="button" id="addMassageFee" class="secondary">＋ 追加</button>
 </fieldset>
 
+<label class="full compact-top">🏷 施設名（ある場合）<input type="text" id="massageFacilityName" maxlength="60" placeholder="例：〇〇リラクゼーション"></label>
 <fieldset class="full compact-top"><legend>🕒 営業時間（マッサージ）</legend><div class="checks closed-badges tint-badges">
 <label><input type="radio" name="massageHoursType" value="不明" checked>不明</label>
 <label><input type="radio" name="massageHoursType" value="施設の営業時間と同じ">施設の営業時間と同じ</label>
@@ -4117,6 +4126,9 @@
 <button type="button" id="addMassageAdditionalHours" class="secondary">＋ 追加</button>
 </div>
 </fieldset>
+<label class="full compact-top">📞 電話番号（ある場合）<input type="tel" inputmode="tel" class="fx-phone" id="massagePhone" maxlength="20" placeholder="例：0857-00-0000"></label>
+<div class="fx-wrap compact-top"><p class="note-inline">施設が複数ある場合は追加してください（最大5件）</p><div id="massageExtraRows"></div><button type="button" class="secondary fx-add" data-fx="massage">＋ 施設を追加</button></div>
+
 
 <fieldset class="full compact-top"><legend>⏸ 休止時間（開始〜終了）</legend><div class="grid two">
 <label>開始<div class="time-select"><select id="massagePauseStartHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="massagePauseStartMinute"><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select></div></label><label>終了<div class="time-select"><select id="massagePauseEndHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="massagePauseEndMinute"><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><span class="next-day-check"><input type="checkbox" id="massagePauseEndNext" aria-label="翌日（日付をまたぐ）"><span>翌</span></span></div></label>
@@ -4201,6 +4213,8 @@
 </div></fieldset>
 
 <div class="hidden" id="poolDetailWrap">
+<label class="full compact-top">🏷 施設名（ある場合）<input type="text" id="poolFacilityName" maxlength="60" placeholder="例：〇〇プール"></label>
+
 <fieldset class="full compact-top"><legend>⏸ 休止時間（開始〜終了）</legend><div class="grid two">
 <label>開始<div class="time-select"><select id="poolPauseStartHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="poolPauseStartMinute"><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select></div></label><label>終了<div class="time-select"><select id="poolPauseEndHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="poolPauseEndMinute"><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><span class="next-day-check"><input type="checkbox" id="poolPauseEndNext" aria-label="翌日（日付をまたぐ）"><span>翌</span></span></div></label>
 </div></fieldset>
@@ -4248,6 +4262,8 @@
 <label><input type="radio" name="poolHandrail" value="なし">なし</label>
 </div></fieldset>
 
+<label class="full compact-top">📞 電話番号（ある場合）<input type="tel" inputmode="tel" class="fx-phone" id="poolPhone" maxlength="20" placeholder="例：0857-00-0000"></label>
+<div class="fx-wrap compact-top"><p class="note-inline">施設が複数ある場合は追加してください（最大5件）</p><div id="poolExtraRows"></div><button type="button" class="secondary fx-add" data-fx="pool">＋ 施設を追加</button></div>
 </div>
 </div>
 
@@ -4259,6 +4275,8 @@
 </div></fieldset>
 
 <div class="hidden" id="accommodationDetailWrap">
+<label class="full compact-top">🏷 施設名（ある場合）<input type="text" id="accommodationFacilityName" maxlength="60" placeholder="例：〇〇旅館"></label>
+
 <fieldset class="full compact-top"><legend>🛏 客室（部屋名・人数・料金）</legend>
 <p class="note-inline">部屋・プランごとに追加できます（最大10件）。</p>
 <div id="accRoomRows"></div>
@@ -4271,6 +4289,8 @@
 <label>時刻<div class="time-select"><select id="accCheckoutHour"><option value="">--</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="accCheckoutMinute"><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select></div></label>
 </div></fieldset>
 <label class="full compact-top">📝 宿泊の備考<textarea id="accNote" class="auto-grow" rows="1" placeholder="例：素泊まりのみ／食事付きプランは公式サイトへ"></textarea></label>
+<label class="full compact-top">📞 電話番号（ある場合）<input type="tel" inputmode="tel" class="fx-phone" id="accommodationPhone" maxlength="20" placeholder="例：0857-00-0000"></label>
+<div class="fx-wrap compact-top"><p class="note-inline">施設が複数ある場合は追加してください（最大5件）</p><div id="accommodationExtraRows"></div><button type="button" class="secondary fx-add" data-fx="accommodation">＋ 施設を追加</button></div>
 </div>
 </div>
 
@@ -4628,7 +4648,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261230i"></script>
+<script src="app.js?v=20261230j"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
