@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261231f">
+<link rel="stylesheet" href="styles.css?v=20261231g">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -80,7 +80,7 @@
 })();
 </script>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.2.13</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.2.14</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -4693,12 +4693,11 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261231f"></script>
+<script src="app.js?v=20261231g"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
-  <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
-    <img id="adBannerImg" src="" alt="" title="">
-  </a>
+  <span class="ad-pr">PR</span>
+  <div id="adItems" class="ad-items"></div>
   <img id="adBannerPixel" src="" alt="" width="1" height="1" style="position:absolute;left:-9999px">
 </div>
 <script>
@@ -4709,7 +4708,18 @@
   });
 
   (function () {
+    // 入浴・サウナ・バス用品などの商品広告（正方形）。画面幅に合わせて数個ずつ並べ、一定時間ごとに入れ替えます。
     const ads = [
+      { href: "https://hb.afl.rakuten.co.jp/ichiba/5bbfaf41.1d8dd7b5.5bbfaf42.3b33ebc6/_RTLink145252?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fd-dish%2Ftms4203ry%2F&link_type=pict&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9", img: "https://hbb.afl.rakuten.co.jp/hgb/5bbfaf41.1d8dd7b5.5bbfaf42.3b33ebc6/?me_id=1297188&item_id=10002741&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fd-dish%2Fcabinet%2F12584579%2Ftms4203_s1.jpg%3F_ex%3D240x240&s=240x240&t=pict" },
+      { href: "https://hb.afl.rakuten.co.jp/ichiba/5bbfac4b.a666d3f7.5bbfac4c.7616a0f8/_RTLink145252?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ftrustthyme-progress%2F23p44833%2F&link_type=pict&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9", img: "https://hbb.afl.rakuten.co.jp/hgb/5bbfac4b.a666d3f7.5bbfac4c.7616a0f8/?me_id=1410569&item_id=10000107&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Ftrustthyme-progress%2Fcabinet%2F11990921%2F11990967%2Fimgrc0124585520.jpg%3F_ex%3D240x240&s=240x240&t=pict" },
+      { href: "https://hb.afl.rakuten.co.jp/ichiba/5bb94015.b0d3484f.5bb94016.0ff4a39f/_RTLink145252?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fladlemark%2Flm-2503001%2F&link_type=pict&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9", img: "https://hbb.afl.rakuten.co.jp/hgb/5bb94015.b0d3484f.5bb94016.0ff4a39f/?me_id=1430039&item_id=10000013&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fladlemark%2Fcabinet%2F11841900%2F37.jpg%3F_ex%3D240x240&s=240x240&t=pict" },
+      { href: "https://hb.afl.rakuten.co.jp/ichiba/5bbfbf0f.7fd01e22.5bbfbf10.013df2c9/_RTLink145252?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fthinkrich%2Fq03291%2F&link_type=pict&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9", img: "https://hbb.afl.rakuten.co.jp/hgb/5bbfbf0f.7fd01e22.5bbfbf10.013df2c9/?me_id=1333995&item_id=10163002&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fthinkrich%2Fcabinet%2Fmuryou_18%2Fs18571-q.jpg%3F_ex%3D240x240&s=240x240&t=pict" },
+      { href: "https://hb.afl.rakuten.co.jp/ichiba/5bbfc072.4ffc0e77.5bbfc073.6c388d39/_RTLink145252?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ff382027-imabari%2Fa-1336432%2F&link_type=pict&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9", img: "https://hbb.afl.rakuten.co.jp/hgb/5bbfc072.4ffc0e77.5bbfc073.6c388d39/?me_id=1387343&item_id=10001098&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Ff382027-imabari%2Fcabinet%2Fsyashin1%2F10337155%2Fimgrc0108831100.jpg%3F_ex%3D240x240&s=240x240&t=pict" },
+      { href: "https://hb.afl.rakuten.co.jp/ichiba/5bbfc15b.11898208.5bbfc15c.a7c351c3/_RTLink145252?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fg-7netstore%2Fsauna-hh%2F&link_type=pict&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9", img: "https://hbb.afl.rakuten.co.jp/hgb/5bbfc15b.11898208.5bbfc15c.a7c351c3/?me_id=1426559&item_id=10000567&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fg-7netstore%2Fcabinet%2Flife%2Fbath%2Fsaunahat%2F0000004230000.jpg%3F_ex%3D240x240&s=240x240&t=pict" },
+      { href: "https://hb.afl.rakuten.co.jp/ichiba/5bbfc1fe.164c0598.5bbfc1ff.766bde37/_RTLink145252?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Flebenwood%2Flbw-9031%2F&link_type=pict&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjI0MHgyNDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9", img: "https://hbb.afl.rakuten.co.jp/hgb/5bbfc1fe.164c0598.5bbfc1ff.766bde37/?me_id=1383523&item_id=10004983&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Flebenwood%2Fcabinet%2F08503648%2F08689564%2F12523676%2F1.jpg%3F_ex%3D240x240&s=240x240&t=pict" }
+    ];
+    // 旅行系などの横長バナー（現在は使用していません。戻す時は下の配列を ads に入れてください）
+    const BANNER_ADS_OFF = [
       {
         href: "https://hb.afl.rakuten.co.jp/hgc/5bb9d946.65256b8a.57712bff.daa9cf75/_RTLink145252?pc=https%3A%2F%2Fwww.rakuten.co.jp%2Fladlemark%2F&link_type=pict&ut=eyJwYWdlIjoic2hvcCIsInR5cGUiOiJwaWN0IiwiY29sIjoxLCJjYXQiOjEsImJhbiI6MzE3MTA4OSwiYW1wIjpmYWxzZX0%3D",
         img: "https://hbb.afl.rakuten.co.jp/hlb/5bb9d946.65256b8a.57712bff.daa9cf75/?sid=1&shop=ladlemark&size=1&kind=2&me_id=1430039&me_adv_id=3171089&t=logo"
@@ -4757,34 +4767,26 @@
       }
     ];
 
-    let currentAdIndex = Math.floor(Math.random() * ads.length);
-    const linkEl = document.getElementById("adBannerLink");
-    const imgEl = document.getElementById("adBannerImg");
-    const pixelEl = document.getElementById("adBannerPixel");
-
-    function showAd(index) {
-      if (!linkEl || !imgEl) return;
-      linkEl.href = ads[index].href;
-      imgEl.src = ads[index].img;
-      if (pixelEl) {
-        pixelEl.src = ads[index].pixel || "";
-      }
+    const wrap = document.getElementById("adBannerWrap");
+    const box = document.getElementById("adItems");
+    if (!wrap || !box || !ads.length) return;
+    const order = ads.slice().sort(() => Math.random() - 0.5);
+    function perPage() {
+      const n = Math.floor((Math.min(window.innerWidth, 560) - 52) / 84);
+      return Math.max(2, Math.min(4, n, order.length));
     }
-
-    function nextRandomAdIndex() {
-      if (ads.length <= 1) return 0;
-      let next;
-      do {
-        next = Math.floor(Math.random() * ads.length);
-      } while (next === currentAdIndex);
-      return next;
+    let start = 0;
+    function render() {
+      const n = perPage();
+      const items = [];
+      for (let i = 0; i < n; i++) items.push(order[(start + i) % order.length]);
+      box.innerHTML = items.map((a) => '<a href="' + a.href.replace(/"/g, "&quot;") + '" target="_blank" rel="nofollow sponsored noopener"><img src="' + a.img.replace(/"/g, "&quot;") + '" alt="広告商品" loading="lazy"></a>').join("");
     }
-
-    showAd(currentAdIndex);
-    setInterval(() => {
-      currentAdIndex = nextRandomAdIndex();
-      showAd(currentAdIndex);
-    }, 6000);
+    render();
+    window.addEventListener("resize", render);
+    if (order.length > perPage()) {
+      setInterval(() => { start = (start + perPage()) % order.length; render(); }, 6000);
+    }
   })();
 </script>
 </body></html>

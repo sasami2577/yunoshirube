@@ -1482,3 +1482,12 @@ body:has(#dayTripsView:not(.hidden)) #openDayTripsButton{display:none}
 body:has(#detailView:not(.hidden)) #openFilterButton,
 body:has(#detailView:not(.hidden)) #openAreasButton,
 body:has(#detailView:not(.hidden)) #openDayTripsButton{display:none}
+
+/* Ver.2.14 商品広告（正方形を数個ならべる） */
+.ad-items{display:flex;gap:6px;justify-content:center;align-items:center}
+.ad-items a{display:block;flex:0 0 auto;width:78px;height:78px;line-height:0}
+.ad-items img{width:78px;height:78px;object-fit:cover;border-radius:8px;background:#f3efea}
+.ad-pr{position:absolute;left:6px;top:4px;font-size:.625rem;font-weight:700;color:#8a837c;border:1px solid #cfc8c0;border-radius:4px;padding:0 4px;line-height:1.4;background:#fff}
+.ad-banner-wrap{padding-top:16px}
+body.ad-banner-visible{padding-bottom:110px}
+body.ad-banner-visible .scroll-to-top{bottom:122px}
