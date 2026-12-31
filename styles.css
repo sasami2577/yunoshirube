@@ -5,7 +5,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:calc(16px * v
 .site-footer{text-align:center;padding:30px 20px 50px}
 .ad-banner-wrap{position:fixed;left:0;right:0;bottom:0;z-index:1400;padding:8px 40px 8px 8px;text-align:center;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.15)}
 .ad-banner-image-link{display:inline-block;line-height:0}
-.ad-banner-image-link img{max-width:100%;height:auto;border-radius:6px}
+.ad-banner-image-link{display:inline-flex;align-items:center;justify-content:center;height:60px;max-width:100%}
+.ad-banner-image-link img{max-width:100%;max-height:60px;width:auto;height:auto;object-fit:contain;border-radius:6px}
 .ad-banner-close{position:absolute;top:6px;right:6px;background:transparent;color:#615a53;border:none;width:26px;height:26px;font-size:0.9375rem;line-height:1;z-index:1}
 .ad-banner-wrap.hidden{display:none}
 body.map-fullscreen-active .ad-banner-wrap{display:none}
