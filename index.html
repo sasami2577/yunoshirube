@@ -41,7 +41,7 @@
 <title>ゆのしるべ｜みんなでつくる温泉・サウナ情報</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261231d">
+<link rel="stylesheet" href="styles.css?v=20261231e">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
@@ -52,8 +52,35 @@
     <button type="button" id="openFeedbackButton" class="feedback-link-header">💬 ご意見</button>
   </div>
 </header>
+<div id="noticeTicker" class="notice-ticker hidden" role="region" aria-label="ゆのしるべ運営からのお知らせ"><div class="nt-track" id="noticeTickerTrack"></div></div>
+<script>
+// ゆのしるべ運営からのお知らせ：until（日本時間・この日まで表示）を過ぎると自動で消えます。お知らせを増やす時はここに追加してください。
+(function () {
+  const NOTICES = [
+    { text: "📢 年末年始は休館日や営業時間が通常と異なる場合があります。ご利用前に各施設の営業情報をご確認ください。", until: "2027-01-10", color: "red" }
+  ];
+  const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  const active = NOTICES.filter((n) => !n.until || today <= n.until);
+  const box = document.getElementById("noticeTicker");
+  const track = document.getElementById("noticeTickerTrack");
+  if (!box || !track || !active.length) return;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+  box.classList.remove("hidden");
+  box.classList.add("nt-" + (active[0].color || "red"));
+  const group = () => '<span class="nt-group">' + active.map((n) => '<span class="nt-item">' + esc(n.text) + '</span>').join("") + '</span>';
+  track.innerHTML = group();
+  // 1グループが画面幅より長くなるまで繰り返し、同じものをもう1組つなげて無限ループにする
+  const first = track.firstElementChild;
+  const base = first.innerHTML;
+  let guard = 0;
+  while (first.offsetWidth < box.clientWidth * 1.2 && guard++ < 20) first.innerHTML += base;
+  track.innerHTML += first.outerHTML;
+  const w = first.offsetWidth;
+  track.style.setProperty("--nt-dur", Math.max(12, Math.round(w / 55)) + "s");
+})();
+</script>
 <section class="hero hero-wa" id="heroSection">
-  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.2.11</span>
+  <div class="hero-corner"><span class="app-version" id="appVersion">Ver.2.12</span>
   </div>
   <h1>行きたい<em>温泉・サウナ</em>を探そう。</h1>
   <p class="sub-copy">全国の温泉施設を、みんなで記録・共有。</p>
@@ -4666,7 +4693,7 @@
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
 <script src="municipalities.js?v=20261003d"></script>
 <script src="config.js?v=20261003d"></script>
-<script src="app.js?v=20261231d"></script>
+<script src="app.js?v=20261231e"></script>
 <div class="ad-banner-wrap" id="adBannerWrap">
   <button type="button" id="adBannerClose" class="ad-banner-close" aria-label="広告を閉じる">✕</button>
   <a id="adBannerLink" href="#" target="_blank" rel="nofollow sponsored noopener" class="ad-banner-image-link">
