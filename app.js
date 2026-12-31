@@ -1558,9 +1558,11 @@
       closed_irregular: checkedBool("closedIrregular"),
       closed_calendar_based: checkedBool("closedCalendarBased"),
       closed_obon_status: radioValue("closedObonStatus") || "不明",
+      closed_obon_short: checkedBool("closedObonShort"),
       closed_obon_start: radioValue("closedObonStatus") === "あり" ? (value("closedObonStart") || null) : null,
       closed_obon_end: radioValue("closedObonStatus") === "あり" ? (value("closedObonEnd") || null) : null,
       closed_newyear_status: radioValue("closedNewyearStatus") || "不明",
+      closed_newyear_short: checkedBool("closedNewyearShort"),
       closed_newyear_start: radioValue("closedNewyearStatus") === "あり" ? (value("closedNewyearStart") || null) : null,
       closed_newyear_end: radioValue("closedNewyearStatus") === "あり" ? (value("closedNewyearEnd") || null) : null,
       closed_holiday_rule: radioValue("closedHolidayRule") || null,
@@ -3065,10 +3067,12 @@
     if (item.closed_irregular) $("closedIrregular").checked = true;
     if (item.closed_calendar_based) $("closedCalendarBased").checked = true;
     setRadioValue("closedObonStatus", item.closed_obon_status || "不明");
+    if ($("closedObonShort")) $("closedObonShort").checked = !!item.closed_obon_short;
     setValue("closedObonStart", item.closed_obon_start || "");
     setValue("closedObonEnd", item.closed_obon_end || "");
     $("closedObonWrap")?.classList.toggle("hidden", item.closed_obon_status !== "あり");
     setRadioValue("closedNewyearStatus", item.closed_newyear_status || "不明");
+    if ($("closedNewyearShort")) $("closedNewyearShort").checked = !!item.closed_newyear_short;
     setValue("closedNewyearStart", item.closed_newyear_start || "");
     setValue("closedNewyearEnd", item.closed_newyear_end || "");
     $("closedNewyearWrap")?.classList.toggle("hidden", item.closed_newyear_status !== "あり");
@@ -4170,7 +4174,7 @@
     "morning_bath_open_time", "morning_bath_close_time", "morning_bath_last_entry", "morning_bath_days", "morning_bath_additional_hours",
     "other_hours_label", "other_hours_open_time", "other_hours_close_time", "other_hours_last_entry", "other_hours_days", "other_hours_additional_hours",
     "closed_nth_weeks", "closed_nth_weekday", "closed_monthly_dates",
-    "closed_irregular", "closed_calendar_based", "closed_obon_status", "closed_obon_start", "closed_obon_end", "closed_newyear_status", "closed_newyear_start", "closed_newyear_end", "training_room_status", "closed_holiday_rule", "closed_day_pattern_note",
+    "closed_irregular", "closed_calendar_based", "closed_obon_status", "closed_obon_short", "closed_newyear_short", "closed_obon_start", "closed_obon_end", "closed_newyear_status", "closed_newyear_start", "closed_newyear_end", "training_room_status", "closed_holiday_rule", "closed_day_pattern_note",
     "access_method", "note_images", "accommodation_status", "accommodation_rooms", "accommodation_checkin_start", "accommodation_checkin_end", "accommodation_checkout", "accommodation_note", "address", "aed_facility_status", 
     "amenity_note_female", "amenity_note_male", "area", "baby_bed_female", 
     "baby_bed_male", "baby_chair_female", "baby_chair_male", "basin_female", "basin_male", 
@@ -6552,14 +6556,16 @@
           ${item.closed_days_note ? detailRow("📝 補足", escapeHtml(item.closed_days_note)) : ""}${noteImgs(item, "closed_days_note")}
           ${(() => {
             const md = (v) => { const m = String(v || "").match(/^(\d+)\/(\d+)$/); return m ? `${Number(m[1])}月${Number(m[2])}日` : ""; };
-            const line = (label, st, s, e) => {
-              if (st === "なし") return detailRow(label, "定休日なし");
-              if (st !== "あり") return "";
+            const line = (label, st, s, e, short) => {
+              const sh = short ? "短縮営業あり" : "";
+              if (st === "なし") return detailRow(label, sh ? `定休日なし（${sh}）` : "定休日なし");
+              if (st !== "あり") return sh ? detailRow(label, sh) : "";
               const a = md(s), b = md(e);
-              return detailRow(label, a && b ? `${a} 〜 ${b}` : (a || b || "あり"));
+              const base = a && b ? `${a}\u00a0〜\u00a0${b}` : (a || b || "あり");
+              return detailRow(label, sh ? `${base}（定休）＋${sh}` : base);
             };
-            return line("🎑 お盆期間の定休日", item.closed_obon_status, item.closed_obon_start, item.closed_obon_end)
-              + line("🎍 年末年始の定休日", item.closed_newyear_status, item.closed_newyear_start, item.closed_newyear_end);
+            return line("🎑 お盆期間の定休日", item.closed_obon_status, item.closed_obon_start, item.closed_obon_end, item.closed_obon_short)
+              + line("🎍 年末年始の定休日", item.closed_newyear_status, item.closed_newyear_start, item.closed_newyear_end, item.closed_newyear_short);
           })()}
           ${item.closed_holiday_rule ? detailRow("🎌 祝日", escapeHtml(item.closed_holiday_rule)) : ""}
           ${item.closed_day_pattern_note ? detailRow("🔁 定休日のパターン", escapeHtml(item.closed_day_pattern_note)) : ""}${noteImgs(item, "closed_day_pattern_note")}
