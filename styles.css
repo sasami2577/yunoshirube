@@ -1462,3 +1462,9 @@ body:has(#dayTripsView:not(.hidden)) #openDayTripsButton{display:none}
 .rental-row.benefit-row,#modal .rental-row.benefit-row{grid-template-columns:1fr 76px 36px 36px!important}
 .benefit-yen{height:44px;border:1px solid #e1dcd7;background:#f2efed;color:#6b5a4a;border-radius:12px;font-weight:800;font-size:.9rem;cursor:pointer;padding:0}
 .benefit-yen.is-on{background:#875020;border-color:#875020;color:#fff}
+
+/* Ver.2.10 見出しのボーダー・料金行の左項目を広く・回数券のはみ出し修正 */
+.detail-section .field-title.notice-hl{width:fit-content;max-width:100%;background:linear-gradient(transparent 55%,var(--hl,#ffe08a) 55%)}
+.detail-section .field-title.notice-gap{margin-top:1.6em}
+.detail-info-row.rental-d .dir-label,.detail-info-row.fee-ticket .dir-label{flex:1 1 0!important;max-width:none!important;min-width:0!important;white-space:normal;word-break:break-word}
+.detail-info-row.rental-d .dir-value,.detail-info-row.fee-ticket .dir-value{flex:0 0 auto!important;max-width:none!important;min-width:max-content!important;white-space:nowrap!important;justify-content:flex-end;padding-left:8px}

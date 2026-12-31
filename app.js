@@ -2158,6 +2158,7 @@
       tissue_male: radioValue("maleTissue"),
       cotton_swab_male: radioValue("maleCottonSwab"),
       cosmetics_male: radioValue("maleCosmetics"),
+      comb_brush_male: radioValue("maleCombBrush"),
       hair_tie_male: radioValue("maleHairTie"),
       powder_room_male: radioValue("malePowderRoom"),
       vanity_male: radioValue("maleVanity"),
@@ -2207,6 +2208,7 @@
       tissue_female: radioValue("femaleTissue"),
       cotton_swab_female: radioValue("femaleCottonSwab"),
       cosmetics_female: radioValue("femaleCosmetics"),
+      comb_brush_female: radioValue("femaleCombBrush"),
       hair_tie_female: radioValue("femaleHairTie"),
       powder_room_female: radioValue("femalePowderRoom"),
       vanity_female: radioValue("femaleVanity"),
@@ -3601,6 +3603,7 @@
     setRadioValue("maleTissue", item.tissue_male);
     setRadioValue("maleCottonSwab", item.cotton_swab_male);
     setRadioValue("maleCosmetics", item.cosmetics_male);
+    setRadioValue("maleCombBrush", item.comb_brush_male);
     setRadioValue("maleHairTie", item.hair_tie_male);
     setRadioValue("malePowderRoom", item.powder_room_male);
     setRadioValue("maleVanity", item.vanity_male);
@@ -3644,6 +3647,7 @@
     setRadioValue("femaleTissue", item.tissue_female);
     setRadioValue("femaleCottonSwab", item.cotton_swab_female);
     setRadioValue("femaleCosmetics", item.cosmetics_female);
+    setRadioValue("femaleCombBrush", item.comb_brush_female);
     setRadioValue("femaleHairTie", item.hair_tie_female);
     setRadioValue("femalePowderRoom", item.powder_room_female);
     setRadioValue("femaleVanity", item.vanity_female);
@@ -4192,7 +4196,7 @@
     "cold_bath_note_male", "cold_bath_shape_female", "cold_bath_shape_male", 
     "cold_bath_source_female", "cold_bath_source_male", "cold_bath_temp_max_female", 
     "cold_bath_temp_max_male", "cold_bath_temp_min_female", "cold_bath_temp_min_male", 
-    "cold_shower_female", "cold_shower_male", "cosmetics_female", "cosmetics_male", 
+    "cold_shower_female", "cold_shower_male", "cosmetics_female", "cosmetics_male", "comb_brush_female", "comb_brush_male", 
     "cotton_swab_female", "cotton_swab_male", "coworking_features", "coworking_note", 
     "coworking_space_status", "created_at", "deck_chair_count_female", "deck_chair_count_male", 
     "deck_chair_female", "deck_chair_male", "dryer_brand_female", "dryer_brand_male", 
@@ -6045,7 +6049,7 @@
     }
     if (asRows) {
       return items.map((it) => it.yen
-        ? detailRow(escapeHtml(it.service || "対象サービス不明"), escapeHtml(/^\d+$/.test(String(it.content || "").trim()) ? `${it.content}円` : (it.content || "")))
+        ? detailRow(escapeHtml(it.service || "対象サービス不明"), escapeHtml(/^\d+$/.test(String(it.content || "").trim()) ? `${it.content}円` : (it.content || "")), /^\d+$/.test(String(it.content || "").trim()) ? "rental-d" : "")
         : detailRow(escapeHtml(it.service || "対象サービス不明"), escapeHtml(it.content || ""), "stack")).join("");
     }
     return `
@@ -6566,8 +6570,8 @@
             if (!(item.notice_info || item.event_info || item.bath_day_event_info || bathPoint)) return "";
             return `
                 ${detailSubhead("📢 お知らせ・イベント情報")}
-                ${item.notice_info ? `<p class="field-title">📢 施設からのお知らせ情報</p><p class="detail-note">${escapeHtml(item.notice_info)}</p>` : ""}
-                ${item.event_info ? `<p class="field-title">📢 イベント情報・期間限定情報</p><p class="detail-note">${escapeHtml(item.event_info)}</p>` : ""}
+                ${item.notice_info ? `<p class="field-title notice-hl">📢 施設からのお知らせ情報</p><p class="detail-note">${escapeHtml(item.notice_info)}</p>` : ""}
+                ${item.event_info ? `<p class="field-title notice-hl notice-gap">📢 イベント情報・期間限定情報</p><p class="detail-note">${escapeHtml(item.event_info)}</p>` : ""}
                 ${item.bath_day_event_info || bathPoint ? `<p class="field-title">♨️ お風呂の日イベント情報</p>${item.bath_day_event_info ? `<p class="detail-note">${escapeHtml(item.bath_day_event_info)}</p>` : ""}${bathPoint ? `<p class="detail-note">♨️ ${escapeHtml(bathPoint)}</p>` : ""}` : ""}
               `;
           })()}
@@ -7312,6 +7316,7 @@
             ${detailField("🪥 ティッシュ", item.tissue_male)}
             ${detailField("🪥 綿棒", item.cotton_swab_male)}
             ${detailField("🪥 化粧品", item.cosmetics_male)}
+            ${detailField("🪮 くし・ブラシ", item.comb_brush_male)}
             ${detailField("🪥 ヘアゴム", item.hair_tie_male)}
             ${detailField("💄 パウダールーム", item.powder_room_male)}
             ${detailField("💄 洗面台", item.vanity_male)}
@@ -7373,6 +7378,7 @@
             ${detailField("🪥 ティッシュ", item.tissue_female)}
             ${detailField("🪥 綿棒", item.cotton_swab_female)}
             ${detailField("🪥 化粧品", item.cosmetics_female)}
+            ${detailField("🪮 くし・ブラシ", item.comb_brush_female)}
             ${detailField("🪥 ヘアゴム", item.hair_tie_female)}
             ${detailField("💄 パウダールーム", item.powder_room_female)}
             ${detailField("💄 洗面台", item.vanity_female)}
