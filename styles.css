@@ -1501,3 +1501,9 @@ body.ad-banner-visible .scroll-to-top{bottom:122px}
 .ad-banner-wrap{padding-right:34px}
 body.ad-banner-visible{padding-bottom:96px}
 body.ad-banner-visible .scroll-to-top{bottom:108px}
+
+/* Ver.2.16 ヘッダーにバージョン表記・ヒーローの余白・お知らせの積み重ね */
+header .brand b .app-version{position:static;display:inline-block;margin-left:.6em;font-size:.6875rem;font-weight:800;color:#a08a74;letter-spacing:.02em;vertical-align:baseline}
+.hero.hero-wa{padding-top:14px!important}
+.notice-ticker.nt-blue{background:#d6ecfb;color:#1f5f8f}
+.notice-ticker-stack.hidden{display:none}
