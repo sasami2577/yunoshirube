@@ -1491,3 +1491,13 @@ body:has(#detailView:not(.hidden)) #openDayTripsButton{display:none}
 .ad-banner-wrap{padding-top:16px}
 body.ad-banner-visible{padding-bottom:110px}
 body.ad-banner-visible .scroll-to-top{bottom:122px}
+
+/* Ver.2.15 商品広告：5個ずつ・横スライド */
+.ad-items{display:block;overflow:hidden;width:100%;--ad-size:62px}
+.ad-track{display:flex;width:100%}
+.ad-page{flex:0 0 100%;display:flex;gap:6px;justify-content:center;align-items:center}
+.ad-page a{display:block;flex:0 0 auto;width:var(--ad-size);height:var(--ad-size);line-height:0}
+.ad-page img{width:var(--ad-size);height:var(--ad-size);object-fit:cover;border-radius:8px;background:#f3efea}
+.ad-banner-wrap{padding-right:34px}
+body.ad-banner-visible{padding-bottom:96px}
+body.ad-banner-visible .scroll-to-top{bottom:108px}
