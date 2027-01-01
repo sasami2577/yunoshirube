@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
 
-Sitemap: https://sasami2577.github.io/yunoshirube/sitemap.xml
+Sitemap: https://yunoshirube.com/sitemap.xml
