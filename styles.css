@@ -284,7 +284,7 @@ body.ad-banner-visible .scroll-to-top{bottom:90px}
 .detail-section h3{margin:0 0 12px;font-size:1rem;color:#714117}
 .detail-subhead{margin:18px 0 8px;font-size:0.875rem;color:#45403b;font-weight:700;border-left:3px solid #e4cdb9;padding-left:8px}
 .detail-subhead:first-of-type{margin-top:0}
-.detail-gap{height:0.6em}
+.detail-gap{height:0.6em}.detail-gap-lg{height:1.2em}
 .form-gap{height:1.6em}
 .detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 20px}
 .detail-item dt{font-size:0.75rem;color:#837d77;margin:0}

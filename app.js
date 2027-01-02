@@ -2506,6 +2506,7 @@
       spring_takeaway_status: radioValue("springTakeawayStatus"),
       spring_drinking_status: radioValue("springDrinkingStatus"),
       spring_drinking_note: radioValue("springDrinkingStatus") === "あり" ? (value("springDrinkingNote") || null) : null,
+      black_vinegar_status: radioValue("blackVinegarStatus"),
       onsen_tamago_status: radioValue("onsenTamagoStatus"),
       wifi_facility: radioValue("wifiFacility"),
       wifi_fee_minutes: numberValue("wifiFeeMinutes"),
@@ -3997,6 +3998,7 @@
     setRadioValue("springTakeawayStatus", item.spring_takeaway_status);
     setRadioValue("springDrinkingStatus", item.spring_drinking_status);
     setValue("springDrinkingNote", item.spring_drinking_note);
+    setRadioValue("blackVinegarStatus", item.black_vinegar_status);
     setRadioValue("onsenTamagoStatus", item.onsen_tamago_status);
     setRadioValue("wifiFacility", item.wifi_facility);
     if (item.wifi_facility === "有料") {
@@ -4181,7 +4183,7 @@
     "bath_anteroom_female", "bath_drinking_water_female", "bath_mural_female", "bath_mural_type_female", "bath_mural_motif_female", "bath_mural_place_female", "bath_anteroom_male", "bath_drinking_water_male", "bath_mural_male", "bath_mural_type_male", "bath_mural_motif_male", "bath_mural_place_male", "bath_chair_female", "bath_chair_male", 
     "bath_event_detail_female", "bath_event_detail_male", "bath_event_female", "bath_event_male", 
     "bath_fees", "ticket_fees", "disability_fees", "disability_fee_note", "member_benefits", "special_coupons", "discount_supplementary_note", "bath_function_female", "bath_function_male", "bath_handrail_female", 
-    "bath_handrail_male", "bath_location_female", "bath_location_male", "bath_note_female", 
+    "bath_handrail_male", "bath_location_female", "bath_location_male", "bath_note_female", "black_vinegar_status", 
     "bath_note_male", "bath_shape_female", "bath_shape_male", "bath_mural_type_male", "bath_mural_motif_male", "bath_mural_place_male", "bath_mural_type_female", "bath_mural_motif_female", "bath_mural_place_female", "bath_toys_detail_female", 
     "bath_toys_detail_male", "bath_toys_female", "bath_toys_male", "bath_trash_bin_female", 
     "bath_trash_bin_male", "bench_count_female", "bench_count_male", "bench_female", "bench_male", 
@@ -6692,6 +6694,7 @@
           ${detailSubhead("🛀 浴槽の機能・種類")}
           ${detailTags(item.bath_function_male) || `<p class="detail-note-tight">情報がありません。</p>`}
 
+          <div class="detail-gap detail-gap-lg"></div>
           ${detailRow("♨️ 浴場の場所", detailTags(item.bath_location_male))}
 
           ${detailSubhead("🛀 浴場内の手すり")}
@@ -6741,6 +6744,7 @@
           ${detailSubhead("🛀 浴槽の機能・種類")}
           ${detailTags(item.bath_function_female) || `<p class="detail-note-tight">情報がありません。</p>`}
 
+          <div class="detail-gap detail-gap-lg"></div>
           ${detailRow("♨️ 浴場の場所", detailTags(item.bath_location_female))}
 
           ${detailSubhead("🛀 浴場内の手すり")}
@@ -7733,7 +7737,7 @@
           </div>
 
           <div class="detail-grid">
-            ${detailField("🎮 ゲームコーナー", item.game_corner_status)}
+            ${detailField("🕹 ゲームコーナー・ガチャガチャ", item.game_corner_status)}
             ${detailField("👧🏻 キッズコーナー", item.kids_corner_status)}
             ${detailField("🏓 卓球スペース", item.table_tennis_status)}
             ${detailField("☀️ 屋外施設", item.outdoor_facility_status)}
@@ -7746,6 +7750,7 @@
             ${item.spring_drinking_status === "あり" && item.spring_drinking_note
               ? `<div class="drink-box">${detailField("🚰 飲泉コーナー", item.spring_drinking_status)}<div class="usage-detail-row detail-info-row"><span class="dir-label"><span class="drink-ul">📝 泉質の特徴など</span></span></div><p class="detail-note drink-note-text">${escapeHtml(item.spring_drinking_note)}</p></div>`
               : detailField("🚰 飲泉コーナー", item.spring_drinking_status)}
+            ${detailField("🍹 黒酢コーナー", item.black_vinegar_status)}
             ${detailField("🥚 温泉たまご", item.onsen_tamago_status)}
             ${detailRow("🛜 Wi-Fi", `<span class="fee-val">${miscChip("fee", item.wifi_facility)}${item.wifi_facility === "有料" && miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price) ? `<span class="fee-txt">${miscFeeText(item.wifi_fee_minutes, item.wifi_fee_price)}</span>` : ""}</span>`, "pay-row")}
             ${detailRow("🔌 充電スポット", `<span class="fee-val">${miscChip("fee", item.charging_spot)}${item.charging_spot === "有料" && miscFeeText(item.charging_fee_minutes, item.charging_fee_price) ? `<span class="fee-txt">${miscFeeText(item.charging_fee_minutes, item.charging_fee_price)}</span>` : ""}</span>`, "pay-row")}
