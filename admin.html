@@ -3,6 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>
+/* 標準の表示倍率を85%にする（スマホのみ） */
+(function () {
+  try {
+    var BASE = 0.85;
+    var sw = Math.min(screen.width, screen.height);
+    var coarse = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+    if (!coarse || !sw || sw > 600) return;
+    var w = Math.round(sw / BASE);
+    var m = document.querySelector('meta[name="viewport"]');
+    if (m) m.setAttribute("content", "width=" + w + ",initial-scale=" + BASE + ",minimum-scale=" + BASE + ",maximum-scale=" + BASE + ",user-scalable=no,viewport-fit=cover");
+  } catch (e) {}
+})();
+</script>
 <title>温泉データベース｜管理者ページ</title>
 <style>
   :root{color-scheme:light}
